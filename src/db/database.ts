@@ -45,6 +45,7 @@ export function createDefaultAppSettings(now = new Date().toISOString()): AppSet
     dismissedGuides: [],
     activeClassId: null,
     activeQuarter: 1,
+    lastExportedAt: null,
     updatedAt: now,
   };
 }

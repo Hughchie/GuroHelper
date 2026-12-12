@@ -46,11 +46,11 @@ export function LegalAcceptanceModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="legal-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-xs dark:bg-black/80"
     >
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl dark:border-slate-800 dark:bg-[#131C2E]">
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl dark:border-neutral-800 dark:bg-[#0D0D0D]">
         {/* Institutional Header */}
-        <div className="bg-[#0F2B5B] px-6 py-5 text-white">
+        <div className="bg-[#0F2B5B] px-6 py-5 text-white dark:border-b dark:border-neutral-800 dark:bg-[#050505]">
           <div className="flex items-center gap-3">
             {logoFailed ? (
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B] text-[#0F2B5B]">
@@ -78,7 +78,7 @@ export function LegalAcceptanceModal() {
         {/* Scrollable Body */}
         <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
           <ul className="space-y-3">
-            <li className="flex items-start gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 dark:border-slate-800 dark:bg-[#0B1220]">
+            <li className="flex items-start gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 dark:border-neutral-800 dark:bg-black">
               <Lock
                 className="mt-0.5 h-5 w-5 shrink-0 text-[#0038A8] dark:text-blue-400"
                 aria-hidden="true"
@@ -91,7 +91,7 @@ export function LegalAcceptanceModal() {
                 browser’s IndexedDB storage—never uploaded to external servers.
               </div>
             </li>
-            <li className="flex items-start gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 dark:border-slate-800 dark:bg-[#0B1220]">
+            <li className="flex items-start gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 dark:border-neutral-800 dark:bg-black">
               <UserCheck
                 className="mt-0.5 h-5 w-5 shrink-0 text-[#15803D] dark:text-emerald-400"
                 aria-hidden="true"
@@ -120,12 +120,12 @@ export function LegalAcceptanceModal() {
 
           {/* Expandable EULA & Privacy Policy Viewers */}
           <div className="space-y-2 pt-1">
-            <div className="overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-slate-700">
+            <div className="overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-neutral-700">
               <button
                 type="button"
                 onClick={() => setOpenDoc(openDoc === 'eula' ? null : 'eula')}
                 aria-expanded={openDoc === 'eula'}
-                className="flex min-h-[44px] w-full items-center justify-between bg-slate-50 px-4 py-2.5 text-left text-sm font-semibold text-[#0F2B5B] hover:bg-slate-100 dark:bg-[#0F172A] dark:text-slate-100 dark:hover:bg-slate-800"
+                className="flex min-h-[44px] w-full items-center justify-between bg-slate-50 px-4 py-2.5 text-left text-sm font-semibold text-[#0F2B5B] hover:bg-slate-100 dark:bg-[#141414] dark:text-slate-100 dark:hover:bg-neutral-900"
               >
                 <span>Terms of Use (EULA — v{LEGAL_VERSION})</span>
                 {openDoc === 'eula' ? (
@@ -141,7 +141,7 @@ export function LegalAcceptanceModal() {
                 )}
               </button>
               {openDoc === 'eula' && (
-                <div className="max-h-52 space-y-3 overflow-y-auto border-t border-[#E2E8F0] bg-white p-4 text-xs leading-relaxed text-slate-600 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300">
+                <div className="max-h-52 space-y-3 overflow-y-auto border-t border-[#E2E8F0] bg-white p-4 text-xs leading-relaxed text-slate-600 dark:border-neutral-700 dark:bg-black dark:text-slate-300">
                   {EULA_SECTIONS.map((section) => (
                     <div key={section.title}>
                       <h4 className="font-semibold text-slate-900 dark:text-slate-100">
@@ -154,12 +154,12 @@ export function LegalAcceptanceModal() {
               )}
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-slate-700">
+            <div className="overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-neutral-700">
               <button
                 type="button"
                 onClick={() => setOpenDoc(openDoc === 'privacy' ? null : 'privacy')}
                 aria-expanded={openDoc === 'privacy'}
-                className="flex min-h-[44px] w-full items-center justify-between bg-slate-50 px-4 py-2.5 text-left text-sm font-semibold text-[#0F2B5B] hover:bg-slate-100 dark:bg-[#0F172A] dark:text-slate-100 dark:hover:bg-slate-800"
+                className="flex min-h-[44px] w-full items-center justify-between bg-slate-50 px-4 py-2.5 text-left text-sm font-semibold text-[#0F2B5B] hover:bg-slate-100 dark:bg-[#141414] dark:text-slate-100 dark:hover:bg-neutral-900"
               >
                 <span>Privacy Policy (RA 10173 — Data Privacy Act)</span>
                 {openDoc === 'privacy' ? (
@@ -175,7 +175,7 @@ export function LegalAcceptanceModal() {
                 )}
               </button>
               {openDoc === 'privacy' && (
-                <div className="max-h-52 space-y-3 overflow-y-auto border-t border-[#E2E8F0] bg-white p-4 text-xs leading-relaxed text-slate-600 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300">
+                <div className="max-h-52 space-y-3 overflow-y-auto border-t border-[#E2E8F0] bg-white p-4 text-xs leading-relaxed text-slate-600 dark:border-neutral-700 dark:bg-black dark:text-slate-300">
                   {PRIVACY_POLICY_SECTIONS.map((section) => (
                     <div key={section.title}>
                       <h4 className="font-semibold text-slate-900 dark:text-slate-100">
@@ -191,13 +191,13 @@ export function LegalAcceptanceModal() {
         </div>
 
         {/* Consent Footer */}
-        <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4 dark:border-slate-800 dark:bg-[#0F172A]">
+        <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4 dark:border-neutral-800 dark:bg-[#141414]">
           <label className="flex min-h-[44px] cursor-pointer items-start gap-3 text-sm text-slate-700 dark:text-slate-300">
             <input
               type="checkbox"
               checked={accepted}
               onChange={(e) => setAccepted(e.target.checked)}
-              className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-[#0038A8] focus:ring-[#0038A8] dark:border-slate-600 dark:bg-slate-900"
+              className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-[#0038A8] focus:ring-[#0038A8] dark:border-neutral-700 dark:bg-black"
             />
             <span>
               I have reviewed and accept the Terms of Use (EULA) and Privacy Policy, and
@@ -210,7 +210,7 @@ export function LegalAcceptanceModal() {
               type="button"
               disabled={!accepted || saving}
               onClick={handleConfirm}
-              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#0038A8] px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0F2B5B] focus:outline-none focus:ring-2 focus:ring-[#0038A8] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 sm:w-auto dark:disabled:bg-slate-800 dark:disabled:text-slate-500"
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#0038A8] px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0F2B5B] focus:outline-none focus:ring-2 focus:ring-[#0038A8] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 sm:w-auto dark:disabled:bg-neutral-800 dark:disabled:text-neutral-500"
             >
               {saving ? 'Saving...' : 'Get Started with GuroHelper'}
             </button>

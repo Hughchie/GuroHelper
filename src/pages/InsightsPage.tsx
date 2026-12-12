@@ -36,7 +36,7 @@ export function InsightsPage() {
       />
 
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#131C2E]">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]">
           <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-[#CE1126] dark:bg-red-950/50 dark:text-red-300">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -49,7 +49,7 @@ export function InsightsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#131C2E]">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]">
           <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-blue-950/60 dark:text-blue-300">
             <BarChart3 className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -62,7 +62,7 @@ export function InsightsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#131C2E]">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]">
           <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-blue-950/60 dark:text-blue-300">
             <MessageSquareText className="h-5 w-5" aria-hidden="true" />
           </div>

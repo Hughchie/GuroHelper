@@ -216,7 +216,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   };
 
   const renderSidebarContent = (isCollapsed: boolean, isMobileDrawer: boolean) => (
-    <div className="flex h-full flex-col bg-[#0F2B5B] text-white">
+    <div className="flex h-full flex-col bg-[#0F2B5B] text-white transition-colors duration-200 dark:border-r dark:border-neutral-800 dark:bg-[#050505]">
       {/* Brand Header */}
       <div
         className={`flex items-center border-b border-white/10 px-4 py-4 ${
@@ -238,7 +238,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <div className="truncate text-base font-bold tracking-tight text-white">
                 GuroHelper
               </div>
-              <div className="truncate text-[11px] font-medium text-blue-200">
+              <div className="truncate text-[11px] font-medium text-blue-200 dark:text-neutral-400">
                 Teacher Companion
               </div>
             </div>
@@ -308,7 +308,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     ? 'mobile-active-class-select'
                     : 'desktop-active-class-select'
                 }
-                className="block text-[10px] font-semibold tracking-wider text-blue-200 uppercase"
+                className="block text-[10px] font-semibold tracking-wider text-blue-200 uppercase dark:text-neutral-400"
               >
                 Active Class
               </label>
@@ -320,7 +320,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 }
                 value={activeClass ? activeClass.id : ''}
                 onChange={(e) => handleClassChange(e.target.value)}
-                className="mt-1 min-h-[38px] w-full rounded-lg border border-white/15 bg-[#0A1F44] px-2.5 py-1.5 text-xs font-medium text-white focus:border-[#F59E0B] focus:outline-none"
+                className="sidebar-select mt-1 min-h-[38px] w-full rounded-lg border border-white/15 bg-[#0A1F44] px-2.5 py-1.5 text-xs font-medium text-white focus:border-[#F59E0B] focus:outline-none dark:border-neutral-800 dark:bg-black"
               >
                 {sortedClasses.length === 0 ? (
                   <option value="">No classes yet</option>
@@ -338,7 +338,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
 
             <div>
-              <span className="block text-[10px] font-semibold tracking-wider text-blue-200 uppercase">
+              <span className="block text-[10px] font-semibold tracking-wider text-blue-200 uppercase dark:text-neutral-400">
                 Quarter
               </span>
               <div className="mt-1 grid grid-cols-4 gap-1">
@@ -353,7 +353,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       className={`min-h-[34px] rounded-lg text-xs font-bold transition-all active:scale-95 ${
                         isActive
                           ? 'bg-[#F59E0B] text-[#0F2B5B] shadow-xs'
-                          : 'bg-white/10 text-blue-100 hover:bg-white/20 hover:text-white'
+                          : 'bg-white/10 text-blue-100 hover:bg-white/20 hover:text-white dark:text-neutral-300'
                       }`}
                     >
                       Q{q}
@@ -369,12 +369,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Navigation Groups */}
       <nav
         aria-label="Primary Navigation"
-        className="flex-1 space-y-5 overflow-y-auto px-2 py-4"
+        className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-2 py-4"
       >
         {NAV_GROUPS.map((group) => (
           <div key={group.header}>
             {!isCollapsed && (
-              <div className="mb-1.5 px-3 text-[10px] font-semibold tracking-wider text-blue-200/70 uppercase">
+              <div className="mb-1.5 px-3 text-[10px] font-semibold tracking-wider text-blue-200/70 uppercase dark:text-neutral-500">
                 {group.header}
               </div>
             )}
@@ -399,7 +399,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                             ? 'animate-nav-pop bg-white/20 text-white'
                             : isActive
                               ? 'bg-white/12 font-semibold text-white'
-                              : 'text-blue-100 hover:bg-white/8 hover:text-white'
+                              : 'text-blue-100 hover:bg-white/8 hover:text-white dark:text-neutral-300'
                         }`
                       }
                     >
@@ -413,7 +413,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
                           )}
                           <Icon
                             className={`h-5 w-5 shrink-0 transition-transform duration-150 ${
-                              isActive ? 'text-[#F59E0B]' : 'text-blue-200'
+                              isActive
+                                ? 'text-[#F59E0B]'
+                                : 'text-blue-200 dark:text-neutral-400'
                             } ${isJustClicked ? 'scale-110' : ''}`}
                           />
                           {!isCollapsed && (
@@ -432,7 +434,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Bottom Non-Affiliation Disclaimer */}
       {!isCollapsed && (
-        <div className="border-t border-white/10 px-4 py-3 text-[11px] leading-relaxed text-blue-200/85">
+        <div className="border-t border-white/10 px-4 py-3 text-[11px] leading-relaxed text-blue-200/85 dark:border-neutral-800 dark:text-neutral-400">
           {NON_AFFILIATION_DISCLAIMER}
         </div>
       )}
@@ -440,7 +442,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC] text-slate-900 transition-colors duration-200 dark:bg-[#0B1220] dark:text-slate-100">
+    <div className="flex min-h-screen bg-[#F8FAFC] text-slate-900 transition-colors duration-200 dark:bg-black dark:text-neutral-100">
       {/* Desktop / Tablet Persistent Sidebar */}
       <aside
         className={`hidden shrink-0 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:sticky md:top-0 md:block md:h-screen ${
@@ -460,7 +462,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
-          className={`fixed inset-0 bg-slate-900/55 backdrop-blur-xs transition-opacity duration-300 ${
+          className={`fixed inset-0 bg-slate-900/55 backdrop-blur-xs transition-opacity duration-300 dark:bg-black/75 ${
             mobileOpen ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -476,12 +478,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Desktop iBU Portal-Style Top Utility Bar */}
-        <header className="sticky top-0 z-20 hidden items-center justify-between border-b border-[#E2E8F0] bg-white/90 px-6 py-3 backdrop-blur-md transition-colors duration-200 md:flex lg:px-8 dark:border-slate-800 dark:bg-[#131C2E]/90">
+        <header className="sticky top-0 z-20 hidden items-center justify-between border-b border-[#E2E8F0] bg-white/90 px-6 py-3 backdrop-blur-md transition-colors duration-200 md:flex lg:px-8 dark:border-neutral-800 dark:bg-black/90">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="truncate text-sm font-semibold text-[#0F2B5B] dark:text-slate-100">
+            <span className="truncate text-sm font-semibold text-[#0F2B5B] dark:text-neutral-100">
               {currentPageTitle}
             </span>
-            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+            <span className="text-slate-300 dark:text-neutral-700" aria-hidden="true">
               /
             </span>
             {activeClass ? (
@@ -489,7 +491,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 G{activeClass.gradeLevel} {activeClass.section} — {activeClass.subject}
               </span>
             ) : (
-              <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 dark:bg-neutral-900 dark:text-neutral-300">
                 No active class
               </span>
             )}
@@ -503,7 +505,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             onClick={handleThemeToggle}
             aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:bg-[#EFF6FF] hover:text-[#0038A8] active:scale-95 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-200 dark:hover:border-amber-500/60 dark:hover:bg-slate-800 dark:hover:text-[#F59E0B]"
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:bg-[#EFF6FF] hover:text-[#0038A8] active:scale-95 dark:border-neutral-800 dark:bg-[#0D0D0D] dark:text-neutral-200 dark:hover:border-amber-500/60 dark:hover:bg-neutral-900 dark:hover:text-[#F59E0B]"
           >
             {isDark ? (
               <>
@@ -520,7 +522,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Mobile Top Bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#0F2B5B] px-3 py-2 text-white shadow-xs md:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#0F2B5B] px-3 py-2 text-white shadow-xs md:hidden dark:border-neutral-800 dark:bg-black">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -575,7 +577,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </main>
 
         {/* Institutional Footer */}
-        <footer className="border-t border-[#E2E8F0] bg-white px-4 py-4 text-center text-xs text-slate-500 transition-colors duration-200 sm:px-6 dark:border-slate-800 dark:bg-[#131C2E] dark:text-slate-400">
+        <footer className="border-t border-[#E2E8F0] bg-white px-4 py-4 text-center text-xs text-slate-500 transition-colors duration-200 sm:px-6 dark:border-neutral-800 dark:bg-black dark:text-neutral-400">
           <p className="mx-auto max-w-4xl">{NON_AFFILIATION_DISCLAIMER}</p>
         </footer>
       </div>
@@ -584,7 +586,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <Link
         to="/smart-scan"
         aria-label="Scan Paper"
-        className="fixed right-4 bottom-5 z-30 inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[#0038A8] px-4 py-3 text-sm font-semibold text-white shadow-lg ring-2 ring-white transition-transform hover:bg-[#0F2B5B] active:scale-95 md:hidden dark:ring-slate-900"
+        className="fixed right-4 bottom-5 z-30 inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[#0038A8] px-4 py-3 text-sm font-semibold text-white shadow-lg ring-2 ring-white transition-transform hover:bg-[#0F2B5B] active:scale-95 md:hidden dark:ring-black"
       >
         <Camera className="h-5 w-5" aria-hidden="true" />
         <span>Scan Paper</span>

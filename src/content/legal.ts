@@ -104,6 +104,12 @@ export const OPEN_SOURCE_LICENSES: ReadonlyArray<{
     purpose: 'Clean, accessible vector icons',
   },
   {
+    name: 'ExcelJS',
+    version: '4.4.0',
+    license: 'MIT',
+    purpose: 'Offline DepEd-compatible .xlsx spreadsheet generation with live Excel formulas',
+  },
+  {
     name: 'vite-plugin-pwa',
     version: '0.21.1',
     license: 'MIT',

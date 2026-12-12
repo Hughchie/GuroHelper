@@ -29,6 +29,7 @@ export interface AppSettings {
   dismissedGuides: string[];
   activeClassId: string | null;
   activeQuarter: Quarter;
+  lastExportedAt?: string | null;
   updatedAt: string;
 }
 

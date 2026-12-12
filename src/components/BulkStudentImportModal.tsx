@@ -464,9 +464,9 @@ export function BulkStudentImportModal({
       aria-modal="true"
       aria-labelledby="bulk-import-title"
     >
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xl dark:border-slate-800 dark:bg-[#131C2E]">
+      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xl dark:border-neutral-800 dark:bg-[#0D0D0D]">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 sm:px-6 dark:border-slate-800 dark:bg-[#0F172A]">
+        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 sm:px-6 dark:border-neutral-800 dark:bg-[#141414]">
           <div className="flex items-center gap-3">
             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-blue-950/60 dark:text-blue-300">
               <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
@@ -486,7 +486,7 @@ export function BulkStudentImportModal({
             type="button"
             onClick={onClose}
             aria-label="Close bulk import modal"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0038A8] dark:border-slate-700 dark:bg-[#131C2E] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0038A8] dark:border-neutral-700 dark:bg-[#0D0D0D] dark:text-slate-400 dark:hover:bg-neutral-900 dark:hover:text-slate-200"
           >
             <X className="h-5 w-5" />
           </button>
@@ -496,7 +496,7 @@ export function BulkStudentImportModal({
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
           {/* Mode Switcher */}
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1 dark:border-slate-800 dark:bg-[#0F172A]">
+            <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1 dark:border-neutral-800 dark:bg-[#141414]">
               <button
                 type="button"
                 onClick={() => setMode('mixed')}
@@ -538,16 +538,16 @@ export function BulkStudentImportModal({
                 className="mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200"
               >
                 Paste one student per line (pipe{' '}
-                <code className="rounded bg-slate-100 px-1 dark:bg-slate-800 dark:text-slate-200">|</code>,
+                <code className="rounded bg-slate-100 px-1 dark:bg-neutral-900 dark:text-slate-200">|</code>,
                 tab, or CSV)
               </label>
               <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">
                 Supported formats:{' '}
-                <code className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <code className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700 dark:bg-neutral-900 dark:text-slate-300">
                   Dela Cruz, Juan, A. | M | 123456789012
                 </code>{' '}
                 or{' '}
-                <code className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <code className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700 dark:bg-neutral-900 dark:text-slate-300">
                   Dela Cruz, Juan, A., M, 123456789012
                 </code>
               </p>
@@ -557,7 +557,7 @@ export function BulkStudentImportModal({
                 value={mixedText}
                 onChange={(e) => setMixedText(e.target.value)}
                 placeholder={`Dela Cruz, Juan, A. | M | 109283746501\nSantos, Maria, B. | F | 109283746502\nReyes, Carlos, D., M`}
-                className="w-full rounded-xl border border-[#E2E8F0] bg-white p-3 font-mono text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100 dark:placeholder:text-slate-500"
+                className="w-full rounded-xl border border-[#E2E8F0] bg-white p-3 font-mono text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
               />
             </div>
           ) : (
@@ -574,11 +574,11 @@ export function BulkStudentImportModal({
                 </label>
                 <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">
                   Accepts{' '}
-                  <code className="rounded bg-slate-100 px-1 dark:bg-slate-800 dark:text-slate-300">
+                  <code className="rounded bg-slate-100 px-1 dark:bg-neutral-900 dark:text-slate-300">
                     Last Name, First Name
                   </code>{' '}
                   or{' '}
-                  <code className="rounded bg-slate-100 px-1 dark:bg-slate-800 dark:text-slate-300">
+                  <code className="rounded bg-slate-100 px-1 dark:bg-neutral-900 dark:text-slate-300">
                     First Name Last Name
                   </code>
                 </p>
@@ -588,7 +588,7 @@ export function BulkStudentImportModal({
                   value={maleText}
                   onChange={(e) => setMaleText(e.target.value)}
                   placeholder={`Dela Cruz, Juan A.\nCarlos Reyes\nBautista, Miguel, R.`}
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-white p-3 font-mono text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-white p-3 font-mono text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
               </div>
 
@@ -604,11 +604,11 @@ export function BulkStudentImportModal({
                 </label>
                 <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">
                   Accepts{' '}
-                  <code className="rounded bg-slate-100 px-1 dark:bg-slate-800 dark:text-slate-300">
+                  <code className="rounded bg-slate-100 px-1 dark:bg-neutral-900 dark:text-slate-300">
                     Last Name, First Name
                   </code>{' '}
                   or{' '}
-                  <code className="rounded bg-slate-100 px-1 dark:bg-slate-800 dark:text-slate-300">
+                  <code className="rounded bg-slate-100 px-1 dark:bg-neutral-900 dark:text-slate-300">
                     First Name Last Name
                   </code>
                 </p>
@@ -618,14 +618,14 @@ export function BulkStudentImportModal({
                   value={femaleText}
                   onChange={(e) => setFemaleText(e.target.value)}
                   placeholder={`Santos, Maria B.\nAna Mendoza\nVillanueva, Sofia, C.`}
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-white p-3 font-mono text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-white p-3 font-mono text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
               </div>
             </div>
           )}
 
           {/* Preview Summary */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 dark:border-slate-800 dark:bg-[#0F172A]">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 dark:border-neutral-800 dark:bg-[#141414]">
             <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
               <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200">
                 <Users className="h-4 w-4 text-[#0038A8] dark:text-blue-300" aria-hidden="true" />
@@ -650,9 +650,9 @@ export function BulkStudentImportModal({
 
           {/* Preview Table */}
           {parsedRows.length > 0 && (
-            <div className="mt-3 overflow-x-auto rounded-xl border border-[#E2E8F0] dark:border-slate-800">
-              <table className="min-w-full divide-y divide-[#E2E8F0] text-left text-sm dark:divide-slate-800">
-                <thead className="bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-slate-600 dark:bg-[#0F172A] dark:text-slate-400">
+            <div className="mt-3 overflow-x-auto rounded-xl border border-[#E2E8F0] dark:border-neutral-800">
+              <table className="min-w-full divide-y divide-[#E2E8F0] text-left text-sm dark:divide-neutral-800">
+                <thead className="bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-slate-600 dark:bg-[#141414] dark:text-slate-400">
                   <tr>
                     <th className="px-3 py-2.5">#</th>
                     <th className="px-3 py-2.5">Last Name</th>
@@ -663,14 +663,14 @@ export function BulkStudentImportModal({
                     <th className="px-3 py-2.5">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0] bg-white dark:divide-slate-800 dark:bg-[#131C2E]">
+                <tbody className="divide-y divide-[#E2E8F0] bg-white dark:divide-neutral-800 dark:bg-[#0D0D0D]">
                   {parsedRows.map((row) => (
                     <tr
                       key={`${row.rowNumber}-${row.rawLine}`}
                       className={
                         row.error
                           ? 'bg-[#FEF2F2]/60 dark:bg-red-950/30'
-                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                          : 'hover:bg-slate-50 dark:hover:bg-neutral-900/70'
                       }
                     >
                       <td className="px-3 py-2 text-xs text-slate-500 tabular-nums dark:text-slate-400">
@@ -750,7 +750,7 @@ export function BulkStudentImportModal({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-col-reverse gap-2 border-t border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-slate-800 dark:bg-[#0F172A]">
+        <div className="flex flex-col-reverse gap-2 border-t border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-neutral-800 dark:bg-[#141414]">
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Imported students will be automatically sorted alphabetically (Male, then Female).
           </p>
@@ -758,7 +758,7 @@ export function BulkStudentImportModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-[#131C2E] dark:text-slate-200 dark:hover:bg-slate-800"
+              className="min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-neutral-700 dark:bg-[#0D0D0D] dark:text-slate-200 dark:hover:bg-neutral-900"
             >
               Cancel
             </button>

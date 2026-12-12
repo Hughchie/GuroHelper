@@ -532,7 +532,7 @@ export function ClassesPage() {
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left/Top Class List */}
           <aside className="lg:col-span-4">
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#131C2E]">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-sm font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">
                   Class Sections ({sortedClasses.length})
@@ -562,8 +562,8 @@ export function ClassesPage() {
                       key={cls.id}
                       className={`rounded-xl border p-3 transition-colors ${
                         isSelected
-                          ? 'border-[#0038A8] bg-[#EFF6FF]/60 ring-1 ring-[#0038A8]/20 dark:border-blue-500 dark:bg-[#0F172A] dark:ring-blue-500/30'
-                          : 'border-[#E2E8F0] bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-[#0F172A]/50 dark:hover:border-slate-700 dark:hover:bg-slate-800/50'
+                          ? 'border-[#0038A8] bg-[#EFF6FF]/60 ring-1 ring-[#0038A8]/20 dark:border-blue-500 dark:bg-[#141414] dark:ring-blue-500/30'
+                          : 'border-[#E2E8F0] bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-neutral-800 dark:bg-[#141414]/50 dark:hover:border-slate-700 dark:hover:bg-neutral-900/50'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -599,7 +599,7 @@ export function ClassesPage() {
                             onClick={() => openEditClassModal(cls)}
                             title="Edit class"
                             aria-label={`Edit Grade ${cls.gradeLevel} – ${cls.section}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-[#0038A8] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-blue-300"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-[#0038A8] dark:text-slate-400 dark:hover:bg-neutral-900 dark:hover:text-blue-300"
                           >
                             <Edit3 className="h-4 w-4" />
                           </button>
@@ -626,7 +626,7 @@ export function ClassesPage() {
             {selectedClass && (
               <>
                 {/* Selected Class Banner */}
-                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#131C2E]">
+                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -647,7 +647,7 @@ export function ClassesPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenClassRecord(selectedClass)}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#0F2B5B] transition-colors hover:border-blue-200 hover:bg-[#EFF6FF] hover:text-[#0038A8] dark:border-slate-700 dark:bg-[#0F172A] dark:text-slate-200 dark:hover:border-blue-700 dark:hover:bg-slate-800 dark:hover:text-blue-300"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#0F2B5B] transition-colors hover:border-blue-200 hover:bg-[#EFF6FF] hover:text-[#0038A8] dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200 dark:hover:border-blue-700 dark:hover:bg-neutral-900 dark:hover:text-blue-300"
                       >
                         <ClipboardList className="h-4 w-4" aria-hidden="true" />
                         Open Class Record
@@ -677,7 +677,7 @@ export function ClassesPage() {
                   {showAddStudentForm && (
                     <form
                       onSubmit={handleAddStudent}
-                      className="mt-5 rounded-xl border border-blue-200 bg-[#F8FAFC] p-4 dark:border-blue-900/60 dark:bg-[#0F172A]"
+                      className="mt-5 rounded-xl border border-blue-200 bg-[#F8FAFC] p-4 dark:border-blue-900/60 dark:bg-[#141414]"
                     >
                       <div className="mb-3 flex items-center justify-between">
                         <h3 className="text-sm font-bold text-[#0F2B5B] dark:text-slate-100">
@@ -709,7 +709,7 @@ export function ClassesPage() {
                               setNewStudentForm((prev) => ({ ...prev, lastName: e.target.value }))
                             }
                             placeholder="Dela Cruz"
-                            className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100 dark:placeholder:text-slate-500"
+                            className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
                           />
                         </div>
 
@@ -729,7 +729,7 @@ export function ClassesPage() {
                               setNewStudentForm((prev) => ({ ...prev, firstName: e.target.value }))
                             }
                             placeholder="Juan"
-                            className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100 dark:placeholder:text-slate-500"
+                            className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
                           />
                         </div>
 
@@ -752,7 +752,7 @@ export function ClassesPage() {
                               }))
                             }
                             placeholder="A"
-                            className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 uppercase placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100 dark:placeholder:text-slate-500"
+                            className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 uppercase placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
                           />
                         </div>
 
@@ -771,7 +771,7 @@ export function ClassesPage() {
                                 className={`min-h-[44px] rounded-xl border text-sm font-bold transition-colors ${
                                   newStudentForm.gender === g
                                     ? 'border-[#0038A8] bg-[#0038A8] text-white'
-                                    : 'border-[#E2E8F0] bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:hover:bg-slate-800'
+                                    : 'border-[#E2E8F0] bg-white text-slate-700 hover:bg-slate-100 dark:border-neutral-700 dark:bg-black dark:text-slate-300 dark:hover:bg-neutral-900'
                                 }`}
                               >
                                 {g}
@@ -797,7 +797,7 @@ export function ClassesPage() {
                               setNewStudentForm((prev) => ({ ...prev, lrn: e.target.value }))
                             }
                             placeholder="e.g. 109283746501"
-                            className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 font-mono text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100 dark:placeholder:text-slate-500"
+                            className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 font-mono text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
                           />
                         </div>
 
@@ -835,7 +835,7 @@ export function ClassesPage() {
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search by name or LRN..."
-                        className="min-h-[40px] w-full rounded-xl border border-[#E2E8F0] bg-white pr-3 pl-9 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#131C2E] dark:text-slate-100 dark:placeholder:text-slate-500"
+                        className="min-h-[40px] w-full rounded-xl border border-[#E2E8F0] bg-white pr-3 pl-9 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-[#0D0D0D] dark:text-slate-100 dark:placeholder:text-slate-500"
                       />
                     </div>
 
@@ -846,7 +846,7 @@ export function ClassesPage() {
                       <span className="rounded-full bg-amber-50 px-3 py-1 text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-800/60">
                         Female: {femaleStudents.length}
                       </span>
-                      <span className="rounded-full bg-white px-3 py-1 text-slate-700 ring-1 ring-[#E2E8F0] dark:bg-[#131C2E] dark:text-slate-300 dark:ring-slate-800">
+                      <span className="rounded-full bg-white px-3 py-1 text-slate-700 ring-1 ring-[#E2E8F0] dark:bg-[#0D0D0D] dark:text-slate-300 dark:ring-neutral-800">
                         Total: {maleStudents.length + femaleStudents.length}
                       </span>
                     </div>
@@ -866,14 +866,14 @@ export function ClassesPage() {
                   <div className="space-y-5">
                     <GenderRosterCard
                       title="MALE"
-                      accentClass="bg-blue-50 text-[#0038A8] border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-slate-800"
+                      accentClass="bg-blue-50 text-[#0038A8] border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-neutral-800"
                       students={maleStudents}
                       onEdit={openEditStudentModal}
                       onRemove={setRemovingStudent}
                     />
                     <GenderRosterCard
                       title="FEMALE"
-                      accentClass="bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-slate-800"
+                      accentClass="bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-neutral-800"
                       students={femaleStudents}
                       onEdit={openEditStudentModal}
                       onRemove={setRemovingStudent}
@@ -894,8 +894,8 @@ export function ClassesPage() {
           aria-modal="true"
           aria-labelledby="class-modal-title"
         >
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xl dark:border-slate-800 dark:bg-[#131C2E]">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 dark:border-slate-800 dark:bg-[#0F172A]">
+          <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xl dark:border-neutral-800 dark:bg-[#0D0D0D]">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 dark:border-neutral-800 dark:bg-[#141414]">
               <h2 id="class-modal-title" className="text-lg font-bold text-[#0F2B5B] dark:text-slate-100">
                 {editingClass ? 'Edit Class Section' : 'Create New Class Section'}
               </h2>
@@ -903,7 +903,7 @@ export function ClassesPage() {
                 type="button"
                 onClick={() => setClassModalOpen(false)}
                 aria-label="Close class modal"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-slate-800"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-neutral-900"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -927,7 +927,7 @@ export function ClassesPage() {
                         gradeLevel: Number(e.target.value),
                       }))
                     }
-                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100"
+                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
                   >
                     {GRADE_LEVELS.map((grade) => (
                       <option key={grade} value={grade}>
@@ -953,7 +953,7 @@ export function ClassesPage() {
                       setClassForm((prev) => ({ ...prev, section: e.target.value }))
                     }
                     placeholder="e.g. Narra"
-                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100 dark:placeholder:text-slate-500"
+                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
                   />
                 </div>
               </div>
@@ -975,7 +975,7 @@ export function ClassesPage() {
                       setClassForm((prev) => ({ ...prev, subject: e.target.value }))
                     }
                     placeholder="e.g. Mathematics"
-                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100 dark:placeholder:text-slate-500"
+                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
                   />
                 </div>
 
@@ -995,7 +995,7 @@ export function ClassesPage() {
                       setClassForm((prev) => ({ ...prev, schoolYear: e.target.value }))
                     }
                     placeholder="2025-2026"
-                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100 dark:placeholder:text-slate-500"
+                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
                   />
                 </div>
               </div>
@@ -1016,7 +1016,7 @@ export function ClassesPage() {
                       gradingProfileId: e.target.value,
                     }))
                   }
-                  className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100"
+                  className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
                 >
                   {activeProfiles.map((profile) => (
                     <option key={profile.id} value={profile.id}>
@@ -1041,7 +1041,7 @@ export function ClassesPage() {
                       className={`min-h-[44px] rounded-xl border text-sm font-bold transition-colors ${
                         classForm.currentQuarter === q
                           ? 'border-[#F59E0B] bg-amber-50 text-[#D97706] ring-1 ring-[#F59E0B]/40 dark:border-amber-500 dark:bg-amber-950/50 dark:text-amber-300'
-                          : 'border-[#E2E8F0] bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:hover:bg-slate-800'
+                          : 'border-[#E2E8F0] bg-white text-slate-600 hover:bg-slate-50 dark:border-neutral-700 dark:bg-black dark:text-slate-300 dark:hover:bg-neutral-900'
                       }`}
                     >
                       Q{q}
@@ -1060,7 +1060,7 @@ export function ClassesPage() {
                 <button
                   type="button"
                   onClick={() => setClassModalOpen(false)}
-                  className="min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0F172A] dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200 dark:hover:bg-neutral-900"
                 >
                   Cancel
                 </button>
@@ -1089,7 +1089,7 @@ export function ClassesPage() {
           aria-modal="true"
           aria-labelledby="archive-class-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-[#131C2E]">
+          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xl dark:border-neutral-800 dark:bg-[#0D0D0D]">
             <h2 id="archive-class-title" className="text-lg font-bold text-[#0F2B5B] dark:text-slate-100">
               Archive Grade {archivingClass.gradeLevel} – {archivingClass.section}?
             </h2>
@@ -1102,7 +1102,7 @@ export function ClassesPage() {
               <button
                 type="button"
                 onClick={() => setArchivingClass(null)}
-                className="min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0F172A] dark:text-slate-200 dark:hover:bg-slate-800"
+                className="min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200 dark:hover:bg-neutral-900"
               >
                 Cancel
               </button>
@@ -1126,8 +1126,8 @@ export function ClassesPage() {
           aria-modal="true"
           aria-labelledby="edit-student-title"
         >
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xl dark:border-slate-800 dark:bg-[#131C2E]">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 dark:border-slate-800 dark:bg-[#0F172A]">
+          <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xl dark:border-neutral-800 dark:bg-[#0D0D0D]">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 dark:border-neutral-800 dark:bg-[#141414]">
               <h2 id="edit-student-title" className="text-lg font-bold text-[#0F2B5B] dark:text-slate-100">
                 Edit Learner Details
               </h2>
@@ -1135,7 +1135,7 @@ export function ClassesPage() {
                 type="button"
                 onClick={() => setEditingStudent(null)}
                 aria-label="Close edit student modal"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-slate-800"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-neutral-900"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1158,7 +1158,7 @@ export function ClassesPage() {
                     onChange={(e) =>
                       setEditStudentForm((prev) => ({ ...prev, lastName: e.target.value }))
                     }
-                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100"
+                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
                   />
                 </div>
 
@@ -1177,7 +1177,7 @@ export function ClassesPage() {
                     onChange={(e) =>
                       setEditStudentForm((prev) => ({ ...prev, firstName: e.target.value }))
                     }
-                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100"
+                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
                   />
                 </div>
 
@@ -1196,7 +1196,7 @@ export function ClassesPage() {
                     onChange={(e) =>
                       setEditStudentForm((prev) => ({ ...prev, middleInitial: e.target.value }))
                     }
-                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 uppercase focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100"
+                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 uppercase focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
                   />
                 </div>
               </div>
@@ -1217,7 +1217,7 @@ export function ClassesPage() {
                         className={`min-h-[44px] rounded-xl border text-sm font-bold transition-colors ${
                           editStudentForm.gender === g
                             ? 'border-[#0038A8] bg-[#0038A8] text-white'
-                            : 'border-[#E2E8F0] bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:hover:bg-slate-800'
+                            : 'border-[#E2E8F0] bg-white text-slate-700 hover:bg-slate-100 dark:border-neutral-700 dark:bg-black dark:text-slate-300 dark:hover:bg-neutral-900'
                         }`}
                       >
                         {g === 'M' ? 'Male (M)' : 'Female (F)'}
@@ -1242,7 +1242,7 @@ export function ClassesPage() {
                     onChange={(e) =>
                       setEditStudentForm((prev) => ({ ...prev, lrn: e.target.value }))
                     }
-                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 font-mono text-sm text-slate-900 tabular-nums focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100"
+                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 font-mono text-sm text-slate-900 tabular-nums focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
                   />
                 </div>
               </div>
@@ -1262,7 +1262,7 @@ export function ClassesPage() {
                     setEditStudentForm((prev) => ({ ...prev, notes: e.target.value }))
                   }
                   placeholder="Optional learner remarks"
-                  className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
               </div>
 
@@ -1276,7 +1276,7 @@ export function ClassesPage() {
                 <button
                   type="button"
                   onClick={() => setEditingStudent(null)}
-                  className="min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0F172A] dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200 dark:hover:bg-neutral-900"
                 >
                   Cancel
                 </button>
@@ -1301,7 +1301,7 @@ export function ClassesPage() {
           aria-modal="true"
           aria-labelledby="remove-student-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-[#131C2E]">
+          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xl dark:border-neutral-800 dark:bg-[#0D0D0D]">
             <h2 id="remove-student-title" className="text-lg font-bold text-[#0F2B5B] dark:text-slate-100">
               Remove {removingStudent.lastName}, {removingStudent.firstName}?
             </h2>
@@ -1312,7 +1312,7 @@ export function ClassesPage() {
               <button
                 type="button"
                 onClick={() => setRemovingStudent(null)}
-                className="min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0F172A] dark:text-slate-200 dark:hover:bg-slate-800"
+                className="min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200 dark:hover:bg-neutral-900"
               >
                 Cancel
               </button>
@@ -1360,7 +1360,7 @@ function GenderRosterCard({
   onRemove,
 }: GenderRosterCardProps) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs dark:border-slate-800 dark:bg-[#131C2E]">
+    <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]">
       <div className={`flex items-center justify-between border-b px-4 py-3 ${accentClass}`}>
         <h3 className="text-xs font-bold tracking-wider uppercase">{title}</h3>
         <span className="text-xs font-bold tabular-nums">
@@ -1374,8 +1374,8 @@ function GenderRosterCard({
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#E2E8F0] text-left text-sm dark:divide-slate-800">
-            <thead className="bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-[#0F172A] dark:text-slate-400">
+          <table className="min-w-full divide-y divide-[#E2E8F0] text-left text-sm dark:divide-neutral-800">
+            <thead className="bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-[#141414] dark:text-slate-400">
               <tr>
                 <th className="w-12 px-4 py-2.5">#</th>
                 <th className="px-4 py-2.5">Learner Name (Last, First M.I.)</th>
@@ -1383,9 +1383,9 @@ function GenderRosterCard({
                 <th className="w-28 px-4 py-2.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0] bg-white dark:divide-slate-800 dark:bg-[#131C2E]">
+            <tbody className="divide-y divide-[#E2E8F0] bg-white dark:divide-neutral-800 dark:bg-[#0D0D0D]">
               {students.map((student, index) => (
-                <tr key={student.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                <tr key={student.id} className="hover:bg-slate-50 dark:hover:bg-neutral-900/50">
                   <td className="px-4 py-2.5 text-xs font-medium text-slate-500 tabular-nums dark:text-slate-400">
                     {index + 1}
                   </td>
@@ -1407,7 +1407,7 @@ function GenderRosterCard({
                         type="button"
                         onClick={() => onEdit(student)}
                         aria-label={`Edit ${student.lastName}, ${student.firstName}`}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-[#EFF6FF] hover:text-[#0038A8] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-blue-300"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-[#EFF6FF] hover:text-[#0038A8] dark:text-slate-400 dark:hover:bg-neutral-900 dark:hover:text-blue-300"
                       >
                         <Edit3 className="h-4 w-4" />
                       </button>

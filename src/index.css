@@ -16,6 +16,11 @@
 
 html {
   font-size: 16px;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 html.large-text {
@@ -44,8 +49,113 @@ body {
 }
 
 html.dark body {
-  background-color: #0b1220;
-  color: #f1f5f9;
+  background-color: #000000;
+  color: #f5f5f5;
+}
+
+/* Native dropdown (<select> / <option>) & slider theming */
+select option,
+select optgroup {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+html.dark select,
+html.dark select option,
+html.dark select optgroup {
+  background-color: #0d0d0d;
+  color: #f5f5f5;
+}
+
+.sidebar-select {
+  color-scheme: dark;
+}
+
+.sidebar-select option,
+.sidebar-select optgroup {
+  background-color: #0a1f44;
+  color: #ffffff;
+}
+
+html.dark .sidebar-select option,
+html.dark .sidebar-select optgroup {
+  background-color: #0a0a0a;
+  color: #f5f5f5;
+}
+
+input[type='range'] {
+  accent-color: #0038a8;
+}
+
+html.dark input[type='range'] {
+  accent-color: #f59e0b;
+}
+
+html.dark input[type='range']::-webkit-slider-runnable-track {
+  background-color: #262626;
+  border-radius: 9999px;
+}
+
+html.dark input[type='range']::-webkit-slider-thumb {
+  background-color: #f59e0b;
+}
+
+/* Scrollbar theming (prevents white scrollbar tracks/sliders in dark mode) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+html.dark * {
+  scrollbar-color: #333333 #050505;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background-color: #262626;
+  border-radius: 9999px;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: #404040;
+}
+
+.sidebar-scroll {
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.35);
 }
 
 .tabular-nums {

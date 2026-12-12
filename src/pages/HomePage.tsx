@@ -12,12 +12,15 @@ import {
   ChevronUp,
   Circle,
   ClipboardList,
+  FileSpreadsheet,
   GraduationCap,
   Plus,
   Users,
+  X,
 } from 'lucide-react';
 import { db } from '../db/database';
 import { updateSettings } from '../db/repositories';
+import { exportClassToXlsx } from '../lib/export';
 import { computeStudentQuarterGrade } from '../lib/grading';
 import { PageGuide, GuideToggleButton } from '../components/PageGuide';
 import { EmptyState } from '../components/EmptyState';
@@ -53,6 +56,11 @@ export function HomePage() {
   const navigate = useNavigate();
   const [checklistOpen, setChecklistOpen] = useState(true);
   const [completedBannerExpanded, setCompletedBannerExpanded] = useState(false);
+  const [exportingClassId, setExportingClassId] = useState<string | null>(null);
+  const [exportFeedback, setExportFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
 
   const settings = useLiveQuery(() => db.appSettings.get('singleton'), []);
   const schoolProfiles = useLiveQuery<SchoolProfile[]>(
@@ -119,10 +127,10 @@ export function HomePage() {
     {
       id: 'export-excel',
       title: 'Export DepEd Excel',
-      description: 'Generate your E-Class Record workbook from the Class Record page (Phase 2).',
-      completed: false,
+      description: 'Download your DepEd-compatible E-Class Record (.xlsx) workbook with live formulas.',
+      completed: Boolean(settings?.lastExportedAt),
       to: '/class-record',
-      actionLabel: 'Go to Class Record',
+      actionLabel: 'Open Class Record',
     },
   ];
 
@@ -264,6 +272,30 @@ export function HomePage() {
     navigate('/smart-scan');
   };
 
+  const handleQuickExportXlsx = async (classId: string) => {
+    if (exportingClassId) return;
+    setExportingClassId(classId);
+    setExportFeedback(null);
+    try {
+      const filename = await exportClassToXlsx(classId);
+      setExportFeedback({
+        type: 'success',
+        message: `Downloaded ${filename} (Q1–Q4, Summary & Transmutation sheets).`,
+      });
+      setTimeout(() => setExportFeedback(null), 5000);
+    } catch (err) {
+      setExportFeedback({
+        type: 'error',
+        message:
+          err instanceof Error
+            ? err.message
+            : 'Unable to export class record .xlsx.',
+      });
+    } finally {
+      setExportingClassId(null);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Top Header */}
@@ -295,7 +327,7 @@ export function HomePage() {
       {!allStepsComplete ? (
         <section
           aria-label="Getting Started Setup"
-          className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-sm dark:border-slate-800 dark:bg-[#131C2E]"
+          className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-sm dark:border-neutral-800 dark:bg-[#0D0D0D]"
         >
           {/* Top DepEd gradient accent strip */}
           <div className="h-1.5 w-full bg-gradient-to-r from-[#0F2B5B] via-[#0038A8] to-[#F59E0B]" />
@@ -322,7 +354,7 @@ export function HomePage() {
               </div>
 
               <div className="flex items-center gap-3 self-start sm:self-center">
-                <div className="h-2.5 w-32 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                <div className="h-2.5 w-32 overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-900">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-[#0038A8] to-[#F59E0B] transition-all duration-300"
                     style={{ width: `${(completedCount / 4) * 100}%` }}
@@ -333,7 +365,7 @@ export function HomePage() {
                   onClick={() => setChecklistOpen((prev) => !prev)}
                   aria-expanded={checklistOpen}
                   aria-label={checklistOpen ? 'Collapse setup steps' : 'Expand setup steps'}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0F172A] dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-slate-600 transition-colors hover:bg-slate-100 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-300 dark:hover:bg-neutral-900"
                 >
                   {checklistOpen ? (
                     <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -356,8 +388,8 @@ export function HomePage() {
                         step.completed
                           ? 'border-emerald-200 bg-emerald-50/60 dark:border-emerald-800/60 dark:bg-emerald-950/30'
                           : isNextStep
-                            ? 'border-[#0038A8]/40 bg-[#EFF6FF]/60 ring-2 ring-[#0038A8] dark:border-[#F59E0B]/50 dark:bg-[#0F172A] dark:ring-[#F59E0B]'
-                            : 'border-[#E2E8F0] bg-[#F8FAFC] dark:border-slate-800 dark:bg-[#0F172A]/70'
+                            ? 'border-[#0038A8]/40 bg-[#EFF6FF]/60 ring-2 ring-[#0038A8] dark:border-[#F59E0B]/50 dark:bg-[#141414] dark:ring-[#F59E0B]'
+                            : 'border-[#E2E8F0] bg-[#F8FAFC] dark:border-neutral-800 dark:bg-[#141414]/80'
                       }`}
                     >
                       <div>
@@ -368,7 +400,7 @@ export function HomePage() {
                                 ? 'bg-[#15803D] text-white'
                                 : isNextStep
                                   ? 'bg-[#0038A8] text-white dark:bg-[#F59E0B] dark:text-slate-950'
-                                  : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                                  : 'bg-slate-200 text-slate-700 dark:bg-neutral-900 dark:text-slate-300'
                             }`}
                           >
                             {index + 1}
@@ -384,7 +416,7 @@ export function HomePage() {
                               DO THIS NEXT
                             </span>
                           ) : (
-                            <Circle className="h-4 w-4 text-slate-300 dark:text-slate-700" aria-hidden="true" />
+                            <Circle className="h-4 w-4 text-slate-300 dark:text-neutral-700" aria-hidden="true" />
                           )}
                         </div>
 
@@ -407,7 +439,7 @@ export function HomePage() {
                         className={`mt-4 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                           isNextStep
                             ? 'bg-[#0038A8] text-white shadow-xs hover:bg-[#0F2B5B] dark:hover:bg-blue-700'
-                            : 'border border-[#E2E8F0] bg-white text-[#0038A8] hover:bg-[#EFF6FF] dark:border-slate-700 dark:bg-[#131C2E] dark:text-blue-300 dark:hover:bg-slate-800'
+                            : 'border border-[#E2E8F0] bg-white text-[#0038A8] hover:bg-[#EFF6FF] dark:border-neutral-700 dark:bg-[#0D0D0D] dark:text-blue-300 dark:hover:bg-neutral-900'
                         }`}
                       >
                         <span>{step.actionLabel}</span>
@@ -452,7 +484,7 @@ export function HomePage() {
                 <Link
                   key={step.id}
                   to={step.to}
-                  className="flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2 text-xs font-semibold text-[#15803D] hover:bg-white dark:bg-[#131C2E] dark:text-emerald-300 dark:hover:bg-slate-800"
+                  className="flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2 text-xs font-semibold text-[#15803D] hover:bg-white dark:bg-[#0D0D0D] dark:text-emerald-300 dark:hover:bg-neutral-900"
                 >
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">
@@ -478,7 +510,7 @@ export function HomePage() {
 
       {/* iBU Portal-Inspired At-a-Glance KPI Strip */}
       <section aria-label="At-a-Glance Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex items-center gap-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#131C2E]">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-blue-950/60 dark:text-blue-300">
             <BookOpen className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -495,7 +527,7 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#131C2E]">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-[#D97706] dark:bg-amber-950/50 dark:text-amber-300">
             <Users className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -512,7 +544,7 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#131C2E]">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#15803D] dark:bg-emerald-950/50 dark:text-emerald-300">
             <Award className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -533,7 +565,7 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#131C2E]">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]">
           <div
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
               kpiSummary.atRiskTotal > 0
@@ -577,11 +609,38 @@ export function HomePage() {
             </p>
           </div>
           {sortedClasses.length > 0 && (
-            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-[#E2E8F0] tabular-nums dark:bg-[#131C2E] dark:text-slate-300 dark:ring-slate-800">
+            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-[#E2E8F0] tabular-nums dark:bg-[#0D0D0D] dark:text-slate-300 dark:ring-neutral-800">
               {sortedClasses.length} {sortedClasses.length === 1 ? 'Class' : 'Classes'}
             </span>
           )}
         </div>
+
+        {exportFeedback && (
+          <div
+            className={`mb-4 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium ${
+              exportFeedback.type === 'success'
+                ? 'border-emerald-200 bg-emerald-50 text-[#15803D] dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
+                : 'border-red-200 bg-[#FEF2F2] text-[#CE1126] dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300'
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              {exportFeedback.type === 'success' ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              )}
+              <span>{exportFeedback.message}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setExportFeedback(null)}
+              aria-label="Dismiss export notice"
+              className="rounded-lg p-1 hover:bg-black/5 dark:hover:bg-white/10"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
         {sortedClasses.length === 0 ? (
           <EmptyState
@@ -601,10 +660,10 @@ export function HomePage() {
               return (
                 <article
                   key={cls.id}
-                  className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-xs transition-shadow hover:shadow-md dark:bg-[#131C2E] ${
+                  className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-xs transition-shadow hover:shadow-md dark:bg-[#0D0D0D] ${
                     isActive
                       ? 'border-[#0038A8]/50 ring-1 ring-[#0038A8]/20 dark:border-blue-500/50 dark:ring-blue-500/20'
-                      : 'border-[#E2E8F0] dark:border-slate-800'
+                      : 'border-[#E2E8F0] dark:border-neutral-800'
                   }`}
                 >
                   <div>
@@ -628,7 +687,7 @@ export function HomePage() {
                     </div>
 
                     {/* Stats Strip */}
-                    <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#0F172A]">
+                    <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-neutral-800 dark:bg-[#141414]">
                       <div>
                         <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                           Learners
@@ -694,7 +753,7 @@ export function HomePage() {
                       <button
                         type="button"
                         onClick={() => handleManageRoster(cls.id)}
-                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-[#EFF6FF] hover:text-[#0038A8] dark:border-slate-700 dark:bg-[#0F172A] dark:text-slate-200 dark:hover:border-blue-700 dark:hover:bg-slate-800 dark:hover:text-blue-300"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-[#EFF6FF] hover:text-[#0038A8] dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200 dark:hover:border-blue-700 dark:hover:bg-neutral-900 dark:hover:text-blue-300"
                       >
                         <Users className="h-4 w-4" aria-hidden="true" />
                         Manage Roster
@@ -703,12 +762,22 @@ export function HomePage() {
                       <button
                         type="button"
                         onClick={() => handleScanPapers(cls.id)}
-                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-[#EFF6FF] hover:text-[#0038A8] dark:border-slate-700 dark:bg-[#0F172A] dark:text-slate-200 dark:hover:border-blue-700 dark:hover:bg-slate-800 dark:hover:text-blue-300"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-[#EFF6FF] hover:text-[#0038A8] dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200 dark:hover:border-blue-700 dark:hover:bg-neutral-900 dark:hover:text-blue-300"
                       >
                         <Camera className="h-4 w-4" aria-hidden="true" />
                         Scan Papers
                       </button>
                     </div>
+
+                    <button
+                      type="button"
+                      disabled={exportingClassId === cls.id}
+                      onClick={() => void handleQuickExportXlsx(cls.id)}
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-[#15803D] transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                    >
+                      <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+                      {exportingClassId === cls.id ? 'Exporting .xlsx...' : 'Export .xlsx'}
+                    </button>
                   </div>
                 </article>
               );
