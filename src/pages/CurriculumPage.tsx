@@ -1750,12 +1750,12 @@ export function CurriculumPage() {
       {/* MODAL 1: ADD / EDIT MELC */}
       {melcModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs dark:bg-black/70"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 backdrop-blur-xs sm:p-4 dark:bg-black/70"
           role="dialog"
           aria-modal="true"
           aria-labelledby="melc-modal-title"
         >
-          <div className={`${CARD_CLASS} max-h-[90vh] w-full max-w-lg overflow-y-auto p-6`}>
+          <div className={`${CARD_CLASS} max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-y-contain p-4 sm:p-6`}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2
@@ -1940,12 +1940,12 @@ export function CurriculumPage() {
       {/* MODAL 2: BULK PASTE MELCS WITH LIVE PREVIEW */}
       {bulkModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs dark:bg-black/70"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 backdrop-blur-xs sm:p-4 dark:bg-black/70"
           role="dialog"
           aria-modal="true"
           aria-labelledby="bulk-melcs-modal-title"
         >
-          <div className={`${CARD_CLASS} max-h-[92vh] w-full max-w-2xl overflow-y-auto p-6`}>
+          <div className={`${CARD_CLASS} max-h-[92dvh] w-full max-w-2xl overflow-y-auto overscroll-y-contain p-4 sm:p-6`}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2
@@ -2070,12 +2070,12 @@ export function CurriculumPage() {
       {/* MODAL 3: LINK ASSESSMENTS TO MELC */}
       {linkingCompetency && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs dark:bg-black/70"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 backdrop-blur-xs sm:p-4 dark:bg-black/70"
           role="dialog"
           aria-modal="true"
           aria-labelledby="link-assessment-modal-title"
         >
-          <div className={`${CARD_CLASS} max-h-[90vh] w-full max-w-lg overflow-y-auto p-6`}>
+          <div className={`${CARD_CLASS} max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-y-contain p-4 sm:p-6`}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2
@@ -2188,12 +2188,12 @@ export function CurriculumPage() {
       {/* MODAL 4: STRUCTURED DLL / DLP LESSON PLAN EDITOR */}
       {lessonModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs dark:bg-black/70"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 backdrop-blur-xs sm:p-4 dark:bg-black/70"
           role="dialog"
           aria-modal="true"
           aria-labelledby="lesson-modal-title"
         >
-          <div className={`${CARD_CLASS} max-h-[92vh] w-full max-w-4xl overflow-y-auto p-6`}>
+          <div className={`${CARD_CLASS} max-h-[92dvh] w-full max-w-4xl overflow-y-auto overscroll-y-contain p-4 sm:p-6`}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2

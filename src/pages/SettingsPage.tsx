@@ -559,7 +559,7 @@ export function SettingsPage() {
       {/* 4 Clean Tabs */}
       <nav
         aria-label="Settings sections"
-        className="flex flex-wrap gap-2 border-b border-slate-200/60 pb-3 dark:border-white/[0.06]"
+        className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto border-b border-slate-200/60 pb-3 sm:flex-wrap dark:border-white/[0.06]"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -569,7 +569,7 @@ export function SettingsPage() {
               key={tab.id}
               type="button"
               onClick={() => handleSelectTab(tab.id)}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
+              className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition ${
                 active
                   ? 'bg-[#0038A8] text-white shadow-xs dark:bg-[#009BDE]'
                   : 'border border-slate-200/75 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#18181B]/95 dark:text-zinc-200 dark:hover:bg-white/[0.06]'

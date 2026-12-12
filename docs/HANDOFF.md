@@ -76,6 +76,7 @@ Build **GuroHelper**, a 100% local-first, mobile-friendly teacher productivity P
 - `src/App.tsx` — Added route-level `React.lazy` + `Suspense` code-splitting for secondary pages while keeping `HomePage` eager for fast initial load.
 - `src/components/Layout.tsx` — Switched brand icon to `/pwa-192x192.png`, added safe-area bottom insets, hid the mobile floating **Scan Paper** FAB on `/smart-scan`, and added live **Offline** indicator badges plus PWA **Install App** (`beforeinstallprompt`) triggers.
 - `vercel.json`, `public/_headers`, `.gitignore`, `README.md` — Added static deployment security/PWA cache configs for Vercel, Cloudflare Pages, and Netlify, plus project documentation.
+- `src/index.css`, `src/components/Layout.tsx`, `src/components/LegalAcceptanceModal.tsx`, `src/components/LegalDocumentModal.tsx`, `src/components/BulkStudentImportModal.tsx`, `src/components/CustomFormulaEditor.tsx`, `src/pages/ClassRecordPage.tsx`, `src/pages/CurriculumPage.tsx`, `src/pages/InsightsPage.tsx`, `src/pages/SettingsPage.tsx`, `src/pages/SmartScanPage.tsx` — Tuned UI for 6.1" displays (`360px`–`393px`) and varied Android screen/scaling sizes (`320px`–`430px`): added `touch-action: manipulation`, `.no-scrollbar`, `dvh` heights, `overscroll-y-contain`, `env(safe-area-inset-top)`, untruncated `360px` header, single-row swipeable mobile tabs, and compact Class Record sticky columns.
 
 ---
 

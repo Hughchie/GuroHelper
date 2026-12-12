@@ -501,7 +501,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC] text-slate-900 transition-colors duration-200 dark:bg-[#09090B] dark:text-[#F4F4F5]">
+    <div className="flex min-h-dvh bg-[#F8FAFC] text-slate-900 transition-colors duration-200 dark:bg-[#09090B] dark:text-[#F4F4F5]">
       {/* Desktop / Tablet Persistent Sidebar */}
       <aside
         className={`hidden shrink-0 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:sticky md:top-0 md:block md:h-screen ${
@@ -526,7 +526,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           }`}
         />
         <aside
-          className={`relative z-10 h-full w-72 max-w-[85vw] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative z-10 h-dvh w-72 max-w-[85vw] overscroll-y-contain shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             mobileOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
@@ -603,39 +603,41 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Mobile Top Bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#0F2B5B] px-3 py-2 text-white shadow-xs md:hidden dark:border-white/[0.06] dark:bg-[#0E0E12]/95 dark:backdrop-blur-xl">
-          <div className="flex items-center gap-2">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-1.5 border-b border-white/10 bg-[#0F2B5B] px-2.5 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 text-white shadow-xs min-[360px]:px-3 md:hidden dark:border-white/[0.06] dark:bg-[#0E0E12]/95 dark:backdrop-blur-xl">
+          <div className="flex min-w-0 shrink-0 items-center gap-1.5 min-[390px]:gap-2">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-[#F59E0B] active:scale-95"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-[#F59E0B] active:scale-95"
             >
               <Menu className="h-6 w-6" aria-hidden="true" />
             </button>
-            <Link to="/" className="flex items-center gap-2">
+            <Link to="/" className="flex shrink-0 items-center gap-1.5 min-[390px]:gap-2">
               <BrandLogo
                 sizeClass="h-8 w-8"
                 textSizeClass="text-xs"
                 logoFailed={logoFailed}
                 onLogoError={() => setLogoFailed(true)}
               />
-              <span className="text-base font-bold tracking-tight">GuroHelper</span>
+              <span className="text-sm font-bold tracking-tight whitespace-nowrap min-[390px]:text-base">
+                GuroHelper
+              </span>
             </Link>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 items-center justify-end gap-1.5">
             {!isOnline && (
               <span
                 title="Offline Mode — All local grading & scanning features still work"
-                className="inline-flex items-center gap-1 rounded-lg bg-amber-400/20 px-2 py-1 text-[11px] font-semibold text-amber-200 ring-1 ring-amber-300/35"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-amber-400/20 px-2 py-1 text-[11px] font-semibold text-amber-200 ring-1 ring-amber-300/35"
               >
                 <WifiOff className="h-3 w-3" aria-hidden="true" />
                 <span>Offline</span>
               </span>
             )}
             {activeClass && (
-              <span className="max-w-[105px] truncate rounded-lg bg-white/10 px-2 py-1 text-xs font-medium text-blue-100">
+              <span className="hidden min-w-0 max-w-[74px] truncate rounded-lg bg-white/10 px-2 py-1 text-xs font-medium text-blue-100 min-[360px]:inline-block min-[400px]:max-w-[120px]">
                 G{activeClass.gradeLevel} {activeClass.section}
               </span>
             )}
@@ -647,7 +649,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               onClick={handleThemeToggle}
               aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-blue-100 transition-colors hover:bg-white/20 hover:text-white active:scale-95"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-blue-100 transition-colors hover:bg-white/20 hover:text-white active:scale-95"
             >
               {isDark ? (
                 <Sun className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
@@ -661,7 +663,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {/* Page Main (animated route transitions) */}
         <main
           key={location.pathname}
-          className="animate-page-fade-slide mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-8 lg:px-8"
+          className="animate-page-fade-slide mx-auto w-full max-w-7xl flex-1 px-3 py-4 pb-24 sm:px-6 sm:py-6 md:pb-8 lg:px-8"
         >
           {children}
         </main>

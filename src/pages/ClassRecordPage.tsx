@@ -1407,7 +1407,7 @@ export function ClassRecordPage() {
                       <tr className="bg-[#0F2B5B] text-white dark:bg-[#111114]">
                         <th
                           rowSpan={2}
-                          className="sticky left-0 z-30 min-w-[215px] border-b border-r border-blue-900 bg-[#0F2B5B] px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide shadow-[6px_0_14px_-6px_rgba(15,23,42,0.18)] dark:border-white/[0.06] dark:bg-[#111114] dark:shadow-[6px_0_14px_-6px_rgba(0,0,0,0.7)]"
+                          className="sticky left-0 z-30 min-w-[132px] max-w-[152px] border-b border-r border-blue-900 bg-[#0F2B5B] px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide shadow-[6px_0_14px_-6px_rgba(15,23,42,0.18)] sm:min-w-[215px] sm:max-w-none dark:border-white/[0.06] dark:bg-[#111114] dark:shadow-[6px_0_14px_-6px_rgba(0,0,0,0.7)]"
                         >
                           Learner&apos;s Name
                         </th>
@@ -1643,7 +1643,7 @@ export function ClassRecordPage() {
                     <table className="w-full border-collapse text-left text-sm">
                       <thead>
                         <tr className="bg-[#0F2B5B] text-xs uppercase tracking-wide text-white dark:bg-[#111114]">
-                          <th className="sticky left-0 z-20 min-w-[210px] border-r border-blue-900 bg-[#0F2B5B] px-4 py-3 shadow-[6px_0_14px_-6px_rgba(15,23,42,0.18)] dark:border-white/[0.06] dark:bg-[#111114] dark:shadow-[6px_0_14px_-6px_rgba(0,0,0,0.7)]">
+                          <th className="sticky left-0 z-20 min-w-[132px] max-w-[152px] border-r border-blue-900 bg-[#0F2B5B] px-4 py-3 shadow-[6px_0_14px_-6px_rgba(15,23,42,0.18)] sm:min-w-[210px] sm:max-w-none dark:border-white/[0.06] dark:bg-[#111114] dark:shadow-[6px_0_14px_-6px_rgba(0,0,0,0.7)]">
                             Learner&apos;s Name
                           </th>
                           <th className="px-3 py-3 text-center">Q1</th>

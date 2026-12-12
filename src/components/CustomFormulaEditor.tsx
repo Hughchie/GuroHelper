@@ -409,8 +409,8 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-[2px] dark:bg-black/75 sm:p-6">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-[2px] sm:p-6 dark:bg-black/75">
+      <div className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-200/60 bg-[#0F2B5B] px-5 py-4 text-white dark:border-white/[0.06] dark:bg-[#111114]/90">
           <div>
@@ -431,7 +431,7 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 space-y-6 overflow-y-auto p-5">
+        <form onSubmit={handleSubmit} className="flex-1 space-y-6 overflow-y-auto overscroll-y-contain p-4 sm:p-5">
           {submitError && (
             <div className="flex items-start gap-2.5 rounded-xl border border-[#CE1126]/30 bg-[#FEF2F2] p-3.5 text-sm text-[#CE1126] dark:border-red-500/25 dark:bg-red-500/10 dark:text-[#F87171]">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />

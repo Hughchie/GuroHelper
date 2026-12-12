@@ -77,11 +77,11 @@ export function LegalDocumentModal({
       aria-modal="true"
       aria-labelledby="legal-doc-modal-title"
       onClick={onClose}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-xs dark:bg-black/80"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/70 p-3 backdrop-blur-xs sm:p-4 dark:bg-black/80"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_4px_24px_rgba(15,23,42,0.18)] dark:border-white/[0.08] dark:bg-[#18181B]/95 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.04)]"
+        className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_4px_24px_rgba(15,23,42,0.18)] dark:border-white/[0.08] dark:bg-[#18181B]/95 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.04)]"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-3 bg-[#0F2B5B] px-5 py-4 text-white sm:px-6 dark:border-b dark:border-white/[0.07] dark:bg-[#111114]">
@@ -135,7 +135,7 @@ export function LegalDocumentModal({
         </div>
 
         {/* Scrollable Document Content */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+        <div className="flex-1 overflow-y-auto overscroll-y-contain p-4 sm:p-6">
           {activeDoc === 'eula' && (
             <div className="space-y-3.5">
               {EULA_SECTIONS.map((sec) => (

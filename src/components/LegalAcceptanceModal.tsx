@@ -42,9 +42,9 @@ export function LegalAcceptanceModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="legal-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-xs dark:bg-black/80"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-3 backdrop-blur-xs sm:p-4 dark:bg-black/80"
     >
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+      <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
         {/* Institutional Header */}
         <div className="bg-[#0F2B5B] px-6 py-5 text-white dark:border-b dark:border-white/[0.06] dark:bg-[#111114]/90">
           <div className="flex items-center gap-3">
@@ -54,7 +54,7 @@ export function LegalAcceptanceModal() {
               </div>
             ) : (
               <img
-                src="/logo-gh.png"
+                src="/pwa-192x192.png"
                 alt="GuroHelper Logo"
                 onError={() => setLogoFailed(true)}
                 className="h-10 w-10 shrink-0 rounded-xl object-cover shadow-sm ring-1 ring-white/25"
@@ -72,7 +72,7 @@ export function LegalAcceptanceModal() {
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+        <div className="flex-1 space-y-4 overflow-y-auto overscroll-y-contain px-4 py-4 sm:px-6 sm:py-5">
           <ul className="space-y-3">
             <li className="flex items-start gap-3 rounded-xl border border-slate-200/60 bg-[#F8FAFC] p-3.5 dark:border-white/[0.06] dark:bg-[#111114]/90">
               <Lock

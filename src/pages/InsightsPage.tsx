@@ -782,7 +782,7 @@ export function InsightsPage() {
           <div
             role="tablist"
             aria-label="Student insights views"
-            className="flex flex-wrap gap-2 rounded-2xl border border-slate-200/70 bg-white/80 p-1.5 shadow-2xs dark:border-white/[0.07] dark:bg-[#18181B]/95"
+            className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto rounded-2xl border border-slate-200/70 bg-white/80 p-1.5 shadow-2xs sm:flex-wrap dark:border-white/[0.07] dark:bg-[#18181B]/95"
           >
             {(
               [
@@ -809,7 +809,7 @@ export function InsightsPage() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
+                  className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors sm:flex-1 ${
                     isActive
                       ? 'bg-[#0038A8] text-white shadow-xs dark:bg-[#009BDE]'
                       : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-[#A1A1AA] dark:hover:bg-white/[0.05] dark:hover:text-[#F4F4F5]'

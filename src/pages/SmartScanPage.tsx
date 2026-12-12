@@ -2177,14 +2177,14 @@ export function SmartScanPage() {
             <div
               role="tablist"
               aria-label="Smart Scan Workflow"
-              className="inline-flex w-full flex-wrap rounded-2xl border border-slate-200/70 bg-slate-100/80 p-1 sm:w-auto sm:flex-nowrap dark:border-white/[0.07] dark:bg-[#18181B]/95"
+              className="no-scrollbar flex w-full flex-nowrap gap-1 overflow-x-auto rounded-2xl border border-slate-200/70 bg-slate-100/80 p-1 sm:inline-flex sm:w-auto dark:border-white/[0.07] dark:bg-[#18181B]/95"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeTab === 'capture'}
                 onClick={() => setActiveTab('capture')}
-                className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all sm:flex-initial ${
+                className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
                   activeTab === 'capture'
                     ? 'bg-white text-[#0F2B5B] shadow-xs dark:bg-[#009BDE] dark:text-white'
                     : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100'
@@ -2199,7 +2199,7 @@ export function SmartScanPage() {
                 role="tab"
                 aria-selected={activeTab === 'vision'}
                 onClick={() => setActiveTab('vision')}
-                className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all sm:flex-initial ${
+                className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
                   activeTab === 'vision'
                     ? 'bg-white text-[#0F2B5B] shadow-xs dark:bg-[#009BDE] dark:text-white'
                     : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100'
@@ -2223,7 +2223,7 @@ export function SmartScanPage() {
                 role="tab"
                 aria-selected={activeTab === 'manual'}
                 onClick={() => setActiveTab('manual')}
-                className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all sm:flex-initial ${
+                className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
                   activeTab === 'manual'
                     ? 'bg-white text-[#0F2B5B] shadow-xs dark:bg-[#009BDE] dark:text-white'
                     : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100'
@@ -2238,7 +2238,7 @@ export function SmartScanPage() {
                 role="tab"
                 aria-selected={activeTab === 'review'}
                 onClick={() => setActiveTab('review')}
-                className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all sm:flex-initial ${
+                className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
                   activeTab === 'review'
                     ? 'bg-white text-[#0F2B5B] shadow-xs dark:bg-[#009BDE] dark:text-white'
                     : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100'
@@ -4226,14 +4226,14 @@ export function SmartScanPage() {
       {/* Full Photo Zoom Modal */}
       {showZoomPhoto && selectedQueueItem && selectedQueueItem.imageDataUrl && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-xs sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Zoomed scanned sheet preview"
           onClick={() => setShowZoomPhoto(false)}
         >
           <div
-            className="relative max-h-[90vh] max-w-3xl overflow-hidden rounded-2xl border border-white/15 bg-[#18181B] p-2 shadow-2xl"
+            className="relative max-h-[90dvh] max-w-3xl overflow-hidden rounded-2xl border border-white/15 bg-[#18181B] p-2 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -4247,7 +4247,7 @@ export function SmartScanPage() {
             <img
               src={selectedQueueItem.imageDataUrl}
               alt="Full scanned OMR sheet"
-              className="max-h-[84vh] w-auto rounded-xl object-contain"
+              className="max-h-[84dvh] w-auto rounded-xl object-contain"
             />
           </div>
         </div>
