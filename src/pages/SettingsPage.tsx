@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AlertTriangle,
+  ArrowUpRight,
   Building2,
   Calculator,
   CheckCircle2,
@@ -47,13 +48,12 @@ import {
   type RestoreMode,
 } from '../lib/export';
 import { DEPED_TRANSMUTATION_TABLE } from '../lib/grading';
-import {
-  EULA_SECTIONS,
-  NON_AFFILIATION_DISCLAIMER,
-  OPEN_SOURCE_LICENSES,
-  PRIVACY_POLICY_SECTIONS,
-} from '../content/legal';
+import { LEGAL_VERSION, NON_AFFILIATION_DISCLAIMER } from '../content/legal';
 import { GuideToggleButton, PageGuide } from '../components/PageGuide';
+import {
+  LegalDocumentModal,
+  type LegalDocumentType,
+} from '../components/LegalDocumentModal';
 import {
   CustomFormulaEditor,
   type CustomFormulaEditorValue,
@@ -68,7 +68,6 @@ import {
 } from '../lib/ai';
 
 type SettingsTab = 'school' | 'formulas' | 'display' | 'ai' | 'legal';
-type LegalSubTab = 'eula' | 'privacy' | 'licenses';
 
 const DEFAULT_SCHOOL_YEAR = '2025-2026';
 
@@ -155,7 +154,7 @@ export function SettingsPage() {
   const [guidesResetMsg, setGuidesResetMsg] = useState<string | null>(null);
 
   // Legal & Data state
-  const [legalSubTab, setLegalSubTab] = useState<LegalSubTab>('eula');
+  const [openLegalDoc, setOpenLegalDoc] = useState<LegalDocumentType | null>(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [deletingData, setDeletingData] = useState(false);
@@ -1195,6 +1194,14 @@ export function SettingsPage() {
                     <strong>Backup Key Hygiene:</strong> Your API key is stored locally in IndexedDB and is automatically stripped from exported <code>.json</code> backups.
                   </li>
                 </ul>
+                <button
+                  type="button"
+                  onClick={() => setOpenLegalDoc('privacy')}
+                  className="mt-1 inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-blue-200/80 bg-white px-2.5 py-1 text-xs font-semibold text-[#0038A8] hover:bg-blue-50 dark:border-[#38BDF8]/30 dark:bg-[#18181B] dark:text-[#38BDF8] dark:hover:bg-white/[0.06]"
+                >
+                  <span>Read Full Privacy Policy (RA 10173)</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
               </div>
             </div>
 
@@ -1509,12 +1516,12 @@ export function SettingsPage() {
 
           {/* Local Backup & Restore (.json) */}
           <section className="rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-3">
+            <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+              <div className="flex min-w-0 flex-1 items-start gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
                   <Database className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h2 className="text-base font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
                     Local Backup &amp; Restore (.json)
                   </h2>
@@ -1524,7 +1531,7 @@ export function SettingsPage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-2.5 xl:shrink-0">
                 <button
                   type="button"
                   disabled={exportingBackup}
@@ -1573,104 +1580,77 @@ export function SettingsPage() {
             )}
           </section>
 
-          {/* Tabbed EULA / Privacy / Licenses */}
+          {/* Legal & Policy Documents (Opens Popup Modal) */}
           <section className="rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-6">
-            <div className="mb-4 flex flex-wrap gap-2 border-b border-slate-200/60 pb-3 dark:border-white/[0.06]">
-              {[
-                { id: 'eula' as const, label: 'Terms of Use (EULA)', icon: FileText },
-                { id: 'privacy' as const, label: 'Privacy Policy (RA 10173)', icon: Shield },
-                { id: 'licenses' as const, label: 'Open-Source Licenses', icon: Scale },
-              ].map((sub) => {
-                const Icon = sub.icon;
-                const active = legalSubTab === sub.id;
+            <div className="mb-4">
+              <h2 className="text-base font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
+                Legal, Privacy &amp; Licensing Policies
+              </h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-[#A1A1AA]">
+                Select any policy below to open the full document in a popup reader.
+              </p>
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-3">
+              {(
+                [
+                  {
+                    id: 'eula' as const,
+                    title: 'Terms of Use (EULA)',
+                    subtitle: `Version ${LEGAL_VERSION} · Teacher verification terms`,
+                    icon: FileText,
+                    iconClass:
+                      'bg-[#EFF6FF] text-[#0038A8] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]',
+                  },
+                  {
+                    id: 'privacy' as const,
+                    title: 'Privacy Policy (RA 10173)',
+                    subtitle: 'Local-first storage, camera & BYOK AI safeguards',
+                    icon: Shield,
+                    iconClass:
+                      'bg-emerald-50 text-[#15803D] dark:bg-emerald-500/15 dark:text-[#34D399]',
+                  },
+                  {
+                    id: 'licenses' as const,
+                    title: 'Open-Source Licenses',
+                    subtitle: 'Commercial-friendly MIT / Apache-2.0 / ISC list',
+                    icon: Scale,
+                    iconClass:
+                      'bg-amber-50 text-[#D97706] dark:bg-amber-500/15 dark:text-[#F59E0B]',
+                  },
+                ] as const
+              ).map((doc) => {
+                const Icon = doc.icon;
                 return (
                   <button
-                    key={sub.id}
+                    key={doc.id}
                     type="button"
-                    onClick={() => setLegalSubTab(sub.id)}
-                    className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                      active
-                        ? 'bg-[#0F2B5B] text-white dark:bg-[#009BDE]'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08]'
-                    }`}
+                    onClick={() => setOpenLegalDoc(doc.id)}
+                    className="flex min-h-[84px] flex-col justify-between gap-3 rounded-xl border border-slate-200/75 bg-slate-50/75 p-4 text-left transition hover:border-[#0038A8]/40 hover:bg-[#EFF6FF]/50 dark:border-white/[0.07] dark:bg-[#111114]/90 dark:hover:border-[#38BDF8]/40 dark:hover:bg-white/[0.05]"
                   >
-                    <Icon className="h-3.5 w-3.5" />
-                    {sub.label}
+                    <div className="flex items-start justify-between gap-2">
+                      <div
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${doc.iconClass}`}
+                      >
+                        <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200/80 bg-white px-2.5 py-1 text-xs font-semibold text-[#0038A8] dark:border-white/[0.08] dark:bg-[#18181B] dark:text-[#38BDF8]">
+                        Open
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                    </div>
+                    <div>
+                      <div className="text-sm font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
+                        {doc.title}
+                      </div>
+                      <p className="mt-0.5 text-xs text-slate-600 dark:text-[#A1A1AA]">
+                        {doc.subtitle}
+                      </p>
+                    </div>
                   </button>
                 );
               })}
             </div>
-
-            {legalSubTab === 'eula' && (
-              <div className="space-y-4">
-                {EULA_SECTIONS.map((sec) => (
-                  <div
-                    key={sec.title}
-                    className="rounded-xl border border-slate-200/60 bg-slate-50/70 p-4 dark:border-white/[0.06] dark:bg-[#111114]/90"
-                  >
-                    <h3 className="text-sm font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
-                      {sec.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-zinc-300">
-                      {sec.body}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {legalSubTab === 'privacy' && (
-              <div className="space-y-4">
-                {PRIVACY_POLICY_SECTIONS.map((sec) => (
-                  <div
-                    key={sec.title}
-                    className="rounded-xl border border-slate-200/60 bg-slate-50/70 p-4 dark:border-white/[0.06] dark:bg-[#111114]/90"
-                  >
-                    <h3 className="text-sm font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
-                      {sec.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-zinc-300">
-                      {sec.body}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {legalSubTab === 'licenses' && (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-200/60 text-xs uppercase text-slate-500 dark:border-white/[0.06] dark:text-[#A1A1AA]">
-                      <th className="py-2.5 pr-4">Package</th>
-                      <th className="py-2.5 pr-4">Version</th>
-                      <th className="py-2.5 pr-4">License</th>
-                      <th className="py-2.5">Purpose</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200/60 dark:divide-white/[0.05]">
-                    {OPEN_SOURCE_LICENSES.map((pkg) => (
-                      <tr key={pkg.name}>
-                        <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F4F4F5]">
-                          {pkg.name}
-                        </td>
-                        <td className="py-2.5 pr-4 tabular-nums text-slate-600 dark:text-[#A1A1AA]">
-                          {pkg.version}
-                        </td>
-                        <td className="py-2.5 pr-4">
-                          <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-[#15803D] dark:bg-emerald-500/15 dark:text-[#10B981]">
-                            {pkg.license}
-                          </span>
-                        </td>
-                        <td className="py-2.5 text-slate-600 dark:text-zinc-300">
-                          {pkg.purpose}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
           </section>
 
           {/* Danger Zone: Delete All Local Data */}
@@ -1917,6 +1897,14 @@ export function SettingsPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Popup Legal & Policy Document Reader */}
+      {openLegalDoc && (
+        <LegalDocumentModal
+          initialDoc={openLegalDoc}
+          onClose={() => setOpenLegalDoc(null)}
+        />
       )}
     </div>
   );

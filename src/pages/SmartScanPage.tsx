@@ -668,6 +668,94 @@ export function SmartScanPage() {
   const [visionScanning, setVisionScanning] = useState(false);
   const [visionProgress, setVisionProgress] = useState<{ done: number; total: number } | null>(null);
   const [visionError, setVisionError] = useState<string | null>(null);
+  const visionVideoRef = useRef<HTMLVideoElement | null>(null);
+  const visionStreamRef = useRef<MediaStream | null>(null);
+  const [visionCameraOpen, setVisionCameraOpen] = useState(false);
+  const [visionCameraState, setVisionCameraState] = useState<'idle' | 'starting' | 'active' | 'error'>('idle');
+  const [visionCameraError, setVisionCameraError] = useState<string | null>(null);
+
+  const stopVisionCameraStream = useCallback(() => {
+    if (visionStreamRef.current) {
+      visionStreamRef.current.getTracks().forEach((track) => track.stop());
+      visionStreamRef.current = null;
+    }
+    if (visionVideoRef.current) {
+      visionVideoRef.current.srcObject = null;
+    }
+  }, []);
+
+  const startVisionCamera = useCallback(async () => {
+    stopVisionCameraStream();
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      setVisionCameraState('error');
+      setVisionCameraError(
+        'Live camera is unavailable in this browser context. Please use Upload Paper Photos instead.',
+      );
+      return;
+    }
+
+    setVisionCameraState('starting');
+    setVisionCameraError(null);
+
+    try {
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+        });
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'OverconstrainedError') {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        } else {
+          throw err;
+        }
+      }
+
+      visionStreamRef.current = stream;
+      if (visionVideoRef.current) {
+        visionVideoRef.current.srcObject = stream;
+        await visionVideoRef.current.play().catch(() => undefined);
+      }
+      setVisionCameraState('active');
+    } catch (err) {
+      stopVisionCameraStream();
+      setVisionCameraState('error');
+      if (err instanceof DOMException && err.name === 'NotAllowedError') {
+        setVisionCameraError(
+          'Camera permission was denied. Allow camera access in your browser or use Upload Paper Photos.',
+        );
+      } else if (err instanceof DOMException && err.name === 'NotFoundError') {
+        setVisionCameraError(
+          'No camera was detected on this device. Please use Upload Paper Photos instead.',
+        );
+      } else {
+        setVisionCameraError(
+          err instanceof Error
+            ? err.message
+            : 'Unable to start camera. Please use Upload Paper Photos instead.',
+        );
+      }
+    }
+  }, [stopVisionCameraStream]);
+
+  const handleCaptureVisionFrame = () => {
+    const video = visionVideoRef.current;
+    if (!video || visionCameraState !== 'active') return;
+    const width = video.videoWidth || 1280;
+    const height = video.videoHeight || 720;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, width, height);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    setVisionError(null);
+    setVisionPhotos((prev) => [...prev, { name: `camera-${stamp}.jpg`, dataUrl }]);
+    setVisionCameraOpen(false);
+    showToast('Photo captured! Review the masked preview, then click Scan with Vision AI.', 'success');
+  };
 
   const aiVisionReady =
     isAiReady(settings?.ai) && Boolean(settings?.ai?.visionScanEnabled);
@@ -1136,6 +1224,25 @@ export function SmartScanPage() {
       stopCameraStream();
     };
   }, [activeTab, activeClass, selectedAnswerKey, cameraEnabled, startCamera, stopCameraStream]);
+
+  useEffect(() => {
+    const shouldRun =
+      activeTab === 'vision' &&
+      visionCameraOpen &&
+      Boolean(activeClass) &&
+      Boolean(selectedAnswerKey);
+
+    if (!shouldRun) {
+      stopVisionCameraStream();
+      setVisionCameraState('idle');
+      return;
+    }
+
+    void startVisionCamera();
+    return () => {
+      stopVisionCameraStream();
+    };
+  }, [activeTab, visionCameraOpen, activeClass, selectedAnswerKey, startVisionCamera, stopVisionCameraStream]);
 
   // Helper to match detected student number & enqueue scan result
   const enqueueAnalyzedScan = useCallback(
@@ -2579,19 +2686,94 @@ export function SmartScanPage() {
                         />
                       </label>
 
-                      <label className="flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111114] dark:text-zinc-200 dark:hover:bg-white/[0.06]">
-                        <Camera className="h-4 w-4" aria-hidden="true" />
-                        <span>Take Photo (Mobile Camera)</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          capture="environment"
-                          disabled={visionScanning}
-                          onChange={(e) => void handleVisionFilesSelected(e)}
-                          className="sr-only"
-                        />
-                      </label>
+                      <button
+                        type="button"
+                        disabled={visionScanning}
+                        onClick={() => {
+                          setVisionError(null);
+                          setVisionCameraError(null);
+                          setVisionCameraOpen((prev) => !prev);
+                        }}
+                        className={`flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors disabled:opacity-50 ${
+                          visionCameraOpen
+                            ? 'border-[#0038A8] bg-[#EFF6FF] text-[#0038A8] dark:border-[#38BDF8]/50 dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
+                            : 'border-slate-200/80 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111114] dark:text-zinc-200 dark:hover:bg-white/[0.06]'
+                        }`}
+                      >
+                        {visionCameraOpen ? (
+                          <>
+                            <CameraOff className="h-4 w-4" aria-hidden="true" />
+                            <span>Close Camera</span>
+                          </>
+                        ) : (
+                          <>
+                            <Camera className="h-4 w-4" aria-hidden="true" />
+                            <span>Take Photo (Camera)</span>
+                          </>
+                        )}
+                      </button>
                     </div>
+
+                    {/* Inline Live Camera Viewfinder for Vision AI */}
+                    {visionCameraOpen && (
+                      <div className="space-y-3 rounded-2xl border border-slate-200/75 bg-slate-900 p-3 dark:border-white/[0.09] dark:bg-[#111114]">
+                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-black">
+                          <video
+                            ref={visionVideoRef}
+                            autoPlay
+                            playsInline
+                            muted
+                            className={`h-full w-full object-cover ${
+                              visionCameraState === 'active' ? 'opacity-100' : 'opacity-0'
+                            }`}
+                          />
+
+                          {/* Live Privacy Header Mask Guide */}
+                          {visionCameraState === 'active' && visionMaskPercent > 0 && (
+                            <div
+                              style={{ height: `${visionMaskPercent}%` }}
+                              className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-center border-b-2 border-dashed border-[#F59E0B] bg-slate-950/70 px-3 text-center text-[11px] font-bold tracking-wide text-amber-300"
+                            >
+                              PRIVACY MASK ZONE (ALIGN NAME / LRN HERE)
+                            </div>
+                          )}
+
+                          {visionCameraState === 'starting' && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-slate-300">
+                              <Loader2 className="h-5 w-5 animate-spin text-[#38BDF8]" aria-hidden="true" />
+                              <span>Starting camera...</span>
+                            </div>
+                          )}
+
+                          {visionCameraState === 'error' && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-5 text-center text-xs text-red-300">
+                              <AlertCircle className="h-6 w-6 text-red-400" aria-hidden="true" />
+                              <span>{visionCameraError ?? 'Unable to open camera.'}</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setVisionCameraOpen(false)}
+                            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"
+                          >
+                            <X className="h-4 w-4" aria-hidden="true" />
+                            <span>Cancel</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={visionCameraState !== 'active'}
+                            onClick={handleCaptureVisionFrame}
+                            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#0038A8] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0F2B5B] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#009BDE] dark:hover:bg-[#0284C7]"
+                          >
+                            <Camera className="h-4 w-4" aria-hidden="true" />
+                            <span>Snap Photo</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
                     {/* Privacy Header Mask Slider */}
                     <div className={`${INNER_WELL_CLASS} p-4 space-y-2.5`}>

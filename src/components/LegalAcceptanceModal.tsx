@@ -1,27 +1,23 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  ChevronDown,
-  ChevronUp,
+  ArrowUpRight,
   FileText,
   Lock,
+  Shield,
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
 import { db } from '../db/database';
 import { updateSettings } from '../db/repositories';
-import {
-  EULA_SECTIONS,
-  LEGAL_VERSION,
-  NON_AFFILIATION_DISCLAIMER,
-  PRIVACY_POLICY_SECTIONS,
-} from '../content/legal';
+import { LEGAL_VERSION, NON_AFFILIATION_DISCLAIMER } from '../content/legal';
+import { LegalDocumentModal, type LegalDocumentType } from './LegalDocumentModal';
 
 export function LegalAcceptanceModal() {
   const settings = useLiveQuery(() => db.appSettings.get('singleton'), []);
   const [accepted, setAccepted] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [openDoc, setOpenDoc] = useState<'eula' | 'privacy' | null>(null);
+  const [activePolicyModal, setActivePolicyModal] = useState<LegalDocumentType | null>(null);
   const [logoFailed, setLogoFailed] = useState(false);
 
   if (!settings || settings.acceptedLegalAt !== null) {
@@ -118,74 +114,61 @@ export function LegalAcceptanceModal() {
             </li>
           </ul>
 
-          {/* Expandable EULA & Privacy Policy Viewers */}
+          {/* Popup Policy Document Links */}
           <div className="space-y-2 pt-1">
-            <div className="overflow-hidden rounded-xl border border-slate-200/60 dark:border-white/[0.06]">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
+              Review Terms &amp; Privacy Policy
+            </p>
+            <div className="grid gap-2.5 sm:grid-cols-2">
               <button
                 type="button"
-                onClick={() => setOpenDoc(openDoc === 'eula' ? null : 'eula')}
-                aria-expanded={openDoc === 'eula'}
-                className="flex min-h-[44px] w-full items-center justify-between bg-slate-50 px-4 py-2.5 text-left text-sm font-semibold text-[#0F2B5B] hover:bg-slate-100 dark:bg-white/[0.03] dark:text-[#F4F4F5] dark:hover:bg-white/[0.06]"
+                onClick={() => setActivePolicyModal('eula')}
+                className="flex min-h-[60px] items-center justify-between gap-2.5 rounded-xl border border-slate-200/75 bg-slate-50/85 px-3.5 py-2.5 text-left transition hover:border-[#0038A8]/40 hover:bg-[#EFF6FF]/60 dark:border-white/[0.08] dark:bg-white/[0.03] dark:hover:border-[#38BDF8]/40 dark:hover:bg-white/[0.06]"
               >
-                <span>Terms of Use (EULA — v{LEGAL_VERSION})</span>
-                {openDoc === 'eula' ? (
-                  <ChevronUp
-                    className="h-4 w-4 text-slate-500 dark:text-[#A1A1AA]"
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <FileText
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#0038A8] dark:text-[#38BDF8]"
                     aria-hidden="true"
                   />
-                ) : (
-                  <ChevronDown
-                    className="h-4 w-4 text-slate-500 dark:text-[#A1A1AA]"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-              {openDoc === 'eula' && (
-                <div className="max-h-52 space-y-3 overflow-y-auto border-t border-slate-200/60 bg-white p-4 text-xs leading-relaxed text-slate-600 dark:border-white/[0.06] dark:bg-[#111114]/90 dark:text-zinc-300">
-                  {EULA_SECTIONS.map((section) => (
-                    <div key={section.title}>
-                      <h4 className="font-semibold text-slate-900 dark:text-[#F4F4F5]">
-                        {section.title}
-                      </h4>
-                      <p className="mt-1">{section.body}</p>
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
+                      Terms of Use (EULA)
                     </div>
-                  ))}
+                    <div className="text-[11px] text-slate-500 dark:text-[#A1A1AA]">
+                      Version {LEGAL_VERSION}
+                    </div>
+                  </div>
                 </div>
-              )}
-            </div>
+                <span className="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-white px-2 py-1 text-[11px] font-semibold text-[#0038A8] ring-1 ring-slate-200/80 dark:bg-[#111114] dark:text-[#38BDF8] dark:ring-white/[0.08]">
+                  Read
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </span>
+              </button>
 
-            <div className="overflow-hidden rounded-xl border border-slate-200/60 dark:border-white/[0.06]">
               <button
                 type="button"
-                onClick={() => setOpenDoc(openDoc === 'privacy' ? null : 'privacy')}
-                aria-expanded={openDoc === 'privacy'}
-                className="flex min-h-[44px] w-full items-center justify-between bg-slate-50 px-4 py-2.5 text-left text-sm font-semibold text-[#0F2B5B] hover:bg-slate-100 dark:bg-white/[0.03] dark:text-[#F4F4F5] dark:hover:bg-white/[0.06]"
+                onClick={() => setActivePolicyModal('privacy')}
+                className="flex min-h-[60px] items-center justify-between gap-2.5 rounded-xl border border-slate-200/75 bg-slate-50/85 px-3.5 py-2.5 text-left transition hover:border-[#0038A8]/40 hover:bg-[#EFF6FF]/60 dark:border-white/[0.08] dark:bg-white/[0.03] dark:hover:border-[#38BDF8]/40 dark:hover:bg-white/[0.06]"
               >
-                <span>Privacy Policy (RA 10173 — Data Privacy Act)</span>
-                {openDoc === 'privacy' ? (
-                  <ChevronUp
-                    className="h-4 w-4 text-slate-500 dark:text-[#A1A1AA]"
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <Shield
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D] dark:text-[#34D399]"
                     aria-hidden="true"
                   />
-                ) : (
-                  <ChevronDown
-                    className="h-4 w-4 text-slate-500 dark:text-[#A1A1AA]"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-              {openDoc === 'privacy' && (
-                <div className="max-h-52 space-y-3 overflow-y-auto border-t border-slate-200/60 bg-white p-4 text-xs leading-relaxed text-slate-600 dark:border-white/[0.06] dark:bg-[#111114]/90 dark:text-zinc-300">
-                  {PRIVACY_POLICY_SECTIONS.map((section) => (
-                    <div key={section.title}>
-                      <h4 className="font-semibold text-slate-900 dark:text-[#F4F4F5]">
-                        {section.title}
-                      </h4>
-                      <p className="mt-1">{section.body}</p>
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
+                      Privacy Policy
                     </div>
-                  ))}
+                    <div className="text-[11px] text-slate-500 dark:text-[#A1A1AA]">
+                      RA 10173 Aligned
+                    </div>
+                  </div>
                 </div>
-              )}
+                <span className="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-white px-2 py-1 text-[11px] font-semibold text-[#0038A8] ring-1 ring-slate-200/80 dark:bg-[#111114] dark:text-[#38BDF8] dark:ring-white/[0.08]">
+                  Read
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -217,6 +200,14 @@ export function LegalAcceptanceModal() {
           </div>
         </div>
       </div>
+
+      {activePolicyModal && (
+        <LegalDocumentModal
+          initialDoc={activePolicyModal}
+          docs={['eula', 'privacy']}
+          onClose={() => setActivePolicyModal(null)}
+        />
+      )}
     </div>
   );
 }

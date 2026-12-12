@@ -16,7 +16,7 @@ Build **GuroHelper**, a 100% local-first, mobile-friendly teacher productivity P
 - **All Automated Checks Passing:**
   - `npx vitest run`: **7 test files, 52/52 tests passed** (`grading.test.ts`: 12, `insights.test.ts`: 6, `database.test.ts`: 3, `ai.test.ts`: 7, `curriculum.test.ts`: 6, `omr.test.ts`: 14, `export.test.ts`: 4).
   - `npx tsc --noEmit` / `tsc -b`: **0 errors**.
-  - `npm run build`: **0 errors** (1899 modules transformed; `dist/sw.js` precached 13 entries / 3371.36 KiB).
+  - `npm run build`: **0 errors** (1900 modules transformed; `dist/sw.js` precached 13 entries / 3383.78 KiB).
 - **Live Browser Check:** Previously verified locally on `http://localhost:5173/` (`npm run dev`).
 
 ---
@@ -63,6 +63,12 @@ Build **GuroHelper**, a 100% local-first, mobile-friendly teacher productivity P
 - `src/pages/SmartScanPage.tsx` — Added **Vision AI (Handwritten)** tab with Privacy Header Mask height slider (`0%`–`30%`), live masked preview, batch/camera photo capture, `Vision AI` review badges, `aiNotes` display, and full-paper inspect fallback for flagged items.
 - `src/pages/InsightsPage.tsx` — Added privacy-preserving **Draft with AI** / **Draft All with AI** controls, **Preview Anonymized Payload** inspector, and `AI Draft · Verify` badges in Report Card Remarks while keeping offline template remarks intact.
 - `src/lib/ai/__tests__/ai.test.ts` — 7 unit tests covering consent/localhost rules, PII stripping & leak-blocking assertions, anonymized metrics, Gemini/OpenAI/Compatible HTTP client & error mapping, Vision AI response parsing + local grading, zero-PII SF9 remark drafting, JSON backup key sanitization, `scanMethod: 'ai'` sync, and local data wipe.
+
+### Post-Phase-5 UI & BYOK Fixes
+- `src/components/LegalDocumentModal.tsx` *(new)*, `src/components/LegalAcceptanceModal.tsx`, `src/pages/SettingsPage.tsx` — Replaced inline dropdown/tabbed legal policy viewers with centered popup modals rendered via `createPortal(..., document.body)`. Start-screen agreement modal shows only **Terms of Use (EULA)** and **Privacy Policy (RA 10173)** via `docs={['eula', 'privacy']}`; Settings retains all three including **Open-Source Licenses**.
+- `src/pages/SettingsPage.tsx` — Fixed squished **Local Backup & Restore (.json)** card layout by switching from `sm:flex-row` to `xl:flex-row` with `min-w-0 flex-1`.
+- `src/db/database.ts`, `src/lib/ai/client.ts`, `src/lib/ai/__tests__/ai.test.ts` — Updated default Google Gemini model to `gemini-3.5-flash-lite` (replacing retired `gemini-2.5-flash`).
+- `src/pages/SmartScanPage.tsx` — Replaced `<input type="file" capture="environment">` in **Vision AI (Handwritten)** with a live inline `getUserMedia` camera viewfinder featuring a dashed **Privacy Mask Zone** overlay and **Snap Photo** frame capture.
 
 ---
 

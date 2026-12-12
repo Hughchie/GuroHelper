@@ -83,7 +83,7 @@ function makeReadyAi(overrides: Partial<AiSettings> = {}): AiSettings {
     consentAcceptedAt: '2026-01-10T00:00:00.000Z',
     provider: 'gemini',
     apiKey: 'AIza-test-secret-key-123',
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.5-flash-lite',
     ...overrides,
   };
 }
@@ -228,7 +228,7 @@ describe('Phase 5 Optional BYOK AI Module', () => {
     expect(geminiResult.ok).toBe(true);
     expect(geminiFetch).toHaveBeenCalledTimes(1);
     const [geminiUrl, geminiInit] = geminiFetch.mock.calls[0] as unknown as [string, RequestInit];
-    expect(geminiUrl).toContain('generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent');
+    expect(geminiUrl).toContain('generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
     expect((geminiInit.headers as Record<string, string>)['x-goog-api-key']).toBe(
       'AIza-test-secret-key-123',
     );
