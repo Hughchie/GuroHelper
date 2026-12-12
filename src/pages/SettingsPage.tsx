@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AlertTriangle,
@@ -12,19 +13,24 @@ import {
   Download,
   Edit3,
   Eye,
+  EyeOff,
   FileText,
   HelpCircle,
+  KeyRound,
+  Loader2,
   Moon,
   Plus,
   RotateCcw,
   Scale,
   Shield,
   Sliders,
+  Sparkles,
   Sun,
   Trash2,
   Upload,
+  Wifi,
 } from 'lucide-react';
-import { clearAllLocalData, db } from '../db/database';
+import { clearAllLocalData, createDefaultAiSettings, db } from '../db/database';
 import {
   createGradingProfile,
   saveSchoolProfile,
@@ -52,15 +58,54 @@ import {
   CustomFormulaEditor,
   type CustomFormulaEditorValue,
 } from '../components/CustomFormulaEditor';
-import type { GradingProfile, ThemeMode } from '../types/models';
+import type { AiProvider, AiSettings, GradingProfile, ThemeMode } from '../types/models';
+import {
+  AI_PROVIDER_PRESETS,
+  getAiDisabledReason,
+  isAiReady,
+  isLocalhostUrl,
+  testAiConnection,
+} from '../lib/ai';
 
-type SettingsTab = 'school' | 'formulas' | 'display' | 'legal';
+type SettingsTab = 'school' | 'formulas' | 'display' | 'ai' | 'legal';
 type LegalSubTab = 'eula' | 'privacy' | 'licenses';
 
 const DEFAULT_SCHOOL_YEAR = '2025-2026';
 
 export function SettingsPage() {
-  const [activeTab, setActiveTab] = useState<SettingsTab>('school');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab');
+  const resolvedInitialTab: SettingsTab =
+    requestedTab === 'school' ||
+    requestedTab === 'formulas' ||
+    requestedTab === 'display' ||
+    requestedTab === 'ai' ||
+    requestedTab === 'legal'
+      ? requestedTab
+      : 'school';
+
+  const [activeTab, setActiveTab] = useState<SettingsTab>(resolvedInitialTab);
+
+  useEffect(() => {
+    if (
+      requestedTab === 'school' ||
+      requestedTab === 'formulas' ||
+      requestedTab === 'display' ||
+      requestedTab === 'ai' ||
+      requestedTab === 'legal'
+    ) {
+      setActiveTab(requestedTab);
+    }
+  }, [requestedTab]);
+
+  const handleSelectTab = (tab: SettingsTab) => {
+    setActiveTab(tab);
+    if (tab === 'ai') {
+      setSearchParams({ tab: 'ai' }, { replace: true });
+    } else if (searchParams.get('tab')) {
+      setSearchParams({}, { replace: true });
+    }
+  };
 
   const appSettings = useLiveQuery(() => db.appSettings.get('singleton'), []);
   const schoolProfile = useLiveQuery(
@@ -130,6 +175,34 @@ export function SettingsPage() {
   } | null>(null);
   const [restoreMode, setRestoreMode] = useState<RestoreMode>('merge');
   const [restoringBackup, setRestoringBackup] = useState(false);
+
+  // Optional AI (BYOK) state
+  const aiErrorRef = useRef<HTMLDivElement | null>(null);
+  const [aiDraft, setAiDraft] = useState<AiSettings>(() => createDefaultAiSettings());
+  const [showApiKey, setShowApiKey] = useState(false);
+  const [aiSaving, setAiSaving] = useState(false);
+  const [aiTesting, setAiTesting] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiNotice, setAiNotice] = useState<string | null>(null);
+  const [aiTestStatus, setAiTestStatus] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (appSettings) {
+      setAiDraft({
+        ...createDefaultAiSettings(),
+        ...(appSettings.ai ?? {}),
+      });
+    }
+  }, [appSettings]);
+
+  const scrollAiErrorIntoView = () => {
+    requestAnimationFrame(() => {
+      aiErrorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  };
 
   const presets = (gradingProfiles ?? []).filter((p) => p.isPreset);
   const customProfiles = (gradingProfiles ?? []).filter((p) => !p.isPreset);
@@ -319,6 +392,126 @@ export function SettingsPage() {
     }
   };
 
+  const handleSelectAiProvider = (provider: AiProvider) => {
+    const preset = AI_PROVIDER_PRESETS[provider];
+    setAiError(null);
+    setAiTestStatus(null);
+    setAiDraft((prev) => ({
+      ...prev,
+      provider,
+      model: preset.defaultModel,
+      customBaseUrl:
+        provider === 'openai_compatible'
+          ? prev.customBaseUrl.trim() || preset.defaultBaseUrl
+          : prev.customBaseUrl,
+    }));
+  };
+
+  const handleToggleAiConsent = (checked: boolean) => {
+    setAiError(null);
+    setAiNotice(null);
+    setAiDraft((prev) => ({
+      ...prev,
+      consentAcceptedAt: checked ? prev.consentAcceptedAt ?? new Date().toISOString() : null,
+      enabled: checked ? prev.enabled : false,
+    }));
+  };
+
+  const validateAiDraftForActiveUse = (draft: AiSettings): string | null => {
+    if (draft.enabled && !draft.consentAcceptedAt) {
+      return 'Please accept the RA 10173 AI Privacy & Verification Notice before enabling Optional AI.';
+    }
+    if (draft.enabled) {
+      if (!draft.model.trim()) {
+        return 'Please specify an AI model name before saving active AI settings.';
+      }
+      if (draft.provider === 'openai_compatible') {
+        if (!draft.customBaseUrl.trim()) {
+          return 'Please enter a Base URL for your OpenAI-compatible provider (e.g. https://openrouter.ai/api/v1 or http://localhost:11434/v1).';
+        }
+        if (!isLocalhostUrl(draft.customBaseUrl) && !draft.apiKey.trim()) {
+          return 'Please enter an API key for your external OpenAI-compatible provider.';
+        }
+      } else if (!draft.apiKey.trim()) {
+        return `Please enter your ${AI_PROVIDER_PRESETS[draft.provider].label} API key before enabling AI.`;
+      }
+    }
+    return null;
+  };
+
+  const handleSaveAiSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAiError(null);
+    setAiNotice(null);
+    setAiTestStatus(null);
+
+    const trimmedDraft: AiSettings = {
+      ...aiDraft,
+      apiKey: aiDraft.apiKey.trim(),
+      model: aiDraft.model.trim() || AI_PROVIDER_PRESETS[aiDraft.provider].defaultModel,
+      customBaseUrl: aiDraft.customBaseUrl.trim(),
+    };
+
+    const validationError = validateAiDraftForActiveUse(trimmedDraft);
+    if (validationError) {
+      setAiError(validationError);
+      scrollAiErrorIntoView();
+      return;
+    }
+
+    setAiSaving(true);
+    try {
+      await updateSettings({ ai: trimmedDraft });
+      setAiDraft(trimmedDraft);
+      setAiNotice(
+        isAiReady(trimmedDraft)
+          ? `Saved! Optional BYOK AI is active (${AI_PROVIDER_PRESETS[trimmedDraft.provider].shortLabel} · ${trimmedDraft.model}).`
+          : 'Saved. Optional AI remains turned off (100% offline mode).',
+      );
+      setTimeout(() => setAiNotice(null), 4500);
+    } finally {
+      setAiSaving(false);
+    }
+  };
+
+  const handleTestAiConnection = async () => {
+    setAiError(null);
+    setAiNotice(null);
+    setAiTestStatus(null);
+
+    const candidate: AiSettings = {
+      ...aiDraft,
+      apiKey: aiDraft.apiKey.trim(),
+      model: aiDraft.model.trim() || AI_PROVIDER_PRESETS[aiDraft.provider].defaultModel,
+      customBaseUrl: aiDraft.customBaseUrl.trim(),
+    };
+
+    const reason = getAiDisabledReason(candidate);
+    if (reason) {
+      setAiError(reason);
+      scrollAiErrorIntoView();
+      return;
+    }
+
+    setAiTesting(true);
+    try {
+      const result = await testAiConnection(candidate);
+      setAiTestStatus({ ok: result.ok, message: result.message });
+    } finally {
+      setAiTesting(false);
+    }
+  };
+
+  const handleDisableAndWipeAiKey = async () => {
+    const reset = createDefaultAiSettings();
+    setAiError(null);
+    setAiTestStatus(null);
+    setAiDraft(reset);
+    await updateSettings({ ai: reset });
+    setAiNotice('Optional AI disabled and API key wiped from local device storage.');
+    setTimeout(() => setAiNotice(null), 4500);
+  };
+
   const tabs: Array<{
     id: SettingsTab;
     label: string;
@@ -327,6 +520,7 @@ export function SettingsPage() {
     { id: 'school', label: 'School Profile', icon: Building2 },
     { id: 'formulas', label: 'Grading Formulas', icon: Calculator },
     { id: 'display', label: 'Display & Accessibility', icon: Sliders },
+    { id: 'ai', label: 'Optional AI (BYOK)', icon: Sparkles },
     { id: 'legal', label: 'Legal, Privacy & Data', icon: Shield },
   ];
 
@@ -349,8 +543,8 @@ export function SettingsPage() {
         title="How Grading & Settings works"
         steps={[
           'Fill in your School Profile once so your school name, ID, and teacher name appear on your DepEd .xlsx exports.',
-          'Review the built-in DepEd Grades 1–10 presets or clone one to build your own custom grading formula.',
-          'Adjust Light/Dark theme, Larger Text readability, or manage your local-first data and legal notices anytime.',
+          'Review built-in DepEd Grades 1–10 presets or build your own custom grading formula.',
+          'Adjust Display theme, Legal/Backups, or optionally connect your own Bring-Your-Own-Key (BYOK) AI provider.',
         ]}
       />
 
@@ -375,7 +569,7 @@ export function SettingsPage() {
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => handleSelectTab(tab.id)}
               className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
                 active
                   ? 'bg-[#0038A8] text-white shadow-xs dark:bg-[#009BDE]'
@@ -935,7 +1129,367 @@ export function SettingsPage() {
         </section>
       )}
 
-      {/* TAB 4: Legal, Privacy & Data */}
+      {/* TAB 4: Optional AI (BYOK) */}
+      {activeTab === 'ai' && (
+        <section className="rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-6 space-y-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
+                Optional AI Helpers (Bring Your Own Key)
+              </h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-[#A1A1AA]">
+                All core grading, OMR scanning, curriculum, and student insights work 100% offline. Enable BYOK AI only if you want handwritten paper Vision AI scanning or AI-assisted SF9 narrative remarks.
+              </p>
+            </div>
+            <span
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
+                isAiReady(appSettings?.ai)
+                  ? 'border-emerald-200 bg-emerald-50 text-[#15803D] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-[#34D399]'
+                  : 'border-slate-200 bg-slate-100 text-slate-700 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-[#A1A1AA]'
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              {isAiReady(appSettings?.ai) && appSettings?.ai
+                ? `Active · ${AI_PROVIDER_PRESETS[appSettings.ai.provider].shortLabel} (${appSettings.ai.model})`
+                : 'Off · 100% Offline Mode'}
+            </span>
+          </div>
+
+          {aiError && (
+            <div
+              ref={aiErrorRef}
+              role="alert"
+              className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-[#FEF2F2] p-4 text-sm font-medium text-[#CE1126] dark:border-red-500/30 dark:bg-red-500/10 dark:text-[#F87171]"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{aiError}</span>
+            </div>
+          )}
+
+          {aiNotice && (
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50 px-4 py-3 text-sm font-medium text-[#15803D] dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]">
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{aiNotice}</span>
+            </div>
+          )}
+
+          {/* RA 10173 Privacy & Opt-In Consent */}
+          <div className="rounded-xl border border-blue-200/80 bg-[#EFF6FF]/75 p-4 dark:border-[#38BDF8]/25 dark:bg-[#38BDF8]/[0.06] space-y-3">
+            <div className="flex items-start gap-3">
+              <Shield className="mt-0.5 h-5 w-5 shrink-0 text-[#0038A8] dark:text-[#38BDF8]" aria-hidden="true" />
+              <div className="space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-zinc-300">
+                <p className="text-sm font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
+                  RA 10173 AI Opt-In Privacy &amp; Verification Notice
+                </p>
+                <ul className="list-disc space-y-1 pl-4">
+                  <li>
+                    Requests go directly from your browser to your selected AI provider using your own key — GuroHelper never relays or logs your key or responses.
+                  </li>
+                  <li>
+                    <strong>Automatic Name &amp; LRN Stripping:</strong> SF9 remark requests automatically remove learner names, middle initials, LRNs, emails, and phone numbers, using a neutral <code>[LEARNER]</code> token restored only on your device.
+                  </li>
+                  <li>
+                    <strong>Privacy Header Mask:</strong> Vision AI covers the top header band of uploaded paper photos before sending, and grades answers strictly locally against your Master Answer Key.
+                  </li>
+                  <li>
+                    <strong>Backup Key Hygiene:</strong> Your API key is stored locally in IndexedDB and is automatically stripped from exported <code>.json</code> backups.
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <label className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-blue-200/80 bg-white/90 px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:border-white/[0.08] dark:bg-[#111114]/90 dark:text-[#F4F4F5]">
+              <input
+                type="checkbox"
+                checked={Boolean(aiDraft.consentAcceptedAt)}
+                onChange={(e) => handleToggleAiConsent(e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 text-[#0038A8] focus:ring-[#0038A8]"
+              />
+              <span>
+                I understand and consent to sending anonymized metrics / header-masked images to my chosen BYOK AI provider, and I will verify all AI outputs before recording official grades.
+              </span>
+            </label>
+          </div>
+
+          <form onSubmit={(e) => void handleSaveAiSettings(e)} className="space-y-5">
+            {/* Master Enable Switch */}
+            <div className="flex flex-col gap-3 rounded-xl border border-slate-200/70 bg-slate-50/80 p-4 dark:border-white/[0.07] dark:bg-[#111114]/90 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
+                  Enable Optional BYOK AI Features
+                </div>
+                <p className="text-xs text-slate-600 dark:text-[#A1A1AA]">
+                  Requires accepting the RA 10173 notice above. Turn off anytime to stay strictly offline.
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={aiDraft.enabled}
+                disabled={!aiDraft.consentAcceptedAt}
+                onClick={() => {
+                  setAiError(null);
+                  setAiDraft((prev) => ({ ...prev, enabled: !prev.enabled }));
+                }}
+                className={`inline-flex min-h-[44px] min-w-[132px] items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                  aiDraft.enabled
+                    ? 'bg-[#0038A8] text-white dark:bg-[#009BDE]'
+                    : 'border border-slate-300/75 bg-white text-slate-700 hover:bg-slate-100 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]'
+                }`}
+              >
+                {aiDraft.enabled ? 'AI Enabled' : 'AI Disabled'}
+              </button>
+            </div>
+
+            {/* Provider Cards */}
+            <div className="space-y-2">
+              <div className="text-sm font-semibold text-slate-800 dark:text-zinc-200">
+                1. Choose AI Provider
+              </div>
+              <div className="grid gap-3 md:grid-cols-3">
+                {(['gemini', 'openai', 'openai_compatible'] as AiProvider[]).map((provId) => {
+                  const preset = AI_PROVIDER_PRESETS[provId];
+                  const selected = aiDraft.provider === provId;
+                  return (
+                    <button
+                      key={provId}
+                      type="button"
+                      onClick={() => handleSelectAiProvider(provId)}
+                      aria-pressed={selected}
+                      className={`flex flex-col items-start gap-1 rounded-xl border p-3.5 text-left transition ${
+                        selected
+                          ? 'border-[#0038A8] bg-[#EFF6FF]/60 ring-2 ring-[#0038A8]/20 dark:border-[#38BDF8] dark:bg-[#38BDF8]/10 dark:ring-[#38BDF8]/25'
+                          : 'border-slate-200/75 bg-white hover:bg-slate-50 dark:border-white/[0.07] dark:bg-[#111114]/80 dark:hover:bg-white/[0.05]'
+                      }`}
+                    >
+                      <span className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
+                        {preset.label}
+                      </span>
+                      <span className="text-xs leading-relaxed text-slate-600 dark:text-[#A1A1AA]">
+                        {preset.description}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Provider Credentials & Model */}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="ai-api-key"
+                  className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-zinc-300"
+                >
+                  <KeyRound className="h-4 w-4 text-slate-500 dark:text-zinc-400" aria-hidden="true" />
+                  <span>
+                    API Key
+                    {aiDraft.provider === 'openai_compatible' && isLocalhostUrl(aiDraft.customBaseUrl)
+                      ? ' (Optional for Localhost)'
+                      : ''}
+                  </span>
+                </label>
+                <div className="relative flex items-center">
+                  <input
+                    id="ai-api-key"
+                    type={showApiKey ? 'text' : 'password'}
+                    value={aiDraft.apiKey}
+                    onChange={(e) => {
+                      setAiError(null);
+                      setAiDraft((prev) => ({ ...prev, apiKey: e.target.value }));
+                    }}
+                    autoComplete="off"
+                    placeholder={
+                      aiDraft.provider === 'gemini'
+                        ? 'AIza...'
+                        : aiDraft.provider === 'openai'
+                          ? 'sk-...'
+                          : 'Optional for local Ollama; sk-or-... for OpenRouter'
+                    }
+                    className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white py-2 pl-3.5 pr-12 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowApiKey((prev) => !prev)}
+                    aria-label={showApiKey ? 'Hide API key' : 'Show API key'}
+                    className="absolute right-2 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-200"
+                  >
+                    {showApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="ai-model"
+                  className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300"
+                >
+                  Model Name
+                </label>
+                <input
+                  id="ai-model"
+                  type="text"
+                  value={aiDraft.model}
+                  onChange={(e) => {
+                    setAiError(null);
+                    setAiDraft((prev) => ({ ...prev, model: e.target.value }));
+                  }}
+                  placeholder={AI_PROVIDER_PRESETS[aiDraft.provider].defaultModel}
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
+                />
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {AI_PROVIDER_PRESETS[aiDraft.provider].suggestedModels.map((modelOpt) => (
+                    <button
+                      key={modelOpt}
+                      type="button"
+                      onClick={() => setAiDraft((prev) => ({ ...prev, model: modelOpt }))}
+                      className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                        aiDraft.model === modelOpt
+                          ? 'border-[#0038A8] bg-[#EFF6FF] text-[#0038A8] dark:border-[#38BDF8]/50 dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
+                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08]'
+                      }`}
+                    >
+                      {modelOpt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {aiDraft.provider === 'openai_compatible' && (
+              <div>
+                <label
+                  htmlFor="ai-base-url"
+                  className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300"
+                >
+                  Custom Base URL (without trailing <code>/chat/completions</code>)
+                </label>
+                <input
+                  id="ai-base-url"
+                  type="url"
+                  value={aiDraft.customBaseUrl}
+                  onChange={(e) => {
+                    setAiError(null);
+                    setAiDraft((prev) => ({ ...prev, customBaseUrl: e.target.value }));
+                  }}
+                  placeholder="https://openrouter.ai/api/v1 or http://localhost:11434/v1"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
+                />
+              </div>
+            )}
+
+            {/* Feature Checkboxes */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="flex min-h-[56px] cursor-pointer items-start gap-3 rounded-xl border border-slate-200/70 bg-slate-50/75 p-3.5 dark:border-white/[0.07] dark:bg-[#111114]/90">
+                <input
+                  type="checkbox"
+                  checked={aiDraft.visionScanEnabled}
+                  onChange={(e) =>
+                    setAiDraft((prev) => ({ ...prev, visionScanEnabled: e.target.checked }))
+                  }
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0038A8] focus:ring-[#0038A8]"
+                />
+                <div>
+                  <div className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
+                    Vision AI Paper Scanner
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-[#A1A1AA]">
+                    Enables Smart Scan &gt; Vision AI for handwritten &amp; non-OMR regular papers with top header masking.
+                  </p>
+                </div>
+              </label>
+
+              <label className="flex min-h-[56px] cursor-pointer items-start gap-3 rounded-xl border border-slate-200/70 bg-slate-50/75 p-3.5 dark:border-white/[0.07] dark:bg-[#111114]/90">
+                <input
+                  type="checkbox"
+                  checked={aiDraft.narrativeCommentsEnabled}
+                  onChange={(e) =>
+                    setAiDraft((prev) => ({
+                      ...prev,
+                      narrativeCommentsEnabled: e.target.checked,
+                    }))
+                  }
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0038A8] focus:ring-[#0038A8]"
+                />
+                <div>
+                  <div className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
+                    AI Narrative SF9 Remarks
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-[#A1A1AA]">
+                    Enables personalized AI drafting in Student Insights &gt; Report Card Remarks using stripped metrics.
+                  </p>
+                </div>
+              </label>
+            </div>
+
+            {aiTestStatus && (
+              <div
+                className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium ${
+                  aiTestStatus.ok
+                    ? 'border-emerald-200/80 bg-emerald-50 text-[#15803D] dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]'
+                    : 'border-red-200 bg-[#FEF2F2] text-[#CE1126] dark:border-red-500/30 dark:bg-red-500/10 dark:text-[#F87171]'
+                }`}
+              >
+                {aiTestStatus.ok ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>{aiTestStatus.message}</span>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="submit"
+                  disabled={aiSaving}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#0038A8] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0F2B5B] disabled:opacity-60 dark:bg-[#009BDE] dark:hover:bg-[#0284C7]"
+                >
+                  {aiSaving ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <span>Save AI Settings</span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={aiTesting}
+                  onClick={() => void handleTestAiConnection()}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#0038A8] bg-white px-4 py-2.5 text-sm font-semibold text-[#0038A8] transition hover:bg-[#EFF6FF] disabled:opacity-60 dark:border-[#38BDF8]/40 dark:bg-[#38BDF8]/10 dark:text-[#38BDF8] dark:hover:bg-[#38BDF8]/20"
+                >
+                  {aiTesting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <span>Testing...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Wifi className="h-4 w-4" aria-hidden="true" />
+                      <span>Test Connection</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => void handleDisableAndWipeAiKey()}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#CE1126] transition hover:bg-[#FEF2F2] dark:border-red-500/30 dark:bg-red-500/10 dark:text-[#F87171] dark:hover:bg-red-500/20"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                <span>Disable &amp; Wipe Key</span>
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      {/* TAB 5: Legal, Privacy & Data */}
       {activeTab === 'legal' && (
         <div className="space-y-6">
           {/* Non-affiliation disclaimer */}
@@ -1225,7 +1779,7 @@ export function SettingsPage() {
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-3 gap-2.5 rounded-xl border border-slate-200/60 bg-slate-50 p-3.5 text-center dark:border-white/[0.06] dark:bg-[#111114]/90">
+            <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-xl border border-slate-200/60 bg-slate-50 p-3.5 text-center dark:border-white/[0.06] dark:bg-[#111114]/90 sm:grid-cols-4">
               <div>
                 <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-[#F4F4F5]">
                   {pendingRestore.summary.classes}
@@ -1249,6 +1803,22 @@ export function SettingsPage() {
                   {pendingRestore.summary.submissions}
                 </div>
                 <div className="text-[11px] text-slate-500 dark:text-[#A1A1AA]">Scores</div>
+              </div>
+              <div>
+                <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-[#F4F4F5]">
+                  {pendingRestore.summary.competencies}
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-[#A1A1AA]">
+                  Competencies
+                </div>
+              </div>
+              <div>
+                <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-[#F4F4F5]">
+                  {pendingRestore.summary.lessonPlans}
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-[#A1A1AA]">
+                  Lesson Plans
+                </div>
               </div>
               <div>
                 <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-[#F4F4F5]">

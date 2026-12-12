@@ -37,6 +37,7 @@ import type {
   AnswerKey,
   AnswerKeyItem,
   Assessment,
+  Competency,
   GradingCategory,
   GradingProfile,
   Quarter,
@@ -471,6 +472,16 @@ export function AnswerKeysPage() {
       .where('[classId+quarter]')
       .equals([activeClassId, activeQuarter])
       .filter((a) => a.deletedAt === null)
+      .toArray();
+    return list.sort((a, b) => a.orderIndex - b.orderIndex);
+  }, [activeClassId, activeQuarter]);
+
+  const quarterCompetencies = useLiveQuery(async () => {
+    if (!activeClassId) return [] as Competency[];
+    const list = await db.competencies
+      .where('[classId+quarter]')
+      .equals([activeClassId, activeQuarter])
+      .filter((c) => c.deletedAt === null)
       .toArray();
     return list.sort((a, b) => a.orderIndex - b.orderIndex);
   }, [activeClassId, activeQuarter]);
@@ -1722,6 +1733,7 @@ export function AnswerKeysPage() {
                             />
                             <input
                               type="text"
+                              list="melc-competency-options"
                               value={item.competencyCode ?? ''}
                               onChange={(e) =>
                                 handleUpdateItem(item.number, {
@@ -1752,6 +1764,14 @@ export function AnswerKeysPage() {
                 </div>
 
                 {/* Add Item + Bottom Save Actions */}
+                <datalist id="melc-competency-options">
+                  {(quarterCompetencies ?? []).map((comp) => (
+                    <option key={comp.id} value={comp.code}>
+                      {comp.title}
+                    </option>
+                  ))}
+                </datalist>
+
                 <div className="flex flex-col gap-3 border-t border-slate-200/60 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.06]">
                   <button
                     type="button"

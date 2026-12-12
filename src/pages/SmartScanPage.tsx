@@ -21,12 +21,20 @@ import {
   RefreshCw,
   RotateCcw,
   ScanLine,
+  Shield,
   Sparkles,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import { db } from '../db/database';
+import {
+  AI_PROVIDER_PRESETS,
+  getAiDisabledReason,
+  isAiReady,
+  maskImageHeaderDataUrl,
+  scanHandwrittenPaperWithVisionAi,
+} from '../lib/ai';
 import {
   createAssessment,
   enqueueScanItem,
@@ -66,7 +74,7 @@ import type {
   Submission,
 } from '../types/models';
 
-type SmartScanTab = 'capture' | 'manual' | 'review';
+type SmartScanTab = 'capture' | 'vision' | 'manual' | 'review';
 
 function scrollToElement(el: HTMLElement | null) {
   if (!el) return;
@@ -526,6 +534,7 @@ export function SmartScanPage() {
   const requestedTabParam = searchParams.get('tab') ?? routeState?.tab ?? null;
   const resolvedRequestedTab: SmartScanTab | null =
     requestedTabParam === 'capture' ||
+    requestedTabParam === 'vision' ||
     requestedTabParam === 'manual' ||
     requestedTabParam === 'review'
       ? requestedTabParam
@@ -649,6 +658,162 @@ export function SmartScanPage() {
   const [flaggedOnly, setFlaggedOnly] = useState(false);
   const [showCreateAssessment, setShowCreateAssessment] = useState(false);
   const [showZoomPhoto, setShowZoomPhoto] = useState(false);
+
+  // Vision AI state
+  const visionErrorRef = useRef<HTMLDivElement | null>(null);
+  const [visionPhotos, setVisionPhotos] = useState<Array<{ name: string; dataUrl: string }>>([]);
+  const [visionMaskPercent, setVisionMaskPercent] = useState<number>(14);
+  const [visionMaskedPreviewUrl, setVisionMaskedPreviewUrl] = useState<string>('');
+  const [visionStudentId, setVisionStudentId] = useState<string>('');
+  const [visionScanning, setVisionScanning] = useState(false);
+  const [visionProgress, setVisionProgress] = useState<{ done: number; total: number } | null>(null);
+  const [visionError, setVisionError] = useState<string | null>(null);
+
+  const aiVisionReady =
+    isAiReady(settings?.ai) && Boolean(settings?.ai?.visionScanEnabled);
+  const aiVisionDisabledReason = !isAiReady(settings?.ai)
+    ? getAiDisabledReason(settings?.ai)
+    : !settings?.ai?.visionScanEnabled
+      ? 'Vision AI Paper Scanner is disabled in Grading & Settings > Optional AI.'
+      : null;
+
+  useEffect(() => {
+    let cancelled = false;
+    if (visionPhotos.length === 0) {
+      setVisionMaskedPreviewUrl('');
+      return;
+    }
+    void maskImageHeaderDataUrl(visionPhotos[0].dataUrl, visionMaskPercent)
+      .then((masked) => {
+        if (!cancelled) setVisionMaskedPreviewUrl(masked);
+      })
+      .catch(() => {
+        if (!cancelled) setVisionMaskedPreviewUrl(visionPhotos[0].dataUrl);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [visionPhotos, visionMaskPercent]);
+
+  const handleVisionFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const fileList = e.target.files;
+    if (!fileList || fileList.length === 0) return;
+    const files = Array.from(fileList);
+    e.target.value = '';
+    setVisionError(null);
+
+    const loaded: Array<{ name: string; dataUrl: string }> = [];
+    for (const file of files) {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => reject(new Error(`Unable to read "${file.name}".`));
+        reader.readAsDataURL(file);
+      }).catch(() => '');
+      if (dataUrl) {
+        loaded.push({ name: file.name, dataUrl });
+      }
+    }
+
+    if (loaded.length === 0) {
+      setVisionError('Could not read the selected image file(s).');
+      scrollToElement(visionErrorRef.current);
+      return;
+    }
+
+    setVisionPhotos((prev) => [...prev, ...loaded]);
+  };
+
+  const handleRunVisionScan = async () => {
+    setVisionError(null);
+    if (!selectedAnswerKey) {
+      setVisionError('Please select a Master Answer Key first.');
+      scrollToElement(visionErrorRef.current);
+      return;
+    }
+    if (!settings?.ai || !aiVisionReady) {
+      setVisionError(
+        aiVisionDisabledReason ?? 'Enable Optional BYOK AI in Settings before running Vision AI.',
+      );
+      scrollToElement(visionErrorRef.current);
+      return;
+    }
+    if (visionPhotos.length === 0) {
+      setVisionError('Please upload or capture at least one handwritten/regular paper photo first.');
+      scrollToElement(visionErrorRef.current);
+      return;
+    }
+
+    setVisionScanning(true);
+    setVisionProgress({ done: 0, total: visionPhotos.length });
+
+    let queued = 0;
+    let flaggedPapers = 0;
+    let lastError: string | null = null;
+    let firstNewId: string | null = null;
+
+    try {
+      for (let i = 0; i < visionPhotos.length; i++) {
+        try {
+          const result = await scanHandwrittenPaperWithVisionAi({
+            imageDataUrl: visionPhotos[i].dataUrl,
+            answerKey: selectedAnswerKey,
+            aiSettings: settings.ai,
+            maskTopPercent: visionMaskPercent,
+          });
+
+          const created = await enqueueScanItem({
+            classId: selectedAnswerKey.classId,
+            answerKeyId: selectedAnswerKey.id,
+            assessmentId: targetAssessmentId || selectedAnswerKey.assessmentId || null,
+            studentId: visionPhotos.length === 1 && visionStudentId ? visionStudentId : null,
+            entryMode: 'vision_ai',
+            aiNotes: result.notes,
+            imageDataUrl: result.maskedImageDataUrl,
+            answers: result.answers,
+            totalScore: result.totalScore,
+            maxScore: result.maxScore,
+            flaggedCount: result.flaggedCount,
+          });
+
+          if (!firstNewId) firstNewId = created.id;
+          queued += 1;
+          if (result.flaggedCount > 0) flaggedPapers += 1;
+        } catch (err) {
+          lastError =
+            err instanceof Error ? err.message : `Failed scanning ${visionPhotos[i].name}.`;
+        }
+        setVisionProgress({ done: i + 1, total: visionPhotos.length });
+      }
+
+      if (firstNewId) {
+        setSelectedQueueItemId(firstNewId);
+      }
+
+      if (queued > 0) {
+        setVisionPhotos([]);
+        setVisionStudentId('');
+        showToast(
+          `Vision AI queued ${queued} paper(s)${
+            flaggedPapers > 0 ? ` · ${flaggedPapers} flagged for review` : ' · Ready to sync'
+          }`,
+          flaggedPapers > 0 ? 'warning' : 'success',
+        );
+      }
+
+      if (lastError) {
+        setVisionError(
+          queued > 0
+            ? `Queued ${queued} paper(s), but 1 or more failed: ${lastError}`
+            : lastError,
+        );
+        scrollToElement(visionErrorRef.current);
+      }
+    } finally {
+      setVisionScanning(false);
+      setVisionProgress(null);
+    }
+  };
 
   // Manual entry state
   const [manualStudentId, setManualStudentId] = useState<string>('');
@@ -1925,6 +2090,30 @@ export function SmartScanPage() {
               <button
                 type="button"
                 role="tab"
+                aria-selected={activeTab === 'vision'}
+                onClick={() => setActiveTab('vision')}
+                className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all sm:flex-initial ${
+                  activeTab === 'vision'
+                    ? 'bg-white text-[#0F2B5B] shadow-xs dark:bg-[#009BDE] dark:text-white'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                }`}
+              >
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <span>Vision AI (Handwritten)</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                    activeTab === 'vision'
+                      ? 'bg-[#EFF6FF] text-[#0038A8] dark:bg-white/20 dark:text-white'
+                      : 'bg-slate-200/80 text-slate-600 dark:bg-white/[0.08] dark:text-zinc-300'
+                  }`}
+                >
+                  BYOK
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
                 aria-selected={activeTab === 'manual'}
                 onClick={() => setActiveTab('manual')}
                 className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all sm:flex-initial ${
@@ -2271,6 +2460,258 @@ export function SmartScanPage() {
                           type="button"
                           onClick={() => setActiveTab('review')}
                           className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#0F2B5B] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0038A8] dark:bg-white/[0.08] dark:text-[#F4F4F5] dark:hover:bg-white/[0.14]"
+                        >
+                          <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+                          <span>Review &amp; Sync ({queueStats.total})</span>
+                        </button>
+                      )}
+                    </section>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* TAB 1B: VISION AI (HANDWRITTEN / REGULAR PAPERS) */}
+          {activeTab === 'vision' && (
+            <>
+              {!selectedAnswerKey ? (
+                <EmptyState
+                  icon={<FileCheck2 className="h-7 w-7" aria-hidden="true" />}
+                  title={`No Answer Key for ${activeClass?.name ?? 'Class'} · Q${activeQuarter}`}
+                  description="Create a Master Answer Key first so Vision AI knows the item numbers and question types while grading stays 100% deterministic on your device."
+                  actionLabel="Create Answer Key"
+                  onAction={() => navigate('/answer-keys')}
+                />
+              ) : !aiVisionReady ? (
+                <section className={`${CARD_SURFACE_CLASS} p-6 sm:p-8`}>
+                  <div className="mx-auto max-w-2xl space-y-4 text-center">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#0038A8] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
+                      <Sparkles className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <h2 className="text-lg font-bold text-[#0F2B5B] dark:text-[#F4F4F5]">
+                      Optional Vision AI for Handwritten &amp; Regular Papers
+                    </h2>
+                    <p className="text-sm leading-relaxed text-slate-600 dark:text-[#A1A1AA]">
+                      {aiVisionDisabledReason ??
+                        'Connect your own Gemini, OpenAI, or OpenAI-compatible key to read handwritten quiz sheets, test papers, and short-answer papers.'}
+                    </p>
+                    <div className={`${INNER_WELL_CLASS} mx-auto max-w-xl p-4 text-left text-xs leading-relaxed text-slate-600 dark:text-zinc-300 space-y-1.5`}>
+                      <div className="flex items-center gap-2 font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
+                        <Shield className="h-4 w-4 text-[#0038A8] dark:text-[#38BDF8]" aria-hidden="true" />
+                        <span>Privacy-First BYOK Design</span>
+                      </div>
+                      <p>
+                        • GuroHelper automatically covers the top Name/LRN header band with a Privacy Mask before any image leaves your browser.
+                      </p>
+                      <p>
+                        • Answer keys are never sent to AI — your scores are computed locally on your device for full DepEd verification.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => navigate('/settings?tab=ai')}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0038A8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F2B5B] dark:bg-[#009BDE] dark:hover:bg-[#0284C7]"
+                      >
+                        <Sparkles className="h-4 w-4" aria-hidden="true" />
+                        <span>Configure Optional AI in Settings</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('capture')}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111114] dark:text-zinc-200 dark:hover:bg-white/[0.06]"
+                      >
+                        <span>Use Free Offline OMR Instead</span>
+                      </button>
+                    </div>
+                  </div>
+                </section>
+              ) : (
+                <div className="grid gap-6 lg:grid-cols-12">
+                  {/* Left: Upload / Camera + Privacy Header Mask */}
+                  <section
+                    aria-label="Vision AI Paper Upload and Privacy Mask"
+                    className={`${CARD_SURFACE_CLASS} space-y-5 p-5 lg:col-span-7`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h2 className="text-base font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
+                          Handwritten &amp; Regular Paper Scanner
+                        </h2>
+                        <p className="mt-0.5 text-xs text-slate-500 dark:text-[#A1A1AA]">
+                          Active provider:{' '}
+                          <strong className="text-slate-700 dark:text-zinc-200">
+                            {settings?.ai
+                              ? `${AI_PROVIDER_PRESETS[settings.ai.provider].shortLabel} · ${settings.ai.model}`
+                              : 'BYOK'}
+                          </strong>
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-[#15803D] dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300">
+                        <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+                        Header Privacy Mask Active
+                      </span>
+                    </div>
+
+                    {visionError && (
+                      <div
+                        ref={visionErrorRef}
+                        role="alert"
+                        className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-[#FEF2F2] p-3.5 text-xs font-medium text-[#CE1126] dark:border-red-500/30 dark:bg-red-500/10 dark:text-[#F87171]"
+                      >
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{visionError}</span>
+                      </div>
+                    )}
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-[#EFF6FF] px-4 py-3 text-sm font-semibold text-[#0038A8] transition-colors hover:bg-blue-100/80 dark:border-[#38BDF8]/25 dark:bg-[#38BDF8]/12 dark:text-[#38BDF8] dark:hover:bg-[#38BDF8]/20">
+                        <Upload className="h-4 w-4" aria-hidden="true" />
+                        <span>Upload Paper Photos</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          disabled={visionScanning}
+                          onChange={(e) => void handleVisionFilesSelected(e)}
+                          className="sr-only"
+                        />
+                      </label>
+
+                      <label className="flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111114] dark:text-zinc-200 dark:hover:bg-white/[0.06]">
+                        <Camera className="h-4 w-4" aria-hidden="true" />
+                        <span>Take Photo (Mobile Camera)</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          capture="environment"
+                          disabled={visionScanning}
+                          onChange={(e) => void handleVisionFilesSelected(e)}
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+
+                    {/* Privacy Header Mask Slider */}
+                    <div className={`${INNER_WELL_CLASS} p-4 space-y-2.5`}>
+                      <div className="flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="vision-mask-slider"
+                          className="text-xs font-semibold text-slate-700 dark:text-zinc-200"
+                        >
+                          Privacy Header Mask Height (covers Name &amp; LRN at top of page)
+                        </label>
+                        <span className="rounded-lg bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-[#0038A8] ring-1 ring-slate-200/70 dark:bg-[#18181B] dark:text-[#38BDF8] dark:ring-white/[0.08]">
+                          {visionMaskPercent}%
+                        </span>
+                      </div>
+                      <input
+                        id="vision-mask-slider"
+                        type="range"
+                        min={0}
+                        max={30}
+                        step={2}
+                        value={visionMaskPercent}
+                        onChange={(e) => setVisionMaskPercent(Number(e.target.value))}
+                        className="w-full accent-[#0038A8] dark:accent-[#38BDF8]"
+                      />
+                      <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                        Recommended 12%–18%. Preview below shows the exact header-masked image that will be sent to Vision AI.
+                      </p>
+                    </div>
+
+                    {/* Preview of First Selected Masked Image */}
+                    {visionPhotos.length > 0 && (
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-semibold text-slate-700 dark:text-zinc-200">
+                            {visionPhotos.length} photo{visionPhotos.length === 1 ? '' : 's'} ready (showing masked preview of #1)
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setVisionPhotos([])}
+                            className="font-semibold text-[#CE1126] hover:underline dark:text-[#F87171]"
+                          >
+                            Clear Selected
+                          </button>
+                        </div>
+                        <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-slate-100 dark:border-white/[0.08] dark:bg-[#111114]">
+                          <img
+                            src={visionMaskedPreviewUrl || visionPhotos[0].dataUrl}
+                            alt="Header-masked preview before Vision AI upload"
+                            className="max-h-80 w-full object-contain"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </section>
+
+                  {/* Right: Scan Trigger & Options */}
+                  <div className="space-y-5 lg:col-span-5">
+                    <section className={`${CARD_SURFACE_CLASS} space-y-4 p-5`}>
+                      <div>
+                        <h3 className="text-base font-semibold text-slate-900 dark:text-[#F4F4F5]">
+                          Run Vision AI Transcription
+                        </h3>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-[#A1A1AA]">
+                          Selected key: <strong>{selectedAnswerKey.title}</strong> ({selectedAnswerKey.items.length} items). Correct answers stay local and are never sent to AI.
+                        </p>
+                      </div>
+
+                      {visionPhotos.length <= 1 && (
+                        <div>
+                          <label
+                            htmlFor="vision-student-select"
+                            className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-zinc-300"
+                          >
+                            Assign Student (Optional)
+                          </label>
+                          <select
+                            id="vision-student-select"
+                            value={visionStudentId}
+                            onChange={(e) => setVisionStudentId(e.target.value)}
+                            className={INPUT_CLASS}
+                          >
+                            <option value="">Assign later in Review &amp; Sync...</option>
+                            {classStudents.map((student) => (
+                              <option key={student.id} value={student.id}>
+                                {formatStudentLabel(student)}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        disabled={visionScanning || visionPhotos.length === 0}
+                        onClick={() => void handleRunVisionScan()}
+                        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#0038A8] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0F2B5B] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#009BDE] dark:hover:bg-[#0284C7]"
+                      >
+                        {visionScanning ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            <span className="tabular-nums">
+                              Scanning {visionProgress?.done ?? 0} of {visionProgress?.total ?? 0}...
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <Sparkles className="h-4 w-4" aria-hidden="true" />
+                            <span>
+                              Scan {visionPhotos.length > 0 ? `${visionPhotos.length} ` : ''}Paper
+                              {visionPhotos.length === 1 ? '' : 's'} with Vision AI
+                            </span>
+                          </>
+                        )}
+                      </button>
+
+                      {queueStats.total > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('review')}
+                          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-sm font-semibold text-[#0038A8] hover:bg-[#EFF6FF] dark:border-white/[0.08] dark:bg-[#111114] dark:text-[#38BDF8] dark:hover:bg-white/[0.06]"
                         >
                           <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
                           <span>Review &amp; Sync ({queueStats.total})</span>
@@ -2949,6 +3390,10 @@ export function SmartScanPage() {
                                     <span className="shrink-0 font-medium text-[#0038A8] dark:text-[#38BDF8]">
                                       Manual
                                     </span>
+                                  ) : item.entryMode === 'vision_ai' ? (
+                                    <span className="shrink-0 rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold text-violet-800 dark:bg-violet-500/20 dark:text-violet-300">
+                                      Vision AI
+                                    </span>
                                   ) : (
                                     item.detectedStudentNumber !== null && (
                                       <span className="shrink-0 tabular-nums">
@@ -2987,6 +3432,12 @@ export function SmartScanPage() {
                                 >
                                   {getStatusBadgeMeta(selectedQueueItem.status).label}
                                 </span>
+                                {selectedQueueItem.entryMode === 'vision_ai' && (
+                                  <span className="inline-flex items-center gap-1 rounded-full border border-violet-200/80 bg-violet-50 px-2.5 py-0.5 text-xs font-semibold text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300">
+                                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                                    Vision AI
+                                  </span>
+                                )}
                               </div>
                               <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
                                 {inspectorAnswerKey?.title ?? 'Answer Key'} ·{' '}
@@ -3092,6 +3543,13 @@ export function SmartScanPage() {
                                   </div>
                                 </div>
                               )}
+                            </div>
+                          )}
+
+                          {selectedQueueItem.entryMode === 'vision_ai' && selectedQueueItem.aiNotes && (
+                            <div className="rounded-xl border border-violet-200/80 bg-violet-50/70 px-3.5 py-2.5 text-xs text-violet-900 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-200">
+                              <span className="font-semibold">Vision AI Note:</span>{' '}
+                              {selectedQueueItem.aiNotes}
                             </div>
                           )}
 
@@ -3322,15 +3780,29 @@ export function SmartScanPage() {
                                       </div>
                                     </div>
 
-                                    {/* Inline Cropped Bubble Row Preview for Flagged Items */}
+                                    {/* Inline Cropped Bubble Row Preview for Flagged OMR Items (or Zoom button for Vision AI) */}
                                     {ans.flagged && inspectorAnswerKey && selectedQueueItem.imageDataUrl && (
-                                      <FlaggedRowCrop
-                                        imageDataUrl={selectedQueueItem.imageDataUrl}
-                                        answerKey={inspectorAnswerKey}
-                                        itemNumber={ans.itemNumber}
-                                        detectedQuad={selectedQueueItem.detectedQuad}
-                                        onZoom={() => setShowZoomPhoto(true)}
-                                      />
+                                      selectedQueueItem.entryMode === 'vision_ai' ? (
+                                        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-white/80 px-3 py-2 text-xs text-slate-600 dark:border-white/[0.08] dark:bg-[#18181B]/80 dark:text-zinc-300">
+                                          <span>Handwritten / regular paper photo — inspect full page to verify mark.</span>
+                                          <button
+                                            type="button"
+                                            onClick={() => setShowZoomPhoto(true)}
+                                            className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#0038A8] hover:bg-[#EFF6FF] dark:border-white/[0.08] dark:bg-[#111114] dark:text-[#38BDF8] dark:hover:bg-white/[0.06]"
+                                          >
+                                            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                            <span>Inspect Full Paper</span>
+                                          </button>
+                                        </div>
+                                      ) : (
+                                        <FlaggedRowCrop
+                                          imageDataUrl={selectedQueueItem.imageDataUrl}
+                                          answerKey={inspectorAnswerKey}
+                                          itemNumber={ans.itemNumber}
+                                          detectedQuad={selectedQueueItem.detectedQuad}
+                                          onZoom={() => setShowZoomPhoto(true)}
+                                        />
+                                      )
                                     )}
 
                                     {/* Teacher Action Prompt for Multi-Shaded / Crossed-Out Errors */}

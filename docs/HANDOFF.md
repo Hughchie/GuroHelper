@@ -5,18 +5,19 @@ Build **GuroHelper**, a 100% local-first, mobile-friendly teacher productivity P
 - **Phases 0–1:** App shell, legal/RA 10173 safeguards, class & Male/Female roster management, grading engine, and adaptive Class Record.
 - **Phase 2:** Offline DepEd `.xlsx` E-Class Record export (`exceljs`) with live formulas and full `.json` backup/restore.
 - **Phase 3:** Master Answer Key editor, printable OMR bubble sheet PDFs (`jspdf`), and offline **Snap-All-First, Review-Later** OMR scanner + **Manual Entry (No Photo)** + multi-shaded/cross-out detection.
-- **Phases 4–5 (Upcoming):** MELCs Curriculum & DLL/DLP Lesson Builder, free offline Student Insights, and optional opt-in AI module.
+- **Phase 4:** MELCs Curriculum & DLL/DLP Lesson Builder (with DepEd-style PDF export) and free offline Student Insights (Early Warning, Item Analysis, Competency Mastery, and SF9 Report Card Remarks).
+- **Phase 5:** Optional opt-in Bring-Your-Own-Key (BYOK) AI module (`fetch`-only, RA 10173 consent, Privacy Header Mask for handwritten Vision AI papers, and anonymized AI SF9 narrative remark drafting).
 
 ---
 
 # Current State
-- **Phases 0, 1, 2, and 3 are complete and verified.**
+- **Phases 0, 1, 2, 3, 4, and 5 are complete and verified.**
 - **UI Theme Updated:** Replaced stark true-black dark mode with **iBU Portal–inspired Filament Zinc Dark Mode** (`#09090B` canvas, `#18181B` cards/modals, `#111114` inner wells/inputs) and softly blended translucent borders (`border-white/[0.07]` in dark mode, `border-slate-200/65` in light mode) across all pages and components.
 - **All Automated Checks Passing:**
-  - `npx vitest run`: **4 test files, 33/33 tests passed** (`grading.test.ts`: 12, `database.test.ts`: 3, `export.test.ts`: 4, `omr.test.ts`: 14).
-  - `npx tsc --noEmit`: **0 errors**.
-  - `npm run build`: **0 errors** (1888 modules transformed; `dist/sw.js` precached 14 entries).
-- **Live Browser Check:** Verified on `http://localhost:5174/` (note: the dev server background task was later canceled, so restart `npm run dev` in the next session).
+  - `npx vitest run`: **7 test files, 52/52 tests passed** (`grading.test.ts`: 12, `insights.test.ts`: 6, `database.test.ts`: 3, `ai.test.ts`: 7, `curriculum.test.ts`: 6, `omr.test.ts`: 14, `export.test.ts`: 4).
+  - `npx tsc --noEmit` / `tsc -b`: **0 errors**.
+  - `npm run build`: **0 errors** (1899 modules transformed; `dist/sw.js` precached 13 entries / 3371.36 KiB).
+- **Live Browser Check:** Previously verified locally on `http://localhost:5173/` (`npm run dev`).
 
 ---
 
@@ -46,6 +47,23 @@ Build **GuroHelper**, a 100% local-first, mobile-friendly teacher productivity P
 - `src/pages/AnswerKeysPage.tsx`, `src/pages/SmartScanPage.tsx` — Built Master Answer Key editor, OMR PDF download, Capture/Review & Sync/Manual Entry (No Photo) tabs, inline cropped bubble-row `<canvas>` previews, sync guardrails, and smooth `scrollIntoView` on errors.
 - `src/lib/omr/__tests__/omr.test.ts` — 14 unit tests covering OMR geometry, multi-shaded, crossed-out, `INVALID_OMR_ANSWER`, manual entry, PDF generation, Dexie v2 CRUD, and backup round-trip.
 
+### Phase 4 (MELCs Curriculum, DLL/DLP Lesson Builder & Free Offline Student Insights)
+- `src/types/models.ts`, `src/db/database.ts`, `src/db/repositories.ts` — Added `CompetencyStatus`, `Competency`, `LessonPlanType`, `LessonPlanStatus`, `LessonPlanProcedures`, and `LessonPlan`; upgraded Dexie to `version(3)` (`competencies`, `lessonPlans`, included in `clearAllLocalData()`); added `createCompetency`, `bulkCreateCompetencies` (with `skipDuplicateCodes`), `updateCompetency`, `softDeleteCompetency`, `createLessonPlan`, `updateLessonPlan`, `duplicateLessonPlan`, and `softDeleteLessonPlan`.
+- `src/lib/export/backup.ts`, `src/pages/SettingsPage.tsx` — Included `competencies` and `lessonPlans` in JSON backup/restore (`merge` and `replace` modes) with `BACKUP_SCHEMA_VERSION = 1` backward compatibility (defaulting missing arrays to `[]`) and updated the restore preview card counts.
+- `src/lib/curriculum/melcsPresets.ts`, `src/lib/curriculum/lessonPdf.ts`, `src/lib/curriculum/index.ts` — Built offline Grades 1–10 Q1–Q4 starter MELCs bank (8 DepEd core subjects + custom fallback), bulk MELCs parser (`getStarterMelcsForClass`, `parseBulkMelcsText`), and A4 DepEd-style DLL/DLP PDF generator (`buildLessonPlanPdfDoc`, `downloadLessonPlanPdf`).
+- `src/pages/CurriculumPage.tsx`, `src/pages/AnswerKeysPage.tsx` — Built full MELCs Tracker & DLL/DLP Lesson Plans workspace synced with `db.appSettings`, and added `<datalist id="melc-competency-options">` backed by `db.competencies` on `competencyCode` inputs in Answer Keys.
+- `src/lib/curriculum/__tests__/curriculum.test.ts` — 6 unit tests covering starter MELCs, bulk parser, DLL/DLP PDF generation, Dexie v3 CRUD, and backup/restore round-trip.
+- `src/lib/insights/analyzer.ts`, `src/lib/insights/index.ts`, `src/pages/InsightsPage.tsx` — Built free offline analytics (`computeClassInsights` reusing `computeStudentQuarterGrade`, `computeItemAnalysis`, `computeCompetencyMastery`, and EN/FIL `generateStudentRemark`) and full 4-tab Insights dashboard (Early Warning & Overview, Item Analysis, Competency Mastery, Report Card Remarks).
+- `src/lib/insights/__tests__/insights.test.ts` — 6 unit tests covering class insights, item analysis, competency mastery, and EN/FIL report card remarks.
+
+### Phase 5 (Optional Opt-In BYOK AI Module)
+- `src/types/models.ts`, `src/db/database.ts`, `src/db/repositories.ts`, `src/lib/export/backup.ts`, `src/content/legal.ts` — Added `AiProvider`, `AiSettings`, `AppSettings.ai`, `createDefaultAiSettings()`, `ScanQueueItem.entryMode` `'vision_ai'` & `aiNotes`, `scanMethod: 'ai'` mapping in `syncScanItemToClassRecord`, API key stripping in JSON backup export/restore, and updated RA 10173 privacy notice text.
+- `src/lib/ai/types.ts`, `src/lib/ai/privacy.ts`, `src/lib/ai/client.ts`, `src/lib/ai/visionScanner.ts`, `src/lib/ai/narrativeRemarks.ts`, `src/lib/ai/index.ts` — Zero-dependency (`fetch`-only) BYOK AI core supporting Google Gemini, OpenAI, and OpenAI-Compatible (OpenRouter/Ollama), with `stripPiiFromText`, `buildAnonymizedStudentMetrics`, runtime `assertPayloadContainsNoPii` guard, local `[LEARNER]` re-hydration, `maskImageHeaderDataUrl` privacy header mask, and deterministic local grading via `gradeScannedAnswers`.
+- `src/pages/SettingsPage.tsx` — Added **Optional AI (BYOK)** tab (`?tab=ai`) with explicit RA 10173 consent gate, master enable switch, provider presets, API key show/hide, model quick-picks, Base URL support, feature toggles, **Test Connection**, and **Disable & Wipe Key**.
+- `src/pages/SmartScanPage.tsx` — Added **Vision AI (Handwritten)** tab with Privacy Header Mask height slider (`0%`–`30%`), live masked preview, batch/camera photo capture, `Vision AI` review badges, `aiNotes` display, and full-paper inspect fallback for flagged items.
+- `src/pages/InsightsPage.tsx` — Added privacy-preserving **Draft with AI** / **Draft All with AI** controls, **Preview Anonymized Payload** inspector, and `AI Draft · Verify` badges in Report Card Remarks while keeping offline template remarks intact.
+- `src/lib/ai/__tests__/ai.test.ts` — 7 unit tests covering consent/localhost rules, PII stripping & leak-blocking assertions, anonymized metrics, Gemini/OpenAI/Compatible HTTP client & error mapping, Vision AI response parsing + local grading, zero-PII SF9 remark drafting, JSON backup key sanitization, `scanMethod: 'ai'` sync, and local data wipe.
+
 ---
 
 # Failed Attempts
@@ -56,6 +74,11 @@ Build **GuroHelper**, a 100% local-first, mobile-friendly teacher productivity P
 ---
 
 # Next Step
-Start **Phase 4 (Curriculum, Lesson Plans & Free Offline Student Insights)** in `c:\Projects\GuroHelper`:
-1. Confirm `npx vitest run`, `npx tsc --noEmit`, and `npm run build` still pass cleanly.
-2. Build MELCs Curriculum organizer, DLL/DLP Lesson Plan builder ([CurriculumPage.tsx](file:///c:/Projects/GuroHelper/src/pages/CurriculumPage.tsx)), and free offline rule-based struggling-student alerts, item analysis, and competency mastery ([InsightsPage.tsx](file:///c:/Projects/GuroHelper/src/pages/InsightsPage.tsx)).
+All planned roadmap phases (**Phases 0–5**) are complete and verified:
+1. Optional next steps: live manual QA or commit changes when ready.
+2. See **Possible Future Features** below for post-roadmap enhancements.
+
+---
+
+# Possible Future Features
+- **External `.xlsx` / `.csv` Class Record Importer:** Allow teachers to upload existing DepEd E-Class Record `.xlsx` files or custom `.xlsx`/`.csv` gradebooks, auto-detect standard DepEd/GuroHelper layouts or use a flexible column-mapping preview, and sync students, assessments, and scores into GuroHelper.

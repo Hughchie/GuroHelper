@@ -37,11 +37,11 @@ export const PRIVACY_POLICY_SECTIONS: ReadonlyArray<{ title: string; body: strin
   },
   {
     title: '3. Camera Usage Solely for Paper Scanning',
-    body: 'When Smart Scan camera features are used, camera access is requested strictly on-device for capturing and reading answer sheets or student papers. Camera frames are not uploaded or stored on third-party servers unless you explicitly opt in to an external AI feature in a future update.',
+    body: 'When Smart Scan camera features are used, camera access is requested strictly on-device for capturing and reading answer sheets or student papers. Camera frames stay 100% on your device unless you explicitly opt in to the optional BYOK Vision AI scanner, which applies a Privacy Header Mask over the top Name/LRN region before sending to your chosen AI provider.',
   },
   {
-    title: '4. Optional Opt-In Future AI with Automatic Name & LRN Stripping',
-    body: 'Any future optional AI features (such as handwritten paper scanning or narrative comment drafting) will require your explicit opt-in consent and your own API key. Before any payload leaves your device, GuroHelper is designed to automatically strip student names and LRNs so personally identifiable learner information is never sent to external AI providers.',
+    title: '4. Optional Opt-In BYOK AI with Automatic Name & LRN Stripping',
+    body: 'Optional AI features (handwritten paper Vision AI scanning and personalized SF9 narrative remark drafting) require your explicit opt-in consent and your own Bring-Your-Own-Key (BYOK) provider credentials. Calls go directly from your browser to your selected AI provider; GuroHelper automatically strips student names and LRNs before sending metrics, covers paper headers with a Privacy Header Mask, and excludes your API key from exported JSON backups.',
   },
   {
     title: '5. One-Click Permanent Local Data Deletion',

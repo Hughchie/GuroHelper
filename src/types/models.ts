@@ -2,6 +2,18 @@ export type Quarter = 1 | 2 | 3 | 4;
 export type Gender = 'M' | 'F';
 export type SyncStatus = 'local' | 'pending' | 'synced';
 export type ThemeMode = 'light' | 'dark';
+export type AiProvider = 'gemini' | 'openai' | 'openai_compatible';
+
+export interface AiSettings {
+  enabled: boolean;
+  consentAcceptedAt: string | null;
+  provider: AiProvider;
+  apiKey: string;
+  model: string;
+  customBaseUrl: string;
+  visionScanEnabled: boolean;
+  narrativeCommentsEnabled: boolean;
+}
 
 export interface BaseEntity {
   id: string;
@@ -30,6 +42,7 @@ export interface AppSettings {
   activeClassId: string | null;
   activeQuarter: Quarter;
   lastExportedAt?: string | null;
+  ai?: AiSettings;
   updatedAt: string;
 }
 
@@ -157,7 +170,8 @@ export interface ScanQueueItem extends BaseEntity {
   studentId: string | null;
   detectedStudentNumber: number | null;
   detectedQuad?: OmrDetectedQuad;
-  entryMode?: 'omr' | 'manual';
+  entryMode?: 'omr' | 'manual' | 'vision_ai';
+  aiNotes?: string;
   imageDataUrl: string;
   status: ScanItemStatus;
   answers: ScannedAnswerDetail[];
@@ -165,4 +179,52 @@ export interface ScanQueueItem extends BaseEntity {
   maxScore: number;
   flaggedCount: number;
   syncedAt: string | null;
+}
+
+export type CompetencyStatus = 'planned' | 'taught' | 'assessed';
+
+export interface Competency extends BaseEntity {
+  classId: string;
+  quarter: Quarter;
+  code: string;
+  title: string;
+  domain: string;
+  weekLabel: string;
+  status: CompetencyStatus;
+  linkedAssessmentIds: string[];
+  notes: string;
+  orderIndex: number;
+}
+
+export type LessonPlanType = 'dll' | 'dlp';
+export type LessonPlanStatus = 'draft' | 'ready' | 'taught';
+
+export interface LessonPlanProcedures {
+  review: string;
+  motivation: string;
+  presentation: string;
+  discussion: string;
+  application: string;
+  generalization: string;
+  evaluation: string;
+  assignment: string;
+}
+
+export interface LessonPlan extends BaseEntity {
+  classId: string;
+  quarter: Quarter;
+  planType: LessonPlanType;
+  title: string;
+  weekLabel: string;
+  teachingDate: string;
+  competencyIds: string[];
+  contentStandards: string;
+  performanceStandards: string;
+  learningObjectives: string;
+  contentTopic: string;
+  learningResources: string;
+  procedures: LessonPlanProcedures;
+  remarks: string;
+  reflection: string;
+  status: LessonPlanStatus;
 }

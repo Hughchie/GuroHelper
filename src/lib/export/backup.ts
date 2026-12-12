@@ -1,11 +1,13 @@
-import { createDefaultAppSettings, db } from '../../db/database';
+import { createDefaultAiSettings, createDefaultAppSettings, db } from '../../db/database';
 import { DEFAULT_GRADING_PRESETS } from '../grading/presets';
 import type {
   AnswerKey,
   AppSettings,
   Assessment,
   ClassSection,
+  Competency,
   GradingProfile,
+  LessonPlan,
   ScanQueueItem,
   SchoolProfile,
   Student,
@@ -25,6 +27,8 @@ export interface BackupTableData {
   submissions: Submission[];
   answerKeys?: AnswerKey[];
   scanQueue?: ScanQueueItem[];
+  competencies?: Competency[];
+  lessonPlans?: LessonPlan[];
 }
 
 export interface GuroHelperBackup {
@@ -44,6 +48,8 @@ export interface BackupSummary {
   customGradingProfiles: number;
   answerKeys: number;
   scanQueue: number;
+  competencies: number;
+  lessonPlans: number;
   totalRecords: number;
 }
 
@@ -63,6 +69,8 @@ export interface RestoreResult {
   customGradingProfiles: number;
   answerKeys: number;
   scanQueue: number;
+  competencies: number;
+  lessonPlans: number;
   restoredSettings: AppSettings;
 }
 
@@ -89,6 +97,8 @@ function summarizeTables(data: BackupTableData, exportedAt: string): BackupSumma
   ).length;
   const answerKeys = (data.answerKeys ?? []).filter(isActiveRecord).length;
   const scanQueue = (data.scanQueue ?? []).filter(isActiveRecord).length;
+  const competencies = (data.competencies ?? []).filter(isActiveRecord).length;
+  const lessonPlans = (data.lessonPlans ?? []).filter(isActiveRecord).length;
 
   return {
     exportedAt,
@@ -100,6 +110,8 @@ function summarizeTables(data: BackupTableData, exportedAt: string): BackupSumma
     customGradingProfiles,
     answerKeys,
     scanQueue,
+    competencies,
+    lessonPlans,
     totalRecords:
       schoolProfiles +
       classes +
@@ -108,7 +120,9 @@ function summarizeTables(data: BackupTableData, exportedAt: string): BackupSumma
       submissions +
       customGradingProfiles +
       answerKeys +
-      scanQueue,
+      scanQueue +
+      competencies +
+      lessonPlans,
   };
 }
 
@@ -128,6 +142,8 @@ export async function createBackupPayload(): Promise<GuroHelperBackup> {
       db.submissions,
       db.answerKeys,
       db.scanQueue,
+      db.competencies,
+      db.lessonPlans,
     ],
     async (): Promise<BackupTableData> => {
       const [
@@ -140,6 +156,8 @@ export async function createBackupPayload(): Promise<GuroHelperBackup> {
         submissions,
         answerKeys,
         scanQueue,
+        competencies,
+        lessonPlans,
       ] = await Promise.all([
         db.schoolProfiles.toArray(),
         db.appSettings.toArray(),
@@ -150,11 +168,27 @@ export async function createBackupPayload(): Promise<GuroHelperBackup> {
         db.submissions.toArray(),
         db.answerKeys.toArray(),
         db.scanQueue.toArray(),
+        db.competencies.toArray(),
+        db.lessonPlans.toArray(),
       ]);
+
+      const sanitizedSettings = appSettings.map((setting) =>
+        setting.ai
+          ? {
+              ...setting,
+              ai: {
+                ...setting.ai,
+                enabled: false,
+                consentAcceptedAt: null,
+                apiKey: '',
+              },
+            }
+          : setting,
+      );
 
       return {
         schoolProfiles,
-        appSettings,
+        appSettings: sanitizedSettings,
         gradingProfiles,
         classes,
         students,
@@ -162,6 +196,8 @@ export async function createBackupPayload(): Promise<GuroHelperBackup> {
         submissions,
         answerKeys,
         scanQueue,
+        competencies,
+        lessonPlans,
       };
     },
   );
@@ -383,10 +419,57 @@ export function parseAndValidateBackup(rawText: string): BackupValidationResult 
     }
   }
 
+  // Optional Phase 4 tables for v1 backward compatibility
+  if (parsed.data.competencies !== undefined && !Array.isArray(parsed.data.competencies)) {
+    return {
+      ok: false,
+      error: 'Backup file has malformed "competencies" table array.',
+    };
+  }
+  const competencies = (parsed.data.competencies ?? []) as Competency[];
+  for (const comp of competencies) {
+    if (
+      !hasStringId(comp) ||
+      typeof comp.classId !== 'string' ||
+      typeof comp.quarter !== 'number' ||
+      typeof comp.code !== 'string' ||
+      typeof comp.title !== 'string'
+    ) {
+      return {
+        ok: false,
+        error: 'Invalid record found in "competencies" (missing required competency fields).',
+      };
+    }
+  }
+
+  if (parsed.data.lessonPlans !== undefined && !Array.isArray(parsed.data.lessonPlans)) {
+    return {
+      ok: false,
+      error: 'Backup file has malformed "lessonPlans" table array.',
+    };
+  }
+  const lessonPlans = (parsed.data.lessonPlans ?? []) as LessonPlan[];
+  for (const lp of lessonPlans) {
+    if (
+      !hasStringId(lp) ||
+      typeof lp.classId !== 'string' ||
+      typeof lp.quarter !== 'number' ||
+      typeof lp.title !== 'string' ||
+      (lp.planType !== 'dll' && lp.planType !== 'dlp')
+    ) {
+      return {
+        ok: false,
+        error: 'Invalid record found in "lessonPlans" (missing required lesson plan fields).',
+      };
+    }
+  }
+
   const normalizedData: BackupTableData = {
     ...data,
     answerKeys,
     scanQueue,
+    competencies,
+    lessonPlans,
   };
 
   const backup: GuroHelperBackup = {
@@ -422,11 +505,15 @@ export async function restoreBackup(
       db.submissions,
       db.answerKeys,
       db.scanQueue,
+      db.competencies,
+      db.lessonPlans,
     ],
     async (): Promise<RestoreResult> => {
       const { data } = backup;
       const answerKeysInput = data.answerKeys ?? [];
       const scanQueueInput = data.scanQueue ?? [];
+      const competenciesInput = data.competencies ?? [];
+      const lessonPlansInput = data.lessonPlans ?? [];
 
       if (mode === 'replace') {
         await Promise.all([
@@ -439,6 +526,8 @@ export async function restoreBackup(
           db.submissions.clear(),
           db.answerKeys.clear(),
           db.scanQueue.clear(),
+          db.competencies.clear(),
+          db.lessonPlans.clear(),
         ]);
 
         if (data.schoolProfiles.length > 0) await db.schoolProfiles.bulkPut(data.schoolProfiles);
@@ -449,13 +538,26 @@ export async function restoreBackup(
         if (data.submissions.length > 0) await db.submissions.bulkPut(data.submissions);
         if (answerKeysInput.length > 0) await db.answerKeys.bulkPut(answerKeysInput);
         if (scanQueueInput.length > 0) await db.scanQueue.bulkPut(scanQueueInput);
+        if (competenciesInput.length > 0) await db.competencies.bulkPut(competenciesInput);
+        if (lessonPlansInput.length > 0) await db.lessonPlans.bulkPut(lessonPlansInput);
 
         const backupSettings = data.appSettings[0];
         const baseSettings = createDefaultAppSettings();
+        const defaultAi = createDefaultAiSettings();
+        const sanitizedBackupAi = backupSettings?.ai
+          ? {
+              ...defaultAi,
+              ...backupSettings.ai,
+              apiKey: '',
+              enabled: false,
+              consentAcceptedAt: null,
+            }
+          : defaultAi;
         const nextSettings: AppSettings = {
           ...baseSettings,
           ...backupSettings,
           id: 'singleton',
+          ai: sanitizedBackupAi,
           acceptedLegalAt: backupSettings?.acceptedLegalAt ?? new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };
@@ -469,15 +571,28 @@ export async function restoreBackup(
         if (data.submissions.length > 0) await db.submissions.bulkPut(data.submissions);
         if (answerKeysInput.length > 0) await db.answerKeys.bulkPut(answerKeysInput);
         if (scanQueueInput.length > 0) await db.scanQueue.bulkPut(scanQueueInput);
+        if (competenciesInput.length > 0) await db.competencies.bulkPut(competenciesInput);
+        if (lessonPlansInput.length > 0) await db.lessonPlans.bulkPut(lessonPlansInput);
 
         const existingSettings = await db.appSettings.get('singleton');
         const backupSettings = data.appSettings[0];
         if (!existingSettings) {
           const baseSettings = createDefaultAppSettings();
+          const defaultAi = createDefaultAiSettings();
+          const sanitizedBackupAi = backupSettings?.ai
+            ? {
+                ...defaultAi,
+                ...backupSettings.ai,
+                apiKey: '',
+                enabled: false,
+                consentAcceptedAt: null,
+              }
+            : defaultAi;
           await db.appSettings.put({
             ...baseSettings,
             ...backupSettings,
             id: 'singleton',
+            ai: sanitizedBackupAi,
             acceptedLegalAt: backupSettings?.acceptedLegalAt ?? new Date().toISOString(),
             updatedAt: new Date().toISOString(),
           });
@@ -510,6 +625,8 @@ export async function restoreBackup(
         gradingProfiles,
         answerKeys,
         scanQueue,
+        competencies,
+        lessonPlans,
         restoredSettings,
       ] = await Promise.all([
         db.schoolProfiles.filter((r) => r.deletedAt === null).count(),
@@ -520,6 +637,8 @@ export async function restoreBackup(
         db.gradingProfiles.filter((r) => r.deletedAt === null && !r.isPreset).count(),
         db.answerKeys.filter((r) => r.deletedAt === null).count(),
         db.scanQueue.filter((r) => r.deletedAt === null).count(),
+        db.competencies.filter((r) => r.deletedAt === null).count(),
+        db.lessonPlans.filter((r) => r.deletedAt === null).count(),
         db.appSettings.get('singleton'),
       ]);
 
@@ -533,6 +652,8 @@ export async function restoreBackup(
         customGradingProfiles: gradingProfiles,
         answerKeys,
         scanQueue,
+        competencies,
+        lessonPlans,
         restoredSettings: restoredSettings ?? createDefaultAppSettings(),
       };
     },

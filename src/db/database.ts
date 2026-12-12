@@ -1,11 +1,14 @@
 import Dexie, { type Table } from 'dexie';
 import { DEFAULT_GRADING_PRESETS } from '../lib/grading/presets';
 import type {
+  AiSettings,
   AnswerKey,
   AppSettings,
   Assessment,
   ClassSection,
+  Competency,
   GradingProfile,
+  LessonPlan,
   ScanQueueItem,
   SchoolProfile,
   Student,
@@ -22,6 +25,8 @@ export class GuroHelperDB extends Dexie {
   submissions!: Table<Submission, string>;
   answerKeys!: Table<AnswerKey, string>;
   scanQueue!: Table<ScanQueueItem, string>;
+  competencies!: Table<Competency, string>;
+  lessonPlans!: Table<LessonPlan, string>;
 
   constructor(name = 'GuroHelperDB') {
     super(name);
@@ -45,10 +50,36 @@ export class GuroHelperDB extends Dexie {
       answerKeys: 'id, classId, assessmentId, quarter, deletedAt',
       scanQueue: 'id, classId, answerKeyId, assessmentId, studentId, status, deletedAt',
     });
+    this.version(3).stores({
+      schoolProfiles: 'id, deletedAt',
+      appSettings: 'id',
+      gradingProfiles: 'id, isPreset, presetKey, deletedAt',
+      classes: 'id, schoolYear, gradingProfileId, deletedAt',
+      students: 'id, classId, lrn, studentNumber, deletedAt',
+      assessments: 'id, classId, quarter, categoryId, [classId+quarter], deletedAt',
+      submissions: 'id, assessmentId, studentId, [assessmentId+studentId], deletedAt',
+      answerKeys: 'id, classId, assessmentId, quarter, deletedAt',
+      scanQueue: 'id, classId, answerKeyId, assessmentId, studentId, status, deletedAt',
+      competencies: 'id, classId, quarter, code, status, [classId+quarter], deletedAt',
+      lessonPlans: 'id, classId, quarter, planType, status, [classId+quarter], deletedAt',
+    });
   }
 }
 
 export const db = new GuroHelperDB();
+
+export function createDefaultAiSettings(): AiSettings {
+  return {
+    enabled: false,
+    consentAcceptedAt: null,
+    provider: 'gemini',
+    apiKey: '',
+    model: 'gemini-2.5-flash',
+    customBaseUrl: '',
+    visionScanEnabled: true,
+    narrativeCommentsEnabled: true,
+  };
+}
 
 export function createDefaultAppSettings(now = new Date().toISOString()): AppSettings {
   return {
@@ -61,6 +92,7 @@ export function createDefaultAppSettings(now = new Date().toISOString()): AppSet
     activeClassId: null,
     activeQuarter: 1,
     lastExportedAt: null,
+    ai: createDefaultAiSettings(),
     updatedAt: now,
   };
 }
@@ -109,6 +141,8 @@ export async function clearAllLocalData(): Promise<void> {
       db.submissions,
       db.answerKeys,
       db.scanQueue,
+      db.competencies,
+      db.lessonPlans,
     ],
     async () => {
       await Promise.all([
@@ -121,6 +155,8 @@ export async function clearAllLocalData(): Promise<void> {
         db.submissions.clear(),
         db.answerKeys.clear(),
         db.scanQueue.clear(),
+        db.competencies.clear(),
+        db.lessonPlans.clear(),
       ]);
       await seedDefaultsInTransaction();
     },

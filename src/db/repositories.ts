@@ -4,8 +4,14 @@ import type {
   Assessment,
   BaseEntity,
   ClassSection,
+  Competency,
+  CompetencyStatus,
   Gender,
   GradingProfile,
+  LessonPlan,
+  LessonPlanProcedures,
+  LessonPlanStatus,
+  LessonPlanType,
   Quarter,
   ScanItemStatus,
   ScanQueueItem,
@@ -547,6 +553,7 @@ export type EnqueueScanItemInput = Omit<
   | 'detectedStudentNumber'
   | 'detectedQuad'
   | 'entryMode'
+  | 'aiNotes'
   | 'status'
   | 'syncedAt'
 > & {
@@ -554,7 +561,8 @@ export type EnqueueScanItemInput = Omit<
   studentId?: string | null;
   detectedStudentNumber?: number | null;
   detectedQuad?: ScanQueueItem['detectedQuad'];
-  entryMode?: 'omr' | 'manual';
+  entryMode?: 'omr' | 'manual' | 'vision_ai';
+  aiNotes?: string;
   status?: ScanItemStatus;
   syncedAt?: string | null;
 };
@@ -570,6 +578,7 @@ export async function enqueueScanItem(data: EnqueueScanItemInput): Promise<ScanQ
     detectedStudentNumber: data.detectedStudentNumber ?? null,
     detectedQuad: data.detectedQuad,
     entryMode: data.entryMode ?? 'omr',
+    ...(data.aiNotes !== undefined ? { aiNotes: data.aiNotes } : {}),
     imageDataUrl: data.imageDataUrl,
     status: data.status ?? (data.flaggedCount > 0 ? 'needs_review' : 'graded'),
     answers: data.answers.map((a) => ({ ...a })),
@@ -627,7 +636,11 @@ export async function syncScanItemToClassRecord(
       .first();
 
     const scanMethod: Submission['scanMethod'] =
-      scanItem.entryMode === 'manual' ? 'manual' : 'omr';
+      scanItem.entryMode === 'manual'
+        ? 'manual'
+        : scanItem.entryMode === 'vision_ai'
+          ? 'ai'
+          : 'omr';
 
     let submission: Submission;
     if (existingSub) {
@@ -663,4 +676,273 @@ export async function syncScanItemToClassRecord(
 
     return { scanItem: updatedScanItem, submission };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Competencies / MELCs (Phase 4)
+// ---------------------------------------------------------------------------
+
+export interface CreateCompetencyInput {
+  classId: string;
+  quarter: Quarter;
+  code: string;
+  title: string;
+  domain?: string;
+  weekLabel?: string;
+  status?: CompetencyStatus;
+  linkedAssessmentIds?: string[];
+  notes?: string;
+  orderIndex?: number;
+}
+
+export type BulkCompetencyItem = Omit<CreateCompetencyInput, 'classId' | 'quarter'>;
+
+export async function createCompetency(
+  data: CreateCompetencyInput,
+): Promise<Competency> {
+  return db.transaction('rw', db.competencies, async () => {
+    const now = nowIso();
+    let orderIndex = data.orderIndex;
+    if (orderIndex === undefined) {
+      const existing = await db.competencies
+        .where('[classId+quarter]')
+        .equals([data.classId, data.quarter])
+        .filter((c) => c.deletedAt === null)
+        .toArray();
+      orderIndex = existing.reduce((max, c) => Math.max(max, c.orderIndex), -1) + 1;
+    }
+
+    const created: Competency = {
+      ...createBaseMeta(now),
+      classId: data.classId,
+      quarter: data.quarter,
+      code: data.code.trim(),
+      title: data.title.trim(),
+      domain: data.domain ?? '',
+      weekLabel: data.weekLabel ?? '',
+      status: data.status ?? 'planned',
+      linkedAssessmentIds: data.linkedAssessmentIds ? [...data.linkedAssessmentIds] : [],
+      notes: data.notes ?? '',
+      orderIndex,
+    };
+    await db.competencies.add(created);
+    return created;
+  });
+}
+
+export async function bulkCreateCompetencies(
+  classId: string,
+  quarter: Quarter,
+  items: BulkCompetencyItem[],
+  options?: { skipDuplicateCodes?: boolean },
+): Promise<Competency[]> {
+  if (items.length === 0) {
+    return [];
+  }
+
+  return db.transaction('rw', db.competencies, async () => {
+    const now = nowIso();
+    const existing = await db.competencies
+      .where('[classId+quarter]')
+      .equals([classId, quarter])
+      .filter((c) => c.deletedAt === null)
+      .toArray();
+
+    let nextOrderIndex = existing.reduce((max, c) => Math.max(max, c.orderIndex), -1) + 1;
+    const skipDuplicates = options?.skipDuplicateCodes ?? false;
+    const seenCodes = new Set(
+      existing
+        .map((c) => c.code.trim().toUpperCase())
+        .filter((code) => code.length > 0),
+    );
+
+    const createdList: Competency[] = [];
+    for (const item of items) {
+      const trimmedCode = item.code.trim();
+      const normalizedCode = trimmedCode.toUpperCase();
+      if (skipDuplicates && normalizedCode.length > 0 && seenCodes.has(normalizedCode)) {
+        continue;
+      }
+      if (normalizedCode.length > 0) {
+        seenCodes.add(normalizedCode);
+      }
+
+      const orderIndex = item.orderIndex ?? nextOrderIndex++;
+      createdList.push({
+        ...createBaseMeta(now),
+        classId,
+        quarter,
+        code: trimmedCode,
+        title: item.title.trim(),
+        domain: item.domain ?? '',
+        weekLabel: item.weekLabel ?? '',
+        status: item.status ?? 'planned',
+        linkedAssessmentIds: item.linkedAssessmentIds ? [...item.linkedAssessmentIds] : [],
+        notes: item.notes ?? '',
+        orderIndex,
+      });
+    }
+
+    if (createdList.length > 0) {
+      await db.competencies.bulkAdd(createdList);
+    }
+    return createdList;
+  });
+}
+
+export async function updateCompetency(
+  id: string,
+  patch: Partial<Omit<Competency, keyof BaseEntity>>,
+): Promise<Competency> {
+  const existing = await db.competencies.get(id);
+  if (!existing) {
+    throw new Error(`Competency "${id}" not found`);
+  }
+
+  const updated: Competency = {
+    ...existing,
+    ...patch,
+    code: patch.code !== undefined ? patch.code.trim() : existing.code,
+    title: patch.title !== undefined ? patch.title.trim() : existing.title,
+    linkedAssessmentIds: patch.linkedAssessmentIds
+      ? [...patch.linkedAssessmentIds]
+      : existing.linkedAssessmentIds,
+    id: existing.id,
+    createdAt: existing.createdAt,
+    updatedAt: nowIso(),
+  };
+  await db.competencies.put(updated);
+  return updated;
+}
+
+export async function softDeleteCompetency(id: string): Promise<void> {
+  const now = nowIso();
+  await db.competencies.update(id, { deletedAt: now, updatedAt: now });
+}
+
+// ---------------------------------------------------------------------------
+// Lesson Plans — DLL / DLP (Phase 4)
+// ---------------------------------------------------------------------------
+
+export interface CreateLessonPlanInput {
+  classId: string;
+  quarter: Quarter;
+  planType: LessonPlanType;
+  title: string;
+  weekLabel?: string;
+  teachingDate?: string;
+  competencyIds?: string[];
+  contentStandards?: string;
+  performanceStandards?: string;
+  learningObjectives?: string;
+  contentTopic?: string;
+  learningResources?: string;
+  procedures?: Partial<LessonPlanProcedures>;
+  remarks?: string;
+  reflection?: string;
+  status?: LessonPlanStatus;
+}
+
+function normalizeLessonProcedures(
+  partial?: Partial<LessonPlanProcedures>,
+): LessonPlanProcedures {
+  return {
+    review: partial?.review ?? '',
+    motivation: partial?.motivation ?? '',
+    presentation: partial?.presentation ?? '',
+    discussion: partial?.discussion ?? '',
+    application: partial?.application ?? '',
+    generalization: partial?.generalization ?? '',
+    evaluation: partial?.evaluation ?? '',
+    assignment: partial?.assignment ?? '',
+  };
+}
+
+export async function createLessonPlan(
+  data: CreateLessonPlanInput,
+): Promise<LessonPlan> {
+  const now = nowIso();
+  const created: LessonPlan = {
+    ...createBaseMeta(now),
+    classId: data.classId,
+    quarter: data.quarter,
+    planType: data.planType,
+    title: data.title.trim(),
+    weekLabel: data.weekLabel ?? '',
+    teachingDate: data.teachingDate ?? '',
+    competencyIds: data.competencyIds ? [...data.competencyIds] : [],
+    contentStandards: data.contentStandards ?? '',
+    performanceStandards: data.performanceStandards ?? '',
+    learningObjectives: data.learningObjectives ?? '',
+    contentTopic: data.contentTopic ?? '',
+    learningResources: data.learningResources ?? '',
+    procedures: normalizeLessonProcedures(data.procedures),
+    remarks: data.remarks ?? '',
+    reflection: data.reflection ?? '',
+    status: data.status ?? 'draft',
+  };
+  await db.lessonPlans.add(created);
+  return created;
+}
+
+export async function updateLessonPlan(
+  id: string,
+  patch: Partial<Omit<LessonPlan, keyof BaseEntity>>,
+): Promise<LessonPlan> {
+  const existing = await db.lessonPlans.get(id);
+  if (!existing) {
+    throw new Error(`LessonPlan "${id}" not found`);
+  }
+
+  const updated: LessonPlan = {
+    ...existing,
+    ...patch,
+    title: patch.title !== undefined ? patch.title.trim() : existing.title,
+    competencyIds: patch.competencyIds
+      ? [...patch.competencyIds]
+      : existing.competencyIds,
+    procedures: patch.procedures
+      ? { ...existing.procedures, ...patch.procedures }
+      : existing.procedures,
+    id: existing.id,
+    createdAt: existing.createdAt,
+    updatedAt: nowIso(),
+  };
+  await db.lessonPlans.put(updated);
+  return updated;
+}
+
+export async function duplicateLessonPlan(id: string): Promise<LessonPlan> {
+  const existing = await db.lessonPlans.get(id);
+  if (!existing || existing.deletedAt !== null) {
+    throw new Error(`LessonPlan "${id}" not found`);
+  }
+
+  const now = nowIso();
+  const duplicated: LessonPlan = {
+    ...createBaseMeta(now),
+    classId: existing.classId,
+    quarter: existing.quarter,
+    planType: existing.planType,
+    title: `${existing.title} (Copy)`,
+    weekLabel: existing.weekLabel,
+    teachingDate: existing.teachingDate,
+    competencyIds: [...existing.competencyIds],
+    contentStandards: existing.contentStandards,
+    performanceStandards: existing.performanceStandards,
+    learningObjectives: existing.learningObjectives,
+    contentTopic: existing.contentTopic,
+    learningResources: existing.learningResources,
+    procedures: { ...existing.procedures },
+    remarks: existing.remarks,
+    reflection: existing.reflection,
+    status: 'draft',
+  };
+  await db.lessonPlans.add(duplicated);
+  return duplicated;
+}
+
+export async function softDeleteLessonPlan(id: string): Promise<void> {
+  const now = nowIso();
+  await db.lessonPlans.update(id, { deletedAt: now, updatedAt: now });
 }
