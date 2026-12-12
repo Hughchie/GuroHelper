@@ -1,0 +1,224 @@
+import { useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import {
+  ChevronDown,
+  ChevronUp,
+  FileText,
+  Lock,
+  ShieldCheck,
+  UserCheck,
+} from 'lucide-react';
+import { db } from '../db/database';
+import { updateSettings } from '../db/repositories';
+import {
+  EULA_SECTIONS,
+  LEGAL_VERSION,
+  NON_AFFILIATION_DISCLAIMER,
+  PRIVACY_POLICY_SECTIONS,
+} from '../content/legal';
+
+export function LegalAcceptanceModal() {
+  const settings = useLiveQuery(() => db.appSettings.get('singleton'), []);
+  const [accepted, setAccepted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [openDoc, setOpenDoc] = useState<'eula' | 'privacy' | null>(null);
+  const [logoFailed, setLogoFailed] = useState(false);
+
+  if (!settings || settings.acceptedLegalAt !== null) {
+    return null;
+  }
+
+  const handleConfirm = async () => {
+    if (!accepted || saving) return;
+    setSaving(true);
+    try {
+      await updateSettings({
+        acceptedLegalAt: new Date().toISOString(),
+        acceptedLegalVersion: LEGAL_VERSION,
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="legal-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-xs"
+    >
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl dark:border-slate-800 dark:bg-[#131C2E]">
+        {/* Institutional Header */}
+        <div className="bg-[#0F2B5B] px-6 py-5 text-white">
+          <div className="flex items-center gap-3">
+            {logoFailed ? (
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B] text-[#0F2B5B]">
+                <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+              </div>
+            ) : (
+              <img
+                src="/logo-gh.png"
+                alt="GuroHelper Logo"
+                onError={() => setLogoFailed(true)}
+                className="h-10 w-10 shrink-0 rounded-xl object-cover shadow-sm ring-1 ring-white/25"
+              />
+            )}
+            <div>
+              <h2 id="legal-modal-title" className="text-lg font-bold tracking-tight">
+                Welcome to GuroHelper
+              </h2>
+              <p className="text-xs text-blue-100">
+                Before we begin, please review how your data and grades are protected.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+          <ul className="space-y-3">
+            <li className="flex items-start gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 dark:border-slate-800 dark:bg-[#0B1220]">
+              <Lock
+                className="mt-0.5 h-5 w-5 shrink-0 text-[#0038A8] dark:text-blue-400"
+                aria-hidden="true"
+              />
+              <div className="text-sm text-slate-700 dark:text-slate-300">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">
+                  100% Local-First Privacy (RA 10173):
+                </span>{' '}
+                Your student rosters, LRNs, and scores stay right on this device in your
+                browser’s IndexedDB storage—never uploaded to external servers.
+              </div>
+            </li>
+            <li className="flex items-start gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 dark:border-slate-800 dark:bg-[#0B1220]">
+              <UserCheck
+                className="mt-0.5 h-5 w-5 shrink-0 text-[#15803D] dark:text-emerald-400"
+                aria-hidden="true"
+              />
+              <div className="text-sm text-slate-700 dark:text-slate-300">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">
+                  Teacher Verifies All Grades:
+                </span>{' '}
+                GuroHelper helps compute DepEd Order No. 8, s. 2015 and custom grades,
+                and you always verify final marks before official submission.
+              </div>
+            </li>
+            <li className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 dark:border-amber-800/60 dark:bg-amber-950/35">
+              <FileText
+                className="mt-0.5 h-5 w-5 shrink-0 text-[#D97706] dark:text-amber-400"
+                aria-hidden="true"
+              />
+              <div className="text-sm text-slate-700 dark:text-slate-300">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">
+                  Independent Non-DepEd Tool:
+                </span>{' '}
+                {NON_AFFILIATION_DISCLAIMER}
+              </div>
+            </li>
+          </ul>
+
+          {/* Expandable EULA & Privacy Policy Viewers */}
+          <div className="space-y-2 pt-1">
+            <div className="overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-slate-700">
+              <button
+                type="button"
+                onClick={() => setOpenDoc(openDoc === 'eula' ? null : 'eula')}
+                aria-expanded={openDoc === 'eula'}
+                className="flex min-h-[44px] w-full items-center justify-between bg-slate-50 px-4 py-2.5 text-left text-sm font-semibold text-[#0F2B5B] hover:bg-slate-100 dark:bg-[#0F172A] dark:text-slate-100 dark:hover:bg-slate-800"
+              >
+                <span>Terms of Use (EULA — v{LEGAL_VERSION})</span>
+                {openDoc === 'eula' ? (
+                  <ChevronUp
+                    className="h-4 w-4 text-slate-500 dark:text-slate-400"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <ChevronDown
+                    className="h-4 w-4 text-slate-500 dark:text-slate-400"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+              {openDoc === 'eula' && (
+                <div className="max-h-52 space-y-3 overflow-y-auto border-t border-[#E2E8F0] bg-white p-4 text-xs leading-relaxed text-slate-600 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300">
+                  {EULA_SECTIONS.map((section) => (
+                    <div key={section.title}>
+                      <h4 className="font-semibold text-slate-900 dark:text-slate-100">
+                        {section.title}
+                      </h4>
+                      <p className="mt-1">{section.body}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-slate-700">
+              <button
+                type="button"
+                onClick={() => setOpenDoc(openDoc === 'privacy' ? null : 'privacy')}
+                aria-expanded={openDoc === 'privacy'}
+                className="flex min-h-[44px] w-full items-center justify-between bg-slate-50 px-4 py-2.5 text-left text-sm font-semibold text-[#0F2B5B] hover:bg-slate-100 dark:bg-[#0F172A] dark:text-slate-100 dark:hover:bg-slate-800"
+              >
+                <span>Privacy Policy (RA 10173 — Data Privacy Act)</span>
+                {openDoc === 'privacy' ? (
+                  <ChevronUp
+                    className="h-4 w-4 text-slate-500 dark:text-slate-400"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <ChevronDown
+                    className="h-4 w-4 text-slate-500 dark:text-slate-400"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+              {openDoc === 'privacy' && (
+                <div className="max-h-52 space-y-3 overflow-y-auto border-t border-[#E2E8F0] bg-white p-4 text-xs leading-relaxed text-slate-600 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300">
+                  {PRIVACY_POLICY_SECTIONS.map((section) => (
+                    <div key={section.title}>
+                      <h4 className="font-semibold text-slate-900 dark:text-slate-100">
+                        {section.title}
+                      </h4>
+                      <p className="mt-1">{section.body}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Consent Footer */}
+        <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4 dark:border-slate-800 dark:bg-[#0F172A]">
+          <label className="flex min-h-[44px] cursor-pointer items-start gap-3 text-sm text-slate-700 dark:text-slate-300">
+            <input
+              type="checkbox"
+              checked={accepted}
+              onChange={(e) => setAccepted(e.target.checked)}
+              className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-[#0038A8] focus:ring-[#0038A8] dark:border-slate-600 dark:bg-slate-900"
+            />
+            <span>
+              I have reviewed and accept the Terms of Use (EULA) and Privacy Policy, and
+              understand that GuroHelper is an independent assistive tool.
+            </span>
+          </label>
+
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              disabled={!accepted || saving}
+              onClick={handleConfirm}
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#0038A8] px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0F2B5B] focus:outline-none focus:ring-2 focus:ring-[#0038A8] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 sm:w-auto dark:disabled:bg-slate-800 dark:disabled:text-slate-500"
+            >
+              {saving ? 'Saving...' : 'Get Started with GuroHelper'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default LegalAcceptanceModal;

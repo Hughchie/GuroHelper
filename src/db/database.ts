@@ -1,0 +1,108 @@
+import Dexie, { type Table } from 'dexie';
+import { DEFAULT_GRADING_PRESETS } from '../lib/grading/presets';
+import type {
+  AppSettings,
+  Assessment,
+  ClassSection,
+  GradingProfile,
+  SchoolProfile,
+  Student,
+  Submission,
+} from '../types/models';
+
+export class GuroHelperDB extends Dexie {
+  schoolProfiles!: Table<SchoolProfile, string>;
+  appSettings!: Table<AppSettings, 'singleton'>;
+  gradingProfiles!: Table<GradingProfile, string>;
+  classes!: Table<ClassSection, string>;
+  students!: Table<Student, string>;
+  assessments!: Table<Assessment, string>;
+  submissions!: Table<Submission, string>;
+
+  constructor(name = 'GuroHelperDB') {
+    super(name);
+    this.version(1).stores({
+      schoolProfiles: 'id, deletedAt',
+      appSettings: 'id',
+      gradingProfiles: 'id, isPreset, presetKey, deletedAt',
+      classes: 'id, schoolYear, gradingProfileId, deletedAt',
+      students: 'id, classId, lrn, studentNumber, deletedAt',
+      assessments: 'id, classId, quarter, categoryId, [classId+quarter], deletedAt',
+      submissions: 'id, assessmentId, studentId, [assessmentId+studentId], deletedAt',
+    });
+  }
+}
+
+export const db = new GuroHelperDB();
+
+export function createDefaultAppSettings(now = new Date().toISOString()): AppSettings {
+  return {
+    id: 'singleton',
+    acceptedLegalAt: null,
+    acceptedLegalVersion: '1.0.0',
+    largeText: false,
+    theme: 'light',
+    dismissedGuides: [],
+    activeClassId: null,
+    activeQuarter: 1,
+    updatedAt: now,
+  };
+}
+
+async function seedDefaultsInTransaction(): Promise<void> {
+  const existingSettings = await db.appSettings.get('singleton');
+  if (!existingSettings) {
+    await db.appSettings.put(createDefaultAppSettings());
+  }
+
+  for (const preset of DEFAULT_GRADING_PRESETS) {
+    const existingPreset = await db.gradingProfiles.get(preset.id);
+    if (!existingPreset) {
+      await db.gradingProfiles.put({
+        ...preset,
+        categories: preset.categories.map((cat) => ({ ...cat })),
+      });
+    }
+  }
+}
+
+/**
+ * Seeds the 3 DepEd Grades 1–10 grading presets and the singleton AppSettings
+ * record if missing. Safe to call repeatedly or concurrently.
+ */
+export async function seedDefaultData(): Promise<void> {
+  await db.transaction('rw', [db.appSettings, db.gradingProfiles], async () => {
+    await seedDefaultsInTransaction();
+  });
+}
+
+/**
+ * Permanently clears all local IndexedDB tables inside a single transaction
+ * and re-seeds default presets and settings.
+ */
+export async function clearAllLocalData(): Promise<void> {
+  await db.transaction(
+    'rw',
+    [
+      db.schoolProfiles,
+      db.appSettings,
+      db.gradingProfiles,
+      db.classes,
+      db.students,
+      db.assessments,
+      db.submissions,
+    ],
+    async () => {
+      await Promise.all([
+        db.schoolProfiles.clear(),
+        db.appSettings.clear(),
+        db.gradingProfiles.clear(),
+        db.classes.clear(),
+        db.students.clear(),
+        db.assessments.clear(),
+        db.submissions.clear(),
+      ]);
+      await seedDefaultsInTransaction();
+    },
+  );
+}

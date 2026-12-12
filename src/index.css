@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --deped-navy: #0f2b5b;
+  --deped-royal: #0038a8;
+  --deped-gold: #f59e0b;
+  --deped-gold-dark: #d97706;
+  --deped-slate: #f8fafc;
+  --deped-white: #ffffff;
+  --deped-crimson: #ce1126;
+  --deped-emerald: #15803d;
+  --deped-ice: #eff6ff;
+  --deped-border: #e2e8f0;
+}
+
+html {
+  font-size: 16px;
+}
+
+html.large-text {
+  font-size: 18px;
+}
+
+body {
+  background-color: var(--deped-slate);
+  color: #0f172a;
+  font-family:
+    'Inter',
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+html.dark body {
+  background-color: #0b1220;
+  color: #f1f5f9;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pageFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes activeBarGrow {
+  from {
+    opacity: 0.4;
+    transform: scaleY(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes navItemPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-page-fade-slide {
+  animation: pageFadeSlide 200ms ease-out both;
+}
+
+.animate-active-bar {
+  transform-origin: center;
+  animation: activeBarGrow 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-nav-pop {
+  animation: navItemPop 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
