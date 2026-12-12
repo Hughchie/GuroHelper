@@ -70,6 +70,13 @@ Build **GuroHelper**, a 100% local-first, mobile-friendly teacher productivity P
 - `src/db/database.ts`, `src/lib/ai/client.ts`, `src/lib/ai/__tests__/ai.test.ts` — Updated default Google Gemini model to `gemini-3.5-flash-lite` (replacing retired `gemini-2.5-flash`).
 - `src/pages/SmartScanPage.tsx` — Replaced `<input type="file" capture="environment">` in **Vision AI (Handwritten)** with a live inline `getUserMedia` camera viewfinder featuring a dashed **Privacy Mask Zone** overlay and **Snap Photo** frame capture.
 
+### Option 3: Final Polish & Deployment Prep
+- `public/pwa-192x192.png`, `public/pwa-512x512.png`, `public/pwa-maskable-512x512.png`, `public/apple-touch-icon.png` — Generated properly sized PWA & Apple Touch PNG icons from `public/logo-gh.png`.
+- `index.html`, `vite.config.ts` — Added `viewport-fit=cover`, media-aware `theme-color`, iOS/mobile PWA meta tags, `apple-touch-icon`, separate `any` / `maskable` manifest icons, and `id` / `scope` / `categories` manifest fields.
+- `src/App.tsx` — Added route-level `React.lazy` + `Suspense` code-splitting for secondary pages while keeping `HomePage` eager for fast initial load.
+- `src/components/Layout.tsx` — Switched brand icon to `/pwa-192x192.png`, added safe-area bottom insets, hid the mobile floating **Scan Paper** FAB on `/smart-scan`, and added live **Offline** indicator badges plus PWA **Install App** (`beforeinstallprompt`) triggers.
+- `vercel.json`, `public/_headers`, `.gitignore`, `README.md` — Added static deployment security/PWA cache configs for Vercel, Cloudflare Pages, and Netlify, plus project documentation.
+
 ---
 
 # Failed Attempts

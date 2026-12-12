@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
+  Download,
   FileCheck2,
   Home,
   LineChart,
@@ -15,6 +16,7 @@ import {
   Settings,
   Sun,
   Users,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { db } from '../db/database';
@@ -98,7 +100,7 @@ function BrandLogo({
 
   return (
     <img
-      src="/logo-gh.png"
+      src="/pwa-192x192.png"
       alt="GuroHelper Logo"
       onError={onLogoError}
       className={`${sizeClass} shrink-0 rounded-xl object-cover shadow-sm ring-1 ring-white/20`}
@@ -106,11 +108,21 @@ function BrandLogo({
   );
 }
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
   const [clickedPath, setClickedPath] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [deferredInstallPrompt, setDeferredInstallPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
   const location = useLocation();
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const clickTimerRef = useRef<number | null>(null);
@@ -153,6 +165,39 @@ export function Layout({ children }: { children: React.ReactNode }) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen]);
+
+  // Track online/offline status & PWA beforeinstallprompt
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const handleAppInstalled = () => {
+      setDeferredInstallPrompt(null);
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!deferredInstallPrompt) return;
+    await deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setDeferredInstallPrompt(null);
+    }
+  };
 
   // Touch swipe-right from left edge (< 28px) on mobile to open drawer
   useEffect(() => {
@@ -432,6 +477,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
         ))}
       </nav>
 
+      {/* Mobile Drawer Install App Action */}
+      {isMobileDrawer && deferredInstallPrompt && (
+        <div className="border-t border-white/10 px-3 py-2.5 dark:border-white/[0.06]">
+          <button
+            type="button"
+            onClick={handleInstallApp}
+            className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#F59E0B] px-3 py-2 text-xs font-bold text-[#0F2B5B] shadow-xs transition-transform hover:bg-amber-400 active:scale-[0.98]"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>Install App</span>
+          </button>
+        </div>
+      )}
+
       {/* Bottom Non-Affiliation Disclaimer */}
       {!isCollapsed && (
         <div className="border-t border-white/10 px-4 py-3 text-[11px] leading-relaxed text-blue-200/85 dark:border-white/[0.06] dark:text-[#A1A1AA]">
@@ -500,25 +559,47 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleThemeToggle}
-            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-slate-200/75 bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:bg-[#EFF6FF] hover:text-[#0038A8] active:scale-95 dark:border-white/[0.08] dark:bg-[#18181B]/95 dark:text-zinc-200 dark:hover:border-[#F59E0B]/50 dark:hover:bg-white/[0.06] dark:hover:text-[#F59E0B]"
-          >
-            {isDark ? (
-              <>
-                <Sun className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
-                <span>Light Mode</span>
-              </>
-            ) : (
-              <>
-                <Moon className="h-4 w-4 text-[#0038A8]" aria-hidden="true" />
-                <span>Dark Mode</span>
-              </>
+          <div className="flex items-center gap-2">
+            {!isOnline && (
+              <span
+                title="Offline Mode — All local grading & scanning features still work"
+                className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/70 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300"
+              >
+                <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Offline</span>
+              </span>
             )}
-          </button>
+            {deferredInstallPrompt && (
+              <button
+                type="button"
+                onClick={handleInstallApp}
+                title="Install GuroHelper App"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#0038A8] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#0F2B5B] active:scale-95 dark:bg-[#F59E0B] dark:text-[#0F2B5B] dark:hover:bg-amber-400"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Install App</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleThemeToggle}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-slate-200/75 bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:bg-[#EFF6FF] hover:text-[#0038A8] active:scale-95 dark:border-white/[0.08] dark:bg-[#18181B]/95 dark:text-zinc-200 dark:hover:border-[#F59E0B]/50 dark:hover:bg-white/[0.06] dark:hover:text-[#F59E0B]"
+            >
+              {isDark ? (
+                <>
+                  <Sun className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
+                  <span>Light Mode</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-4 w-4 text-[#0038A8]" aria-hidden="true" />
+                  <span>Dark Mode</span>
+                </>
+              )}
+            </button>
+          </div>
         </header>
 
         {/* Mobile Top Bar */}
@@ -544,6 +625,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-1.5">
+            {!isOnline && (
+              <span
+                title="Offline Mode — All local grading & scanning features still work"
+                className="inline-flex items-center gap-1 rounded-lg bg-amber-400/20 px-2 py-1 text-[11px] font-semibold text-amber-200 ring-1 ring-amber-300/35"
+              >
+                <WifiOff className="h-3 w-3" aria-hidden="true" />
+                <span>Offline</span>
+              </span>
+            )}
             {activeClass && (
               <span className="max-w-[105px] truncate rounded-lg bg-white/10 px-2 py-1 text-xs font-medium text-blue-100">
                 G{activeClass.gradeLevel} {activeClass.section}
@@ -577,20 +667,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </main>
 
         {/* Institutional Footer */}
-        <footer className="border-t border-slate-200/60 bg-white px-4 py-4 text-center text-xs text-slate-500 transition-colors duration-200 sm:px-6 dark:border-white/[0.06] dark:bg-[#09090B] dark:text-[#A1A1AA]">
+        <footer className="border-t border-slate-200/60 bg-white px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-center text-xs text-slate-500 transition-colors duration-200 sm:px-6 dark:border-white/[0.06] dark:bg-[#09090B] dark:text-[#A1A1AA]">
           <p className="mx-auto max-w-4xl">{NON_AFFILIATION_DISCLAIMER}</p>
         </footer>
       </div>
 
-      {/* Mobile Floating "Scan Paper" Action Button */}
-      <Link
-        to="/smart-scan"
-        aria-label="Scan Paper"
-        className="fixed right-4 bottom-5 z-30 inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[#0038A8] px-4 py-3 text-sm font-semibold text-white shadow-lg ring-2 ring-white transition-transform hover:bg-[#0F2B5B] active:scale-95 md:hidden dark:bg-[#009BDE] dark:ring-[#09090B] dark:hover:bg-[#0284C7]"
-      >
-        <Camera className="h-5 w-5" aria-hidden="true" />
-        <span>Scan Paper</span>
-      </Link>
+      {/* Mobile Floating "Scan Paper" Action Button (hidden on Smart Scan route) */}
+      {location.pathname !== '/smart-scan' && (
+        <Link
+          to="/smart-scan"
+          aria-label="Scan Paper"
+          className="fixed right-4 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-30 inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[#0038A8] px-4 py-3 text-sm font-semibold text-white shadow-lg ring-2 ring-white transition-transform hover:bg-[#0F2B5B] active:scale-95 md:hidden dark:bg-[#009BDE] dark:ring-[#09090B] dark:hover:bg-[#0284C7]"
+        >
+          <Camera className="h-5 w-5" aria-hidden="true" />
+          <span>Scan Paper</span>
+        </Link>
+      )}
     </div>
   );
 }

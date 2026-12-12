@@ -9,8 +9,16 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'logo-gh.png'],
+      includeAssets: [
+        'icon.svg',
+        'logo-gh.png',
+        'pwa-192x192.png',
+        'pwa-512x512.png',
+        'pwa-maskable-512x512.png',
+        'apple-touch-icon.png',
+      ],
       manifest: {
+        id: '/',
         name: 'GuroHelper — Teacher Class Record & Smart Scan',
         short_name: 'GuroHelper',
         description:
@@ -18,19 +26,34 @@ export default defineConfig({
         theme_color: '#0F2B5B',
         background_color: '#F8FAFC',
         display: 'standalone',
+        orientation: 'any',
+        scope: '/',
         start_url: '/',
+        categories: ['education', 'productivity'],
         icons: [
           {
-            src: 'logo-gh.png',
+            src: 'pwa-192x192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: 'pwa-512x512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable',
+            purpose: 'any',
+          },
+          {
+            src: 'pwa-maskable-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
           },
           {
             src: 'icon.svg',
             sizes: 'any',
             type: 'image/svg+xml',
-            purpose: 'any maskable',
+            purpose: 'any',
           },
         ],
       },
