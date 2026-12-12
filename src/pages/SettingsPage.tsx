@@ -334,10 +334,10 @@ export function SettingsPage() {
     <div className="space-y-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F2B5B] dark:text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F2B5B] dark:text-[#F4F4F5]">
             Grading &amp; Settings
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-slate-600 dark:text-[#A1A1AA]">
             Configure school header details, DepEd or custom grading formulas, readability, and privacy controls.
           </p>
         </div>
@@ -355,7 +355,7 @@ export function SettingsPage() {
       />
 
       {deletedBanner && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-[#15803D] dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50 p-4 text-sm text-[#15803D] dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]">
           <CheckCircle2 className="h-5 w-5 shrink-0" />
           <span>
             All local classes, students, assessments, and custom formulas have been permanently erased and reset to defaults.
@@ -366,7 +366,7 @@ export function SettingsPage() {
       {/* 4 Clean Tabs */}
       <nav
         aria-label="Settings sections"
-        className="flex flex-wrap gap-2 border-b border-[#E2E8F0] pb-3 dark:border-neutral-800"
+        className="flex flex-wrap gap-2 border-b border-slate-200/60 pb-3 dark:border-white/[0.06]"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -378,8 +378,8 @@ export function SettingsPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
                 active
-                  ? 'bg-[#0038A8] text-white shadow-xs dark:bg-[#0038A8]'
-                  : 'border border-[#E2E8F0] bg-white text-slate-700 hover:bg-slate-50 dark:border-neutral-700 dark:bg-[#0D0D0D] dark:text-slate-200 dark:hover:bg-neutral-900'
+                  ? 'bg-[#0038A8] text-white shadow-xs dark:bg-[#009BDE]'
+                  : 'border border-slate-200/75 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#18181B]/95 dark:text-zinc-200 dark:hover:bg-white/[0.06]'
               }`}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
@@ -391,12 +391,12 @@ export function SettingsPage() {
 
       {/* TAB 1: School Profile */}
       {activeTab === 'school' && (
-        <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D] sm:p-6">
+        <section className="rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-6">
           <div className="mb-5">
-            <h2 className="text-lg font-semibold text-[#0F2B5B] dark:text-slate-100">
+            <h2 className="text-lg font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
               School &amp; Teacher Profile
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-sm text-slate-600 dark:text-[#A1A1AA]">
               Used for your Home greeting and DepEd-compatible class record headers. Stored locally on your device.
             </p>
           </div>
@@ -404,7 +404,7 @@ export function SettingsPage() {
           <form onSubmit={handleSaveSchoolProfile} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300">
                   Region
                 </label>
                 <input
@@ -412,12 +412,12 @@ export function SettingsPage() {
                   value={region}
                   onChange={(e) => setRegion(e.target.value)}
                   placeholder="e.g., Region IV-A (CALABARZON)"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300">
                   Division
                 </label>
                 <input
@@ -425,12 +425,12 @@ export function SettingsPage() {
                   value={division}
                   onChange={(e) => setDivision(e.target.value)}
                   placeholder="e.g., Division of Laguna"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300">
                   School Name
                 </label>
                 <input
@@ -438,12 +438,12 @@ export function SettingsPage() {
                   value={schoolName}
                   onChange={(e) => setSchoolName(e.target.value)}
                   placeholder="e.g., San Jose National High School"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300">
                   School ID
                 </label>
                 <input
@@ -451,12 +451,12 @@ export function SettingsPage() {
                   value={schoolId}
                   onChange={(e) => setSchoolId(e.target.value)}
                   placeholder="e.g., 301234"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3.5 py-2 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300">
                   School Year
                 </label>
                 <input
@@ -464,12 +464,12 @@ export function SettingsPage() {
                   value={schoolYear}
                   onChange={(e) => setSchoolYear(e.target.value)}
                   placeholder="e.g., 2025-2026"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3.5 py-2 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300">
                   Teacher Name
                 </label>
                 <input
@@ -477,7 +477,7 @@ export function SettingsPage() {
                   value={teacherName}
                   onChange={(e) => setTeacherName(e.target.value)}
                   placeholder="e.g., Maria Clara Santos"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                 />
               </div>
             </div>
@@ -486,12 +486,12 @@ export function SettingsPage() {
               <button
                 type="submit"
                 disabled={schoolSaving}
-                className="min-h-[44px] rounded-xl bg-[#0038A8] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0F2B5B] disabled:opacity-60"
+                className="min-h-[44px] rounded-xl bg-[#0038A8] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0F2B5B] disabled:opacity-60 dark:bg-[#009BDE] dark:hover:bg-[#0284C7]"
               >
                 {schoolSaving ? 'Saving...' : 'Save School Profile'}
               </button>
               {schoolSavedMsg && (
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#15803D] dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#15803D] dark:text-[#10B981]">
                   <CheckCircle2 className="h-4 w-4" />
                   {schoolSavedMsg}
                 </span>
@@ -504,12 +504,12 @@ export function SettingsPage() {
       {/* TAB 2: Grading Formulas */}
       {activeTab === 'formulas' && (
         <div className="space-y-6">
-          <div className="flex flex-col gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)] sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-[#0F2B5B] dark:text-slate-100">
+              <h2 className="text-lg font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
                 DepEd Presets &amp; Custom Grading Formulas
               </h2>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              <p className="mt-1 text-sm text-slate-600 dark:text-[#A1A1AA]">
                 Use official DepEd Order No. 8, s. 2015 Grades 1–10 presets or create your own formula.
               </p>
             </div>
@@ -522,7 +522,7 @@ export function SettingsPage() {
                   editingId: null,
                 })
               }
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-[#0038A8] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0F2B5B]"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-[#0038A8] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0F2B5B] dark:bg-[#009BDE] dark:hover:bg-[#0284C7]"
             >
               <Plus className="h-4 w-4" />
               Create Custom Formula
@@ -530,49 +530,49 @@ export function SettingsPage() {
           </div>
 
           {formulaNotice && (
-            <div className="flex items-center gap-2 rounded-xl border border-blue-200 bg-[#EFF6FF] px-4 py-3 text-sm font-medium text-[#0F2B5B] dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
-              <CheckCircle2 className="h-4 w-4 text-[#0038A8] dark:text-blue-400" />
+            <div className="flex items-center gap-2 rounded-xl border border-blue-200/80 bg-[#EFF6FF] px-4 py-3 text-sm font-medium text-[#0F2B5B] dark:border-[#38BDF8]/25 dark:bg-[#38BDF8]/10 dark:text-[#38BDF8]">
+              <CheckCircle2 className="h-4 w-4 text-[#0038A8] dark:text-[#38BDF8]" />
               <span>{formulaNotice}</span>
             </div>
           )}
 
           {/* DepEd Presets */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
               DepEd Grades 1–10 Official Presets (DO 8, s. 2015)
             </h3>
             <div className="grid gap-4 md:grid-cols-3">
               {presets.map((preset) => (
                 <div
                   key={preset.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]"
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="text-base font-semibold text-[#0F2B5B] dark:text-slate-100">
+                      <h4 className="text-base font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
                         {preset.name}
                       </h4>
-                      <span className="shrink-0 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0038A8] dark:bg-blue-950/60 dark:text-blue-300">
+                      <span className="shrink-0 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0038A8] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
                         Preset
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                      Passing Grade: <strong className="tabular-nums text-slate-700 dark:text-slate-200">{preset.passingGrade}</strong> · DepEd Transmutation
+                    <p className="mt-1 text-xs text-slate-500 dark:text-[#A1A1AA]">
+                      Passing Grade: <strong className="tabular-nums text-slate-700 dark:text-zinc-200">{preset.passingGrade}</strong> · DepEd Transmutation
                     </p>
                     <div className="mt-3 space-y-1.5">
                       {preset.categories.map((cat) => (
                         <div
                           key={cat.id}
-                          className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-1.5 text-xs dark:bg-[#141414]"
+                          className="flex items-center justify-between rounded-lg border border-transparent bg-slate-50 px-3 py-1.5 text-xs dark:border-white/[0.05] dark:bg-white/[0.03]"
                         >
-                          <span className="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-300">
+                          <span className="flex items-center gap-2 font-medium text-slate-700 dark:text-zinc-300">
                             <span
                               className="h-2.5 w-2.5 rounded-full"
                               style={{ backgroundColor: cat.color }}
                             />
                             {cat.name} ({cat.code})
                           </span>
-                          <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                          <span className="font-semibold tabular-nums text-slate-900 dark:text-[#F4F4F5]">
                             {cat.weight}%
                           </span>
                         </div>
@@ -588,7 +588,7 @@ export function SettingsPage() {
                         editingId: null,
                       })
                     }
-                    className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#0038A8]/30 bg-[#EFF6FF] px-3 py-2 text-xs font-semibold text-[#0038A8] transition hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/50"
+                    className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#0038A8]/30 bg-[#EFF6FF] px-3 py-2 text-xs font-semibold text-[#0038A8] transition hover:bg-blue-100 dark:border-[#38BDF8]/30 dark:bg-[#38BDF8]/10 dark:text-[#38BDF8] dark:hover:bg-[#38BDF8]/20"
                   >
                     <Copy className="h-3.5 w-3.5" />
                     Clone &amp; Customize
@@ -600,11 +600,11 @@ export function SettingsPage() {
 
           {/* User Custom Profiles */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
               Your Custom Formulas ({customProfiles.length})
             </h3>
             {customProfiles.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600 dark:border-neutral-700 dark:bg-[#0D0D0D] dark:text-slate-400">
+              <div className="rounded-2xl border border-dashed border-slate-300/75 bg-white p-6 text-center text-sm text-slate-600 dark:border-white/[0.09] dark:bg-[#18181B]/95 dark:text-[#A1A1AA]">
                 No custom formulas yet. Click <strong>+ Create Custom Formula</strong> or clone any DepEd preset above.
               </div>
             ) : (
@@ -612,14 +612,14 @@ export function SettingsPage() {
                 {customProfiles.map((profile) => (
                   <div
                     key={profile.id}
-                    className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]"
+                    className="flex flex-col justify-between rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                        <h4 className="text-base font-semibold text-slate-900 dark:text-[#F4F4F5]">
                           {profile.name}
                         </h4>
-                        <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-[#D97706] dark:bg-amber-950/60 dark:text-amber-300">
+                        <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-[#D97706] dark:bg-amber-500/15 dark:text-[#F59E0B]">
                           {profile.mode === 'weighted'
                             ? 'Weighted'
                             : profile.mode === 'points'
@@ -627,9 +627,9 @@ export function SettingsPage() {
                               : 'Expression'}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mt-1 text-xs text-slate-500 dark:text-[#A1A1AA]">
                         Transmutation:{' '}
-                        <strong className="text-slate-700 dark:text-slate-200">
+                        <strong className="text-slate-700 dark:text-zinc-200">
                           {profile.transmutationMode === 'deped'
                             ? 'DepEd Table'
                             : profile.transmutationMode === 'none'
@@ -637,12 +637,12 @@ export function SettingsPage() {
                               : 'Custom Brackets'}
                         </strong>{' '}
                         · Passing:{' '}
-                        <strong className="tabular-nums text-slate-700 dark:text-slate-200">
+                        <strong className="tabular-nums text-slate-700 dark:text-zinc-200">
                           {profile.passingGrade}
                         </strong>
                       </p>
                       {profile.mode === 'expression' && profile.formulaExpression && (
-                        <div className="mt-2 rounded-lg bg-slate-900 px-3 py-1.5 font-mono text-xs text-blue-100 dark:bg-black">
+                        <div className="mt-2 rounded-lg bg-slate-900 px-3 py-1.5 font-mono text-xs text-blue-100 dark:border dark:border-white/[0.06] dark:bg-[#111114]">
                           {profile.formulaExpression}
                         </div>
                       )}
@@ -650,7 +650,7 @@ export function SettingsPage() {
                         {profile.categories.map((cat) => (
                           <span
                             key={cat.id}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-300"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/75 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-white/[0.07] dark:bg-white/[0.04] dark:text-zinc-300"
                           >
                             <span
                               className="h-2 w-2 rounded-full"
@@ -663,7 +663,7 @@ export function SettingsPage() {
                       </div>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 dark:border-neutral-800">
+                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200/60 pt-3 dark:border-white/[0.06]">
                       <button
                         type="button"
                         onClick={() =>
@@ -673,7 +673,7 @@ export function SettingsPage() {
                             editingId: profile.id,
                           })
                         }
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200 dark:hover:bg-neutral-900"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200/75 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
                         Edit
@@ -687,7 +687,7 @@ export function SettingsPage() {
                             editingId: null,
                           })
                         }
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200 dark:hover:bg-neutral-900"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200/75 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
                       >
                         <Copy className="h-3.5 w-3.5" />
                         Clone
@@ -695,7 +695,7 @@ export function SettingsPage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteCustomProfile(profile)}
-                        className="ml-auto inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-red-200 bg-[#FEF2F2] px-3 py-1.5 text-xs font-medium text-[#CE1126] hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300 dark:hover:bg-red-900/60"
+                        className="ml-auto inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-red-200/80 bg-[#FEF2F2] px-3 py-1.5 text-xs font-medium text-[#CE1126] hover:bg-red-100 dark:border-red-500/25 dark:bg-red-500/10 dark:text-[#F87171] dark:hover:bg-red-500/20"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Delete
@@ -708,29 +708,29 @@ export function SettingsPage() {
           </div>
 
           {/* Collapsible DepEd Order No. 8, s. 2015 Transmutation Table Viewer */}
-          <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]">
+          <div className="overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
             <button
               type="button"
               onClick={() => setShowTransmutationTable((prev) => !prev)}
-              className="flex min-h-[52px] w-full items-center justify-between px-5 py-3.5 text-left transition hover:bg-slate-50 dark:hover:bg-neutral-900/60"
+              className="flex min-h-[52px] w-full items-center justify-between px-5 py-3.5 text-left transition hover:bg-slate-50 dark:hover:bg-white/[0.03]"
             >
               <div>
-                <div className="text-sm font-semibold text-[#0F2B5B] dark:text-slate-100">
+                <div className="text-sm font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
                   DepEd Order No. 8, s. 2015 Transmutation Table (Reference)
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
+                <div className="text-xs text-slate-500 dark:text-[#A1A1AA]">
                   41 brackets converting Initial Grade (0.00–100.00) to Transmuted Grade (60–100).
                 </div>
               </div>
               {showTransmutationTable ? (
-                <ChevronUp className="h-5 w-5 text-slate-500 dark:text-slate-400" />
+                <ChevronUp className="h-5 w-5 text-slate-500 dark:text-[#A1A1AA]" />
               ) : (
-                <ChevronDown className="h-5 w-5 text-slate-500 dark:text-slate-400" />
+                <ChevronDown className="h-5 w-5 text-slate-500 dark:text-[#A1A1AA]" />
               )}
             </button>
 
             {showTransmutationTable && (
-              <div className="border-t border-slate-200 p-5 dark:border-neutral-800">
+              <div className="border-t border-slate-200/60 p-5 dark:border-white/[0.06]">
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {DEPED_TRANSMUTATION_TABLE.map((row) => {
                     const failing = row.transmuted < 75;
@@ -739,14 +739,14 @@ export function SettingsPage() {
                         key={row.transmuted}
                         className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs tabular-nums ${
                           failing
-                            ? 'border-red-200 bg-[#FEF2F2] text-[#CE1126] dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300'
-                            : 'border-slate-200 bg-slate-50 text-slate-800 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200'
+                            ? 'border-red-200/80 bg-[#FEF2F2] text-[#CE1126] dark:border-red-500/25 dark:bg-red-500/10 dark:text-[#F87171]'
+                            : 'border-slate-200/60 bg-slate-50 text-slate-800 dark:border-white/[0.06] dark:bg-[#111114]/90 dark:text-zinc-200'
                         }`}
                       >
                         <span className="font-medium">
                           {row.min.toFixed(2)} – {row.max.toFixed(2)}
                         </span>
-                        <span className="rounded-md bg-white px-2 py-0.5 font-bold shadow-2xs dark:bg-[#0D0D0D]">
+                        <span className="rounded-md bg-white px-2 py-0.5 font-bold shadow-2xs dark:bg-white/[0.06]">
                           {row.transmuted}
                         </span>
                       </div>
@@ -761,24 +761,24 @@ export function SettingsPage() {
 
       {/* TAB 3: Display & Accessibility */}
       {activeTab === 'display' && (
-        <section className="space-y-5 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D] sm:p-6">
+        <section className="space-y-5 rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-6">
           <div>
-            <h2 className="text-lg font-semibold text-[#0F2B5B] dark:text-slate-100">
+            <h2 className="text-lg font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
               Display &amp; Accessibility
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-sm text-slate-600 dark:text-[#A1A1AA]">
               Choose your light/dark appearance, adjust text sizing, and restore helpful onboarding guides.
             </p>
           </div>
 
           {/* Theme / Appearance Selector */}
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-neutral-800 dark:bg-[#141414]">
+          <div className="space-y-3 rounded-xl border border-slate-200/60 bg-slate-50 p-4 dark:border-white/[0.06] dark:bg-[#111114]/90">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
                 Theme / Appearance
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                Switch between Calm Institutional Light Mode and true-black Night Dark Mode.
+              <p className="text-xs text-slate-600 dark:text-[#A1A1AA]">
+                Switch between Calm Institutional Light Mode and iBU Portal–inspired Zinc Dark Mode.
               </p>
             </div>
 
@@ -789,22 +789,22 @@ export function SettingsPage() {
                 aria-pressed={currentTheme === 'light'}
                 className={`flex min-h-[68px] items-center gap-3.5 rounded-xl border p-3.5 text-left transition ${
                   currentTheme === 'light'
-                    ? 'border-[#0038A8] bg-white ring-2 ring-[#0038A8]/25 dark:border-[#F59E0B] dark:bg-[#0D0D0D] dark:ring-[#F59E0B]/30'
-                    : 'border-slate-200 bg-white/80 hover:border-slate-300 hover:bg-white dark:border-neutral-700 dark:bg-[#0D0D0D]/60 dark:hover:border-neutral-700 dark:hover:bg-[#0D0D0D]'
+                    ? 'border-[#0038A8] bg-white ring-2 ring-[#0038A8]/25 dark:border-[#F59E0B] dark:bg-[#18181B] dark:ring-[#F59E0B]/30'
+                    : 'border-slate-200/75 bg-white/80 hover:border-slate-300 hover:bg-white dark:border-white/[0.06] dark:bg-white/[0.03] dark:hover:border-white/[0.12] dark:hover:bg-white/[0.06]'
                 }`}
               >
                 <div
                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
                     currentTheme === 'light'
                       ? 'bg-[#EFF6FF] text-[#0038A8]'
-                      : 'bg-slate-100 text-slate-600 dark:bg-neutral-900 dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-zinc-300'
                   }`}
                 >
                   <Sun className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
                       Light Mode
                     </span>
                     {currentTheme === 'light' && (
@@ -813,7 +813,7 @@ export function SettingsPage() {
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                  <p className="mt-0.5 text-xs text-slate-600 dark:text-[#A1A1AA]">
                     Bright slate canvas with crisp DepEd Navy &amp; Royal Blue accents.
                   </p>
                 </div>
@@ -825,22 +825,28 @@ export function SettingsPage() {
                 aria-pressed={currentTheme === 'dark'}
                 className={`flex min-h-[68px] items-center gap-3.5 rounded-xl border p-3.5 text-left transition ${
                   currentTheme === 'dark'
-                    ? 'border-[#0038A8] bg-[#131C2E] ring-2 ring-[#F59E0B]/40 dark:border-[#F59E0B] dark:bg-black'
-                    : 'border-slate-200 bg-white/80 hover:border-slate-300 hover:bg-white dark:border-neutral-700 dark:bg-[#0D0D0D]/60 dark:hover:border-neutral-700 dark:hover:bg-[#0D0D0D]'
+                    ? 'border-[#0038A8] bg-[#18181B] ring-2 ring-[#F59E0B]/40 dark:border-[#F59E0B] dark:bg-[#18181B]'
+                    : 'border-slate-200/75 bg-white/80 hover:border-slate-300 hover:bg-white dark:border-white/[0.06] dark:bg-white/[0.03] dark:hover:border-white/[0.12] dark:hover:bg-white/[0.06]'
                 }`}
               >
                 <div
                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
                     currentTheme === 'dark'
                       ? 'bg-amber-500/20 text-[#F59E0B]'
-                      : 'bg-slate-100 text-slate-600 dark:bg-neutral-900 dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-zinc-300'
                   }`}
                 >
                   <Moon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <span
+                      className={`text-sm font-semibold ${
+                        currentTheme === 'dark'
+                          ? 'text-[#F4F4F5]'
+                          : 'text-slate-900 dark:text-[#F4F4F5]'
+                      }`}
+                    >
                       Dark Mode
                     </span>
                     {currentTheme === 'dark' && (
@@ -849,24 +855,30 @@ export function SettingsPage() {
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                    True black surfaces designed for late-night checking and grading.
+                  <p
+                    className={`mt-0.5 text-xs ${
+                      currentTheme === 'dark'
+                        ? 'text-[#A1A1AA]'
+                        : 'text-slate-600 dark:text-[#A1A1AA]'
+                    }`}
+                  >
+                    iBU Portal–inspired deep Zinc dark mode with softly blended borders.
                   </p>
                 </div>
               </button>
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-neutral-800 dark:bg-[#141414] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border border-slate-200/60 bg-slate-50 p-4 dark:border-white/[0.06] dark:bg-[#111114]/90 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-blue-950/60 dark:text-blue-300">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
                 <Eye className="h-5 w-5" />
               </div>
               <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <div className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
                   Larger Text Mode
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-400">
+                <p className="text-xs text-slate-600 dark:text-[#A1A1AA]">
                   Increases base font size across all tables, forms, and buttons from 16px to 18px.
                 </p>
               </div>
@@ -878,26 +890,26 @@ export function SettingsPage() {
               onClick={handleToggleLargeText}
               className={`inline-flex min-h-[44px] min-w-[112px] items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold transition ${
                 appSettings?.largeText
-                  ? 'bg-[#0038A8] text-white'
-                  : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-neutral-700 dark:bg-[#0D0D0D] dark:text-slate-200 dark:hover:bg-neutral-900'
+                  ? 'bg-[#0038A8] text-white dark:bg-[#009BDE]'
+                  : 'border border-slate-300/75 bg-white text-slate-700 hover:bg-slate-100 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]'
               }`}
             >
               {appSettings?.largeText ? 'Enabled (18px)' : 'Standard (16px)'}
             </button>
           </div>
 
-          <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-neutral-800 dark:bg-[#141414] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border border-slate-200/60 bg-slate-50 p-4 dark:border-white/[0.06] dark:bg-[#111114]/90 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-blue-950/60 dark:text-blue-300">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
                 <HelpCircle className="h-5 w-5" />
               </div>
               <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <div className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
                   Reset Hidden Page Guides
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-400">
+                <p className="text-xs text-slate-600 dark:text-[#A1A1AA]">
                   Currently hidden guides:{' '}
-                  <strong className="tabular-nums text-slate-800 dark:text-slate-200">
+                  <strong className="tabular-nums text-slate-800 dark:text-zinc-200">
                     {appSettings?.dismissedGuides?.length ?? 0}
                   </strong>
                   . Restore the &ldquo;How this page works&rdquo; 3-step banners on every page.
@@ -907,7 +919,7 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={handleResetGuides}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-[#0038A8] bg-white px-4 py-2 text-sm font-semibold text-[#0038A8] transition hover:bg-[#EFF6FF] dark:border-blue-500 dark:bg-[#0D0D0D] dark:text-blue-300 dark:hover:bg-blue-950"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-[#0038A8] bg-white px-4 py-2 text-sm font-semibold text-[#0038A8] transition hover:bg-[#EFF6FF] dark:border-[#38BDF8]/40 dark:bg-[#38BDF8]/10 dark:text-[#38BDF8] dark:hover:bg-[#38BDF8]/20"
             >
               <RotateCcw className="h-4 w-4" />
               Reset Hidden Page Guides
@@ -915,7 +927,7 @@ export function SettingsPage() {
           </div>
 
           {guidesResetMsg && (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-[#15803D] dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50 px-4 py-3 text-sm font-medium text-[#15803D] dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]">
               <CheckCircle2 className="h-4 w-4" />
               <span>{guidesResetMsg}</span>
             </div>
@@ -927,14 +939,14 @@ export function SettingsPage() {
       {activeTab === 'legal' && (
         <div className="space-y-6">
           {/* Non-affiliation disclaimer */}
-          <div className="rounded-2xl border border-blue-200 bg-[#EFF6FF] p-5 dark:border-blue-900/60 dark:bg-blue-950/35">
+          <div className="rounded-2xl border border-blue-200/80 bg-[#EFF6FF] p-5 dark:border-[#38BDF8]/20 dark:bg-[#38BDF8]/[0.06]">
             <div className="flex items-start gap-3">
-              <Scale className="mt-0.5 h-5 w-5 shrink-0 text-[#0038A8] dark:text-blue-400" />
+              <Scale className="mt-0.5 h-5 w-5 shrink-0 text-[#0038A8] dark:text-[#38BDF8]" />
               <div>
-                <h2 className="text-sm font-semibold text-[#0F2B5B] dark:text-blue-200">
+                <h2 className="text-sm font-semibold text-[#0F2B5B] dark:text-[#38BDF8]">
                   Independent Teacher Tool Disclaimer
                 </h2>
-                <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+                <p className="mt-1 text-sm text-slate-700 dark:text-zinc-300">
                   {NON_AFFILIATION_DISCLAIMER}
                 </p>
               </div>
@@ -942,17 +954,17 @@ export function SettingsPage() {
           </div>
 
           {/* Local Backup & Restore (.json) */}
-          <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D] sm:p-6">
+          <section className="rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-blue-950/60 dark:text-blue-300">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
                   <Database className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-base font-semibold text-[#0F2B5B] dark:text-slate-100">
+                  <h2 className="text-base font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
                     Local Backup &amp; Restore (.json)
                   </h2>
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                  <p className="mt-1 text-sm text-slate-600 dark:text-[#A1A1AA]">
                     Save a complete offline copy of your school profile, classes, learners, scores, and custom formulas, or restore a backup onto another browser or device.
                   </p>
                 </div>
@@ -963,7 +975,7 @@ export function SettingsPage() {
                   type="button"
                   disabled={exportingBackup}
                   onClick={() => void handleExportBackup()}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0038A8] px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0F2B5B] disabled:opacity-60"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0038A8] px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0F2B5B] disabled:opacity-60 dark:bg-[#009BDE] dark:hover:bg-[#0284C7]"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
                   {exportingBackup ? 'Exporting...' : 'Export Full Backup (.json)'}
@@ -972,7 +984,7 @@ export function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => backupFileInputRef.current?.click()}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200 dark:hover:bg-neutral-900"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300/75 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
                 >
                   <Upload className="h-4 w-4" aria-hidden="true" />
                   Restore from Backup (.json)
@@ -993,8 +1005,8 @@ export function SettingsPage() {
               <div
                 className={`mt-4 flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium ${
                   backupNotice.type === 'success'
-                    ? 'border-emerald-200 bg-emerald-50 text-[#15803D] dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-                    : 'border-red-200 bg-[#FEF2F2] text-[#CE1126] dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300'
+                    ? 'border-emerald-200/80 bg-emerald-50 text-[#15803D] dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]'
+                    : 'border-red-200/80 bg-[#FEF2F2] text-[#CE1126] dark:border-red-500/25 dark:bg-red-500/10 dark:text-[#F87171]'
                 }`}
               >
                 {backupNotice.type === 'success' ? (
@@ -1008,8 +1020,8 @@ export function SettingsPage() {
           </section>
 
           {/* Tabbed EULA / Privacy / Licenses */}
-          <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D] sm:p-6">
-            <div className="mb-4 flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-neutral-800">
+          <section className="rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-6">
+            <div className="mb-4 flex flex-wrap gap-2 border-b border-slate-200/60 pb-3 dark:border-white/[0.06]">
               {[
                 { id: 'eula' as const, label: 'Terms of Use (EULA)', icon: FileText },
                 { id: 'privacy' as const, label: 'Privacy Policy (RA 10173)', icon: Shield },
@@ -1024,8 +1036,8 @@ export function SettingsPage() {
                     onClick={() => setLegalSubTab(sub.id)}
                     className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
                       active
-                        ? 'bg-[#0F2B5B] text-white dark:bg-[#0038A8]'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#141414] dark:text-slate-300 dark:hover:bg-neutral-900'
+                        ? 'bg-[#0F2B5B] text-white dark:bg-[#009BDE]'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08]'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -1040,12 +1052,12 @@ export function SettingsPage() {
                 {EULA_SECTIONS.map((sec) => (
                   <div
                     key={sec.title}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-neutral-800 dark:bg-[#141414]"
+                    className="rounded-xl border border-slate-200/60 bg-slate-50/70 p-4 dark:border-white/[0.06] dark:bg-[#111114]/90"
                   >
-                    <h3 className="text-sm font-semibold text-[#0F2B5B] dark:text-slate-100">
+                    <h3 className="text-sm font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
                       {sec.title}
                     </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-zinc-300">
                       {sec.body}
                     </p>
                   </div>
@@ -1058,12 +1070,12 @@ export function SettingsPage() {
                 {PRIVACY_POLICY_SECTIONS.map((sec) => (
                   <div
                     key={sec.title}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-neutral-800 dark:bg-[#141414]"
+                    className="rounded-xl border border-slate-200/60 bg-slate-50/70 p-4 dark:border-white/[0.06] dark:bg-[#111114]/90"
                   >
-                    <h3 className="text-sm font-semibold text-[#0F2B5B] dark:text-slate-100">
+                    <h3 className="text-sm font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
                       {sec.title}
                     </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-zinc-300">
                       {sec.body}
                     </p>
                   </div>
@@ -1075,28 +1087,28 @@ export function SettingsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-neutral-800 dark:text-slate-400">
+                    <tr className="border-b border-slate-200/60 text-xs uppercase text-slate-500 dark:border-white/[0.06] dark:text-[#A1A1AA]">
                       <th className="py-2.5 pr-4">Package</th>
                       <th className="py-2.5 pr-4">Version</th>
                       <th className="py-2.5 pr-4">License</th>
                       <th className="py-2.5">Purpose</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-neutral-800">
+                  <tbody className="divide-y divide-slate-200/60 dark:divide-white/[0.05]">
                     {OPEN_SOURCE_LICENSES.map((pkg) => (
                       <tr key={pkg.name}>
-                        <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-slate-100">
+                        <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F4F4F5]">
                           {pkg.name}
                         </td>
-                        <td className="py-2.5 pr-4 tabular-nums text-slate-600 dark:text-slate-400">
+                        <td className="py-2.5 pr-4 tabular-nums text-slate-600 dark:text-[#A1A1AA]">
                           {pkg.version}
                         </td>
                         <td className="py-2.5 pr-4">
-                          <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-[#15803D] dark:bg-emerald-950/60 dark:text-emerald-300">
+                          <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-[#15803D] dark:bg-emerald-500/15 dark:text-[#10B981]">
                             {pkg.license}
                           </span>
                         </td>
-                        <td className="py-2.5 text-slate-600 dark:text-slate-300">
+                        <td className="py-2.5 text-slate-600 dark:text-zinc-300">
                           {pkg.purpose}
                         </td>
                       </tr>
@@ -1108,15 +1120,15 @@ export function SettingsPage() {
           </section>
 
           {/* Danger Zone: Delete All Local Data */}
-          <section className="rounded-2xl border border-[#CE1126]/30 bg-[#FEF2F2] p-5 dark:border-red-900/60 dark:bg-red-950/35 sm:p-6">
+          <section className="rounded-2xl border border-[#CE1126]/30 bg-[#FEF2F2] p-5 dark:border-red-500/25 dark:bg-red-500/[0.07] sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#CE1126] dark:text-red-400" />
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#CE1126] dark:text-[#F87171]" />
                 <div>
-                  <h2 className="text-base font-semibold text-[#CE1126] dark:text-red-300">
+                  <h2 className="text-base font-semibold text-[#CE1126] dark:text-[#F87171]">
                     Danger Zone — Delete All Local Data
                   </h2>
-                  <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+                  <p className="mt-1 text-sm text-slate-700 dark:text-zinc-300">
                     Permanently erases all classes, student rosters, LRNs, assessment scores, custom formulas, and school profile from this browser&apos;s IndexedDB storage. This cannot be undone.
                   </p>
                 </div>
@@ -1152,17 +1164,17 @@ export function SettingsPage() {
       {/* Delete All Local Data Confirmation Modal */}
       {deleteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-[2px] dark:bg-black/75">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-neutral-800 dark:bg-[#0D0D0D]">
-            <div className="flex items-center gap-3 text-[#CE1126] dark:text-red-400">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200/65 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+            <div className="flex items-center gap-3 text-[#CE1126] dark:text-[#F87171]">
               <AlertTriangle className="h-6 w-6 shrink-0" />
               <h3 className="text-lg font-bold">Delete All Local Data?</h3>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-zinc-300">
               This will permanently delete all school details, classes, student names, LRNs, scores, and custom formulas stored on this device.
             </p>
-            <p className="mt-3 text-sm font-medium text-slate-800 dark:text-slate-200">
+            <p className="mt-3 text-sm font-medium text-slate-800 dark:text-zinc-200">
               Type{' '}
-              <code className="rounded bg-red-50 px-1.5 py-0.5 font-bold text-[#CE1126] dark:bg-red-950/60 dark:text-red-300">
+              <code className="rounded bg-red-50 px-1.5 py-0.5 font-bold text-[#CE1126] dark:bg-red-500/15 dark:text-[#F87171]">
                 DELETE
               </code>{' '}
               below to confirm:
@@ -1173,13 +1185,13 @@ export function SettingsPage() {
               onChange={(e) => setDeleteConfirmText(e.target.value)}
               placeholder="Type DELETE"
               autoFocus
-              className="mt-2 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-900 focus:border-[#CE1126] focus:outline-none focus:ring-2 focus:ring-[#CE1126]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
+              className="mt-2 min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3.5 py-2 text-sm font-semibold text-slate-900 focus:border-[#CE1126] focus:outline-none focus:ring-2 focus:ring-[#CE1126]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5]"
             />
             <div className="mt-5 flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setDeleteModalOpen(false)}
-                className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200 dark:hover:bg-neutral-900"
+                className="min-h-[44px] rounded-xl border border-slate-300/75 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
               >
                 Cancel
               </button>
@@ -1199,65 +1211,65 @@ export function SettingsPage() {
       {/* Restore Backup Preview & Mode Confirmation Modal */}
       {pendingRestore && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-[2px] dark:bg-black/75">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-neutral-800 dark:bg-[#0D0D0D]">
-            <div className="flex items-center gap-3 text-[#0F2B5B] dark:text-slate-100">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-blue-950/60 dark:text-blue-300">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200/65 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+            <div className="flex items-center gap-3 text-[#0F2B5B] dark:text-[#F4F4F5]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
                 <Database className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <h3 className="text-lg font-bold">Restore Backup Preview</h3>
-                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                <p className="truncate text-xs text-slate-500 dark:text-[#A1A1AA]">
                   {pendingRestore.filename} · Exported{' '}
                   {new Date(pendingRestore.summary.exportedAt).toLocaleString()}
                 </p>
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-3 gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-center dark:border-neutral-800 dark:bg-[#141414]">
+            <div className="mt-4 grid grid-cols-3 gap-2.5 rounded-xl border border-slate-200/60 bg-slate-50 p-3.5 text-center dark:border-white/[0.06] dark:bg-[#111114]/90">
               <div>
-                <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-slate-100">
+                <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-[#F4F4F5]">
                   {pendingRestore.summary.classes}
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">Classes</div>
+                <div className="text-[11px] text-slate-500 dark:text-[#A1A1AA]">Classes</div>
               </div>
               <div>
-                <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-slate-100">
+                <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-[#F4F4F5]">
                   {pendingRestore.summary.students}
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">Learners</div>
+                <div className="text-[11px] text-slate-500 dark:text-[#A1A1AA]">Learners</div>
               </div>
               <div>
-                <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-slate-100">
+                <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-[#F4F4F5]">
                   {pendingRestore.summary.assessments}
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">Assessments</div>
+                <div className="text-[11px] text-slate-500 dark:text-[#A1A1AA]">Assessments</div>
               </div>
               <div>
-                <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-slate-100">
+                <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-[#F4F4F5]">
                   {pendingRestore.summary.submissions}
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">Scores</div>
+                <div className="text-[11px] text-slate-500 dark:text-[#A1A1AA]">Scores</div>
               </div>
               <div>
-                <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-slate-100">
+                <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-[#F4F4F5]">
                   {pendingRestore.summary.customGradingProfiles}
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="text-[11px] text-slate-500 dark:text-[#A1A1AA]">
                   Custom Formulas
                 </div>
               </div>
               <div>
-                <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-slate-100">
+                <div className="text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-[#F4F4F5]">
                   {pendingRestore.summary.schoolProfiles}
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="text-[11px] text-slate-500 dark:text-[#A1A1AA]">
                   School Profile
                 </div>
               </div>
             </div>
 
             <div className="mt-4 space-y-2.5">
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                 Choose Restore Mode
               </div>
 
@@ -1266,20 +1278,20 @@ export function SettingsPage() {
                 onClick={() => setRestoreMode('merge')}
                 className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition ${
                   restoreMode === 'merge'
-                    ? 'border-[#0038A8] bg-[#EFF6FF]/60 ring-2 ring-[#0038A8]/20 dark:border-[#F59E0B] dark:bg-[#141414] dark:ring-[#F59E0B]/30'
-                    : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-neutral-800 dark:bg-black dark:hover:bg-neutral-900'
+                    ? 'border-[#0038A8] bg-[#EFF6FF]/60 ring-2 ring-[#0038A8]/20 dark:border-[#F59E0B] dark:bg-amber-500/10 dark:ring-[#F59E0B]/25'
+                    : 'border-slate-200/60 bg-white hover:bg-slate-50 dark:border-white/[0.06] dark:bg-white/[0.03] dark:hover:bg-white/[0.06]'
                 }`}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
                       Merge with Existing Data
                     </span>
-                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-[#15803D] dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-[#15803D] dark:bg-emerald-500/15 dark:text-[#10B981]">
                       Recommended
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                  <p className="mt-0.5 text-xs text-slate-600 dark:text-[#A1A1AA]">
                     Adds classes, learners, and scores from the backup and updates matching IDs while keeping your other local records intact.
                   </p>
                 </div>
@@ -1290,17 +1302,17 @@ export function SettingsPage() {
                 onClick={() => setRestoreMode('replace')}
                 className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition ${
                   restoreMode === 'replace'
-                    ? 'border-[#CE1126] bg-[#FEF2F2] ring-2 ring-[#CE1126]/20 dark:border-red-500 dark:bg-red-950/35 dark:ring-red-500/30'
-                    : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-neutral-800 dark:bg-black dark:hover:bg-neutral-900'
+                    ? 'border-[#CE1126] bg-[#FEF2F2] ring-2 ring-[#CE1126]/20 dark:border-[#F87171]/60 dark:bg-red-500/10 dark:ring-red-500/25'
+                    : 'border-slate-200/60 bg-white hover:bg-slate-50 dark:border-white/[0.06] dark:bg-white/[0.03] dark:hover:bg-white/[0.06]'
                 }`}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-[#CE1126] dark:text-red-300">
+                    <span className="text-sm font-semibold text-[#CE1126] dark:text-[#F87171]">
                       Replace All Local Data
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                  <p className="mt-0.5 text-xs text-slate-600 dark:text-[#A1A1AA]">
                     Erases current data on this device and replaces it completely with the contents of this backup file.
                   </p>
                 </div>
@@ -1312,7 +1324,7 @@ export function SettingsPage() {
                 type="button"
                 disabled={restoringBackup}
                 onClick={() => setPendingRestore(null)}
-                className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200 dark:hover:bg-neutral-900"
+                className="min-h-[44px] rounded-xl border border-slate-300/75 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
               >
                 Cancel
               </button>
@@ -1323,7 +1335,7 @@ export function SettingsPage() {
                 className={`min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold text-white transition disabled:opacity-60 ${
                   restoreMode === 'replace'
                     ? 'bg-[#CE1126] hover:bg-red-800'
-                    : 'bg-[#0038A8] hover:bg-[#0F2B5B]'
+                    : 'bg-[#0038A8] hover:bg-[#0F2B5B] dark:bg-[#009BDE] dark:hover:bg-[#0284C7]'
                 }`}
               >
                 {restoringBackup

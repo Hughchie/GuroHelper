@@ -1,4 +1,5 @@
 import type {
+  AnswerKey,
   AppSettings,
   Assessment,
   BaseEntity,
@@ -6,6 +7,8 @@ import type {
   Gender,
   GradingProfile,
   Quarter,
+  ScanItemStatus,
+  ScanQueueItem,
   SchoolProfile,
   Student,
   Submission,
@@ -461,4 +464,203 @@ export async function updateGradingProfile(
 export async function softDeleteGradingProfile(id: string): Promise<void> {
   const now = nowIso();
   await db.gradingProfiles.update(id, { deletedAt: now, updatedAt: now });
+}
+
+// ---------------------------------------------------------------------------
+// Answer Keys (Phase 3)
+// ---------------------------------------------------------------------------
+
+export type CreateAnswerKeyInput = Omit<
+  AnswerKey,
+  keyof BaseEntity | 'assessmentId' | 'choiceCount' | 'totalPoints'
+> & {
+  assessmentId?: string | null;
+  choiceCount?: 4 | 5;
+  totalPoints?: number;
+};
+
+export async function createAnswerKey(data: CreateAnswerKeyInput): Promise<AnswerKey> {
+  const now = nowIso();
+  const items = data.items.map((item) => ({ ...item }));
+  const totalPoints =
+    data.totalPoints ?? items.reduce((sum, item) => sum + (Number(item.points) || 0), 0);
+  const choiceCount = data.choiceCount ?? (items.some((item) => item.type === 'mcq5') ? 5 : 4);
+
+  const created: AnswerKey = {
+    ...createBaseMeta(now),
+    classId: data.classId,
+    assessmentId: data.assessmentId ?? null,
+    quarter: data.quarter,
+    title: data.title,
+    choiceCount,
+    items,
+    totalPoints,
+  };
+  await db.answerKeys.add(created);
+  return created;
+}
+
+export async function updateAnswerKey(
+  id: string,
+  patch: Partial<Omit<AnswerKey, keyof BaseEntity>>,
+): Promise<AnswerKey> {
+  const existing = await db.answerKeys.get(id);
+  if (!existing) {
+    throw new Error(`AnswerKey "${id}" not found`);
+  }
+
+  const nextItems = patch.items ? patch.items.map((item) => ({ ...item })) : existing.items;
+  const nextTotalPoints =
+    patch.totalPoints !== undefined
+      ? patch.totalPoints
+      : patch.items
+        ? nextItems.reduce((sum, item) => sum + (Number(item.points) || 0), 0)
+        : existing.totalPoints;
+
+  const updated: AnswerKey = {
+    ...existing,
+    ...patch,
+    items: nextItems,
+    totalPoints: nextTotalPoints,
+    id: existing.id,
+    createdAt: existing.createdAt,
+    updatedAt: nowIso(),
+  };
+  await db.answerKeys.put(updated);
+  return updated;
+}
+
+export async function softDeleteAnswerKey(id: string): Promise<void> {
+  const now = nowIso();
+  await db.answerKeys.update(id, { deletedAt: now, updatedAt: now });
+}
+
+// ---------------------------------------------------------------------------
+// Scan Queue & Class Record Sync (Phase 3)
+// ---------------------------------------------------------------------------
+
+export type EnqueueScanItemInput = Omit<
+  ScanQueueItem,
+  | keyof BaseEntity
+  | 'assessmentId'
+  | 'studentId'
+  | 'detectedStudentNumber'
+  | 'detectedQuad'
+  | 'entryMode'
+  | 'status'
+  | 'syncedAt'
+> & {
+  assessmentId?: string | null;
+  studentId?: string | null;
+  detectedStudentNumber?: number | null;
+  detectedQuad?: ScanQueueItem['detectedQuad'];
+  entryMode?: 'omr' | 'manual';
+  status?: ScanItemStatus;
+  syncedAt?: string | null;
+};
+
+export async function enqueueScanItem(data: EnqueueScanItemInput): Promise<ScanQueueItem> {
+  const now = nowIso();
+  const created: ScanQueueItem = {
+    ...createBaseMeta(now),
+    classId: data.classId,
+    answerKeyId: data.answerKeyId,
+    assessmentId: data.assessmentId ?? null,
+    studentId: data.studentId ?? null,
+    detectedStudentNumber: data.detectedStudentNumber ?? null,
+    detectedQuad: data.detectedQuad,
+    entryMode: data.entryMode ?? 'omr',
+    imageDataUrl: data.imageDataUrl,
+    status: data.status ?? (data.flaggedCount > 0 ? 'needs_review' : 'graded'),
+    answers: data.answers.map((a) => ({ ...a })),
+    totalScore: data.totalScore,
+    maxScore: data.maxScore,
+    flaggedCount: data.flaggedCount,
+    syncedAt: data.syncedAt ?? null,
+  };
+  await db.scanQueue.add(created);
+  return created;
+}
+
+export async function updateScanItem(
+  id: string,
+  patch: Partial<Omit<ScanQueueItem, keyof BaseEntity>>,
+): Promise<ScanQueueItem> {
+  const existing = await db.scanQueue.get(id);
+  if (!existing) {
+    throw new Error(`ScanQueueItem "${id}" not found`);
+  }
+
+  const updated: ScanQueueItem = {
+    ...existing,
+    ...patch,
+    answers: patch.answers ? patch.answers.map((a) => ({ ...a })) : existing.answers,
+    id: existing.id,
+    createdAt: existing.createdAt,
+    updatedAt: nowIso(),
+  };
+  await db.scanQueue.put(updated);
+  return updated;
+}
+
+export async function softDeleteScanItem(id: string): Promise<void> {
+  const now = nowIso();
+  await db.scanQueue.update(id, { deletedAt: now, updatedAt: now });
+}
+
+export async function syncScanItemToClassRecord(
+  scanItemId: string,
+  studentId: string,
+  assessmentId: string,
+): Promise<{ scanItem: ScanQueueItem; submission: Submission }> {
+  return db.transaction('rw', [db.scanQueue, db.submissions], async () => {
+    const now = nowIso();
+    const scanItem = await db.scanQueue.get(scanItemId);
+    if (!scanItem || scanItem.deletedAt !== null) {
+      throw new Error(`ScanQueueItem "${scanItemId}" not found`);
+    }
+
+    const existingSub = await db.submissions
+      .where('[assessmentId+studentId]')
+      .equals([assessmentId, studentId])
+      .filter((s) => s.deletedAt === null)
+      .first();
+
+    const scanMethod: Submission['scanMethod'] =
+      scanItem.entryMode === 'manual' ? 'manual' : 'omr';
+
+    let submission: Submission;
+    if (existingSub) {
+      submission = {
+        ...existingSub,
+        score: scanItem.totalScore,
+        status: 'graded',
+        scanMethod,
+        updatedAt: now,
+      };
+      await db.submissions.put(submission);
+    } else {
+      submission = {
+        ...createBaseMeta(now),
+        assessmentId,
+        studentId,
+        score: scanItem.totalScore,
+        status: 'graded',
+        scanMethod,
+      };
+      await db.submissions.add(submission);
+    }
+
+    const updatedScanItem: ScanQueueItem = {
+      ...scanItem,
+      studentId,
+      assessmentId,
+      status: 'synced',
+      syncedAt: now,
+      updatedAt: now,
+    };
+    await db.scanQueue.put(updatedScanItem);
+
+    return { scanItem: updatedScanItem, submission };
+  });
 }

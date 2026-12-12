@@ -1,10 +1,12 @@
 import { createDefaultAppSettings, db } from '../../db/database';
 import { DEFAULT_GRADING_PRESETS } from '../grading/presets';
 import type {
+  AnswerKey,
   AppSettings,
   Assessment,
   ClassSection,
   GradingProfile,
+  ScanQueueItem,
   SchoolProfile,
   Student,
   Submission,
@@ -21,6 +23,8 @@ export interface BackupTableData {
   students: Student[];
   assessments: Assessment[];
   submissions: Submission[];
+  answerKeys?: AnswerKey[];
+  scanQueue?: ScanQueueItem[];
 }
 
 export interface GuroHelperBackup {
@@ -38,6 +42,8 @@ export interface BackupSummary {
   assessments: number;
   submissions: number;
   customGradingProfiles: number;
+  answerKeys: number;
+  scanQueue: number;
   totalRecords: number;
 }
 
@@ -55,6 +61,8 @@ export interface RestoreResult {
   assessments: number;
   submissions: number;
   customGradingProfiles: number;
+  answerKeys: number;
+  scanQueue: number;
   restoredSettings: AppSettings;
 }
 
@@ -79,6 +87,8 @@ function summarizeTables(data: BackupTableData, exportedAt: string): BackupSumma
   const customGradingProfiles = data.gradingProfiles.filter(
     (p) => isActiveRecord(p) && !p.isPreset,
   ).length;
+  const answerKeys = (data.answerKeys ?? []).filter(isActiveRecord).length;
+  const scanQueue = (data.scanQueue ?? []).filter(isActiveRecord).length;
 
   return {
     exportedAt,
@@ -88,13 +98,22 @@ function summarizeTables(data: BackupTableData, exportedAt: string): BackupSumma
     assessments,
     submissions,
     customGradingProfiles,
+    answerKeys,
+    scanQueue,
     totalRecords:
-      schoolProfiles + classes + students + assessments + submissions + customGradingProfiles,
+      schoolProfiles +
+      classes +
+      students +
+      assessments +
+      submissions +
+      customGradingProfiles +
+      answerKeys +
+      scanQueue,
   };
 }
 
 /**
- * Reads all 7 Dexie tables inside a read transaction and builds a versioned backup object.
+ * Reads all Dexie tables inside a read transaction and builds a versioned backup object.
  */
 export async function createBackupPayload(): Promise<GuroHelperBackup> {
   const data = await db.transaction(
@@ -107,6 +126,8 @@ export async function createBackupPayload(): Promise<GuroHelperBackup> {
       db.students,
       db.assessments,
       db.submissions,
+      db.answerKeys,
+      db.scanQueue,
     ],
     async (): Promise<BackupTableData> => {
       const [
@@ -117,6 +138,8 @@ export async function createBackupPayload(): Promise<GuroHelperBackup> {
         students,
         assessments,
         submissions,
+        answerKeys,
+        scanQueue,
       ] = await Promise.all([
         db.schoolProfiles.toArray(),
         db.appSettings.toArray(),
@@ -125,6 +148,8 @@ export async function createBackupPayload(): Promise<GuroHelperBackup> {
         db.students.toArray(),
         db.assessments.toArray(),
         db.submissions.toArray(),
+        db.answerKeys.toArray(),
+        db.scanQueue.toArray(),
       ]);
 
       return {
@@ -135,6 +160,8 @@ export async function createBackupPayload(): Promise<GuroHelperBackup> {
         students,
         assessments,
         submissions,
+        answerKeys,
+        scanQueue,
       };
     },
   );
@@ -313,17 +340,66 @@ export function parseAndValidateBackup(rawText: string): BackupValidationResult 
     }
   }
 
+  // Optional Phase 3 tables for v1 backward compatibility
+  if (parsed.data.answerKeys !== undefined && !Array.isArray(parsed.data.answerKeys)) {
+    return {
+      ok: false,
+      error: 'Backup file has malformed "answerKeys" table array.',
+    };
+  }
+  const answerKeys = (parsed.data.answerKeys ?? []) as AnswerKey[];
+  for (const ak of answerKeys) {
+    if (
+      !hasStringId(ak) ||
+      typeof ak.classId !== 'string' ||
+      typeof ak.title !== 'string' ||
+      !Array.isArray(ak.items)
+    ) {
+      return {
+        ok: false,
+        error: 'Invalid record found in "answerKeys" (missing required answer key fields).',
+      };
+    }
+  }
+
+  if (parsed.data.scanQueue !== undefined && !Array.isArray(parsed.data.scanQueue)) {
+    return {
+      ok: false,
+      error: 'Backup file has malformed "scanQueue" table array.',
+    };
+  }
+  const scanQueue = (parsed.data.scanQueue ?? []) as ScanQueueItem[];
+  for (const sq of scanQueue) {
+    if (
+      !hasStringId(sq) ||
+      typeof sq.classId !== 'string' ||
+      typeof sq.answerKeyId !== 'string' ||
+      !Array.isArray(sq.answers)
+    ) {
+      return {
+        ok: false,
+        error: 'Invalid record found in "scanQueue" (missing required scan queue fields).',
+      };
+    }
+  }
+
+  const normalizedData: BackupTableData = {
+    ...data,
+    answerKeys,
+    scanQueue,
+  };
+
   const backup: GuroHelperBackup = {
     app: BACKUP_APP_ID,
     schemaVersion: BACKUP_SCHEMA_VERSION,
     exportedAt: parsed.exportedAt,
-    data,
+    data: normalizedData,
   };
 
   return {
     ok: true,
     backup,
-    summary: summarizeTables(data, parsed.exportedAt),
+    summary: summarizeTables(normalizedData, parsed.exportedAt),
   };
 }
 
@@ -344,9 +420,13 @@ export async function restoreBackup(
       db.students,
       db.assessments,
       db.submissions,
+      db.answerKeys,
+      db.scanQueue,
     ],
     async (): Promise<RestoreResult> => {
       const { data } = backup;
+      const answerKeysInput = data.answerKeys ?? [];
+      const scanQueueInput = data.scanQueue ?? [];
 
       if (mode === 'replace') {
         await Promise.all([
@@ -357,6 +437,8 @@ export async function restoreBackup(
           db.students.clear(),
           db.assessments.clear(),
           db.submissions.clear(),
+          db.answerKeys.clear(),
+          db.scanQueue.clear(),
         ]);
 
         if (data.schoolProfiles.length > 0) await db.schoolProfiles.bulkPut(data.schoolProfiles);
@@ -365,6 +447,8 @@ export async function restoreBackup(
         if (data.students.length > 0) await db.students.bulkPut(data.students);
         if (data.assessments.length > 0) await db.assessments.bulkPut(data.assessments);
         if (data.submissions.length > 0) await db.submissions.bulkPut(data.submissions);
+        if (answerKeysInput.length > 0) await db.answerKeys.bulkPut(answerKeysInput);
+        if (scanQueueInput.length > 0) await db.scanQueue.bulkPut(scanQueueInput);
 
         const backupSettings = data.appSettings[0];
         const baseSettings = createDefaultAppSettings();
@@ -383,6 +467,8 @@ export async function restoreBackup(
         if (data.students.length > 0) await db.students.bulkPut(data.students);
         if (data.assessments.length > 0) await db.assessments.bulkPut(data.assessments);
         if (data.submissions.length > 0) await db.submissions.bulkPut(data.submissions);
+        if (answerKeysInput.length > 0) await db.answerKeys.bulkPut(answerKeysInput);
+        if (scanQueueInput.length > 0) await db.scanQueue.bulkPut(scanQueueInput);
 
         const existingSettings = await db.appSettings.get('singleton');
         const backupSettings = data.appSettings[0];
@@ -422,6 +508,8 @@ export async function restoreBackup(
         assessments,
         submissions,
         gradingProfiles,
+        answerKeys,
+        scanQueue,
         restoredSettings,
       ] = await Promise.all([
         db.schoolProfiles.filter((r) => r.deletedAt === null).count(),
@@ -430,6 +518,8 @@ export async function restoreBackup(
         db.assessments.filter((r) => r.deletedAt === null).count(),
         db.submissions.filter((r) => r.deletedAt === null).count(),
         db.gradingProfiles.filter((r) => r.deletedAt === null && !r.isPreset).count(),
+        db.answerKeys.filter((r) => r.deletedAt === null).count(),
+        db.scanQueue.filter((r) => r.deletedAt === null).count(),
         db.appSettings.get('singleton'),
       ]);
 
@@ -441,6 +531,8 @@ export async function restoreBackup(
         assessments,
         submissions,
         customGradingProfiles: gradingProfiles,
+        answerKeys,
+        scanQueue,
         restoredSettings: restoredSettings ?? createDefaultAppSettings(),
       };
     },

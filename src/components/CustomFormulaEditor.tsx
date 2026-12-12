@@ -410,14 +410,14 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-[2px] dark:bg-black/75 sm:p-6">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-neutral-800 dark:bg-[#0D0D0D]">
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 bg-[#0F2B5B] px-5 py-4 text-white dark:border-neutral-800">
+        <div className="flex items-center justify-between border-b border-slate-200/60 bg-[#0F2B5B] px-5 py-4 text-white dark:border-white/[0.06] dark:bg-[#111114]/90">
           <div>
             <h2 className="text-lg font-semibold">
               {isEditingExisting ? 'Edit Grading Formula' : 'Create Custom Grading Formula'}
             </h2>
-            <p className="text-xs text-blue-100">
+            <p className="text-xs text-blue-100 dark:text-[#A1A1AA]">
               Configure components, calculation mode, and score transmutation rules.
             </p>
           </div>
@@ -433,7 +433,7 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
 
         <form onSubmit={handleSubmit} className="flex-1 space-y-6 overflow-y-auto p-5">
           {submitError && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-[#CE1126]/30 bg-[#FEF2F2] p-3.5 text-sm text-[#CE1126] dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300">
+            <div className="flex items-start gap-2.5 rounded-xl border border-[#CE1126]/30 bg-[#FEF2F2] p-3.5 text-sm text-[#CE1126] dark:border-red-500/25 dark:bg-red-500/10 dark:text-[#F87171]">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{submitError}</span>
             </div>
@@ -442,7 +442,7 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
           {/* Name + Passing Grade */}
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-200">
                 Formula Name
               </label>
               <input
@@ -450,12 +450,12 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g., Grade 7 Science Custom"
-                className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
+                className="min-h-[44px] w-full rounded-lg border border-slate-300/75 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                 required
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-200">
                 Passing Grade
               </label>
               <input
@@ -465,14 +465,14 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                 step="1"
                 value={passingGrade}
                 onChange={(e) => setPassingGrade(Number(e.target.value))}
-                className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-lg border border-slate-300/75 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
               />
             </div>
           </div>
 
           {/* Computation Mode */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
+            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-zinc-200">
               Grade Calculation Mode
             </label>
             <div className="grid gap-2.5 sm:grid-cols-3">
@@ -501,14 +501,14 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                     onClick={() => setMode(opt.id)}
                     className={`min-h-[44px] rounded-xl border p-3 text-left transition ${
                       active
-                        ? 'border-[#0038A8] bg-[#EFF6FF] ring-2 ring-[#0038A8]/20 dark:border-[#F59E0B] dark:bg-blue-950/50 dark:ring-[#F59E0B]/30'
-                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-neutral-700 dark:bg-[#141414] dark:hover:border-slate-600 dark:hover:bg-neutral-900/70'
+                        ? 'border-[#0038A8] bg-[#EFF6FF] ring-2 ring-[#0038A8]/20 dark:border-[#F59E0B] dark:bg-amber-500/10 dark:ring-[#F59E0B]/25'
+                        : 'border-slate-200/60 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-white/[0.06] dark:bg-white/[0.03] dark:hover:border-white/[0.12] dark:hover:bg-white/[0.06]'
                     }`}
                   >
-                    <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <div className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
                       {opt.title}
                     </div>
-                    <div className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                    <div className="mt-0.5 text-xs text-slate-600 dark:text-[#A1A1AA]">
                       {opt.desc}
                     </div>
                   </button>
@@ -518,23 +518,23 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
           </div>
 
           {/* Categories Builder */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-neutral-800 dark:bg-[#141414]/80">
+          <div className="rounded-xl border border-slate-200/60 bg-slate-50/70 p-4 dark:border-white/[0.06] dark:bg-[#111114]/90">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
                   Grading Categories (Components)
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400">
+                <p className="text-xs text-slate-600 dark:text-[#A1A1AA]">
                   Short codes like{' '}
-                  <code className="rounded bg-slate-200 px-1 dark:bg-neutral-900 dark:text-slate-200">
+                  <code className="rounded bg-slate-200 px-1 dark:bg-white/[0.06] dark:text-zinc-200">
                     WW
                   </code>
                   ,{' '}
-                  <code className="rounded bg-slate-200 px-1 dark:bg-neutral-900 dark:text-slate-200">
+                  <code className="rounded bg-slate-200 px-1 dark:bg-white/[0.06] dark:text-zinc-200">
                     PT
                   </code>
                   ,{' '}
-                  <code className="rounded bg-slate-200 px-1 dark:bg-neutral-900 dark:text-slate-200">
+                  <code className="rounded bg-slate-200 px-1 dark:bg-white/[0.06] dark:text-zinc-200">
                     QA
                   </code>{' '}
                   appear in your Class Record and formula expressions.
@@ -543,7 +543,7 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
               <button
                 type="button"
                 onClick={handleAddCategory}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#0038A8] bg-white px-3 py-1.5 text-xs font-semibold text-[#0038A8] transition hover:bg-[#EFF6FF] dark:border-blue-500 dark:bg-black dark:text-blue-300 dark:hover:bg-blue-950"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#0038A8] bg-white px-3 py-1.5 text-xs font-semibold text-[#0038A8] transition hover:bg-[#EFF6FF] dark:border-[#38BDF8]/40 dark:bg-[#38BDF8]/10 dark:text-[#38BDF8] dark:hover:bg-[#38BDF8]/20"
               >
                 <Plus className="h-4 w-4" />
                 Add Category
@@ -554,10 +554,10 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
               {categories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="grid grid-cols-1 gap-2 rounded-lg border border-slate-200 bg-white p-3 dark:border-neutral-700 dark:bg-[#0D0D0D] sm:grid-cols-12 sm:items-center"
+                  className="grid grid-cols-1 gap-2 rounded-lg border border-slate-200/60 bg-white p-3 dark:border-white/[0.06] dark:bg-white/[0.03] sm:grid-cols-12 sm:items-center"
                 >
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:hidden">
+                    <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-[#A1A1AA] sm:hidden">
                       Code
                     </label>
                     <input
@@ -570,11 +570,11 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                       }
                       maxLength={10}
                       placeholder="WW"
-                      className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold uppercase text-slate-900 focus:border-[#0038A8] focus:outline-none dark:border-neutral-700 dark:bg-black dark:text-slate-100"
+                      className="min-h-[44px] w-full rounded-lg border border-slate-300/75 bg-white px-2.5 py-1.5 text-sm font-semibold uppercase text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                     />
                   </div>
                   <div className="sm:col-span-5">
-                    <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:hidden">
+                    <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-[#A1A1AA] sm:hidden">
                       Category Name
                     </label>
                     <input
@@ -584,11 +584,11 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                         handleUpdateCategory(cat.id, { name: e.target.value })
                       }
                       placeholder="Written Works"
-                      className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none dark:border-neutral-700 dark:bg-black dark:text-slate-100"
+                      className="min-h-[44px] w-full rounded-lg border border-slate-300/75 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:hidden">
+                    <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-[#A1A1AA] sm:hidden">
                       Weight %
                     </label>
                     <div className="relative">
@@ -604,7 +604,7 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                             weight: Number(e.target.value),
                           })
                         }
-                        className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 pr-7 text-sm tabular-nums text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 focus:border-[#0038A8] focus:outline-none dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:disabled:bg-neutral-900 dark:disabled:text-slate-600"
+                        className="min-h-[44px] w-full rounded-lg border border-slate-300/75 bg-white px-2.5 py-1.5 pr-7 text-sm tabular-nums text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20 dark:disabled:bg-white/[0.02] dark:disabled:text-zinc-600"
                       />
                       <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">
                         %
@@ -635,7 +635,7 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                       type="button"
                       disabled={categories.length <= 1}
                       onClick={() => handleRemoveCategory(cat.id)}
-                      className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-[#CE1126] disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-red-950/40 dark:hover:text-red-300"
+                      className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-[#CE1126] disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-red-500/15 dark:hover:text-[#F87171]"
                       title="Remove category"
                       aria-label={`Remove ${cat.name}`}
                     >
@@ -647,18 +647,18 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
             </div>
 
             {mode === 'weighted' && (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs dark:border-neutral-700 dark:bg-[#0D0D0D]">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200/60 bg-white px-3 py-2 text-xs dark:border-white/[0.06] dark:bg-white/[0.03]">
                 <div className="flex items-center gap-2">
                   {weightIsValid ? (
-                    <CheckCircle2 className="h-4 w-4 text-[#15803D] dark:text-emerald-400" />
+                    <CheckCircle2 className="h-4 w-4 text-[#15803D] dark:text-[#10B981]" />
                   ) : (
-                    <AlertTriangle className="h-4 w-4 text-[#D97706] dark:text-amber-400" />
+                    <AlertTriangle className="h-4 w-4 text-[#D97706] dark:text-[#F59E0B]" />
                   )}
                   <span
                     className={`font-semibold tabular-nums ${
                       weightIsValid
-                        ? 'text-[#15803D] dark:text-emerald-400'
-                        : 'text-[#D97706] dark:text-amber-400'
+                        ? 'text-[#15803D] dark:text-[#10B981]'
+                        : 'text-[#D97706] dark:text-[#F59E0B]'
                     }`}
                   >
                     Total Weight: {totalWeight.toFixed(1)}%{' '}
@@ -669,7 +669,7 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                   <button
                     type="button"
                     onClick={handleAutoBalanceWeights}
-                    className="rounded-md bg-amber-50 px-2.5 py-1 font-medium text-amber-800 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/50"
+                    className="rounded-md bg-amber-50 px-2.5 py-1 font-medium text-amber-800 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-[#F59E0B] dark:hover:bg-amber-500/25"
                   >
                     Auto-balance to 100%
                   </button>
@@ -678,13 +678,13 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
             )}
 
             {mode === 'points' && (
-              <p className="mt-3 rounded-lg border border-blue-100 bg-[#EFF6FF] px-3 py-2 text-xs text-slate-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-slate-300">
+              <p className="mt-3 rounded-lg border border-blue-100 bg-[#EFF6FF] px-3 py-2 text-xs text-slate-700 dark:border-[#38BDF8]/20 dark:bg-[#38BDF8]/10 dark:text-zinc-300">
                 In <strong>Total Points</strong> mode, category weights are ignored. Initial Grade = (Total Earned Points ÷ Total Highest Possible Score) × 100.
               </p>
             )}
 
             {categoryValidation && (
-              <p className="mt-2 text-xs font-medium text-[#CE1126] dark:text-red-300">
+              <p className="mt-2 text-xs font-medium text-[#CE1126] dark:text-[#F87171]">
                 {categoryValidation}
               </p>
             )}
@@ -692,13 +692,13 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
 
           {/* Custom Formula Expression + Live Preview */}
           {mode === 'expression' && (
-            <div className="space-y-4 rounded-xl border border-blue-200 bg-[#EFF6FF]/60 p-4 dark:border-blue-900/60 dark:bg-blue-950/30">
+            <div className="space-y-4 rounded-xl border border-blue-200/80 bg-[#EFF6FF]/60 p-4 dark:border-[#38BDF8]/20 dark:bg-[#38BDF8]/[0.06]">
               <div>
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <label className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
                     Formula Expression
                   </label>
-                  <span className="text-xs text-slate-600 dark:text-slate-400">
+                  <span className="text-xs text-slate-600 dark:text-[#A1A1AA]">
                     Variables represent each category&apos;s Percentage Score (0–100)
                   </span>
                 </div>
@@ -707,11 +707,11 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                   value={formulaExpression}
                   onChange={(e) => setFormulaExpression(e.target.value)}
                   placeholder="e.g., (WW * 0.30) + (PT * 0.50) + (QA * 0.20)"
-                  className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
+                  className="min-h-[44px] w-full rounded-lg border border-slate-300/75 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                 />
 
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                  <span className="text-xs font-medium text-slate-600 dark:text-[#A1A1AA]">
                     Insert:
                   </span>
                   {categoryCodes.map((code) => (
@@ -719,7 +719,7 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                       key={code}
                       type="button"
                       onClick={() => handleInsertToken(code.toUpperCase())}
-                      className="rounded-md border border-blue-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#0038A8] hover:bg-blue-50 dark:border-blue-800 dark:bg-black dark:text-blue-300 dark:hover:bg-blue-950"
+                      className="rounded-md border border-blue-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#0038A8] hover:bg-blue-50 dark:border-[#38BDF8]/30 dark:bg-[#111114] dark:text-[#38BDF8] dark:hover:bg-[#38BDF8]/15"
                     >
                       {code.toUpperCase()}
                     </button>
@@ -729,7 +729,7 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                       key={op}
                       type="button"
                       onClick={() => handleInsertToken(op)}
-                      className="rounded-md border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-neutral-700 dark:bg-black dark:text-slate-200 dark:hover:bg-neutral-900"
+                      className="rounded-md border border-slate-200/75 bg-white px-2.5 py-1 font-mono text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-white/[0.08] dark:bg-[#111114] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
                     >
                       {op}
                     </button>
@@ -738,12 +738,12 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
 
                 <div className="mt-2 flex items-center gap-2 text-xs">
                   {expressionValidation.valid ? (
-                    <span className="inline-flex items-center gap-1 font-medium text-[#15803D] dark:text-emerald-400">
+                    <span className="inline-flex items-center gap-1 font-medium text-[#15803D] dark:text-[#10B981]">
                       <CheckCircle2 className="h-4 w-4" />
                       Formula syntax and variables are valid.
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 font-medium text-[#CE1126] dark:text-red-300">
+                    <span className="inline-flex items-center gap-1 font-medium text-[#CE1126] dark:text-[#F87171]">
                       <AlertTriangle className="h-4 w-4" />
                       {expressionValidation.error}
                     </span>
@@ -754,12 +754,12 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
           )}
 
           {/* Transmutation Mode */}
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-neutral-800 dark:bg-[#141414]/80">
+          <div className="space-y-3 rounded-xl border border-slate-200/60 bg-white p-4 dark:border-white/[0.06] dark:bg-[#111114]/90">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
                 Grade Transmutation
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-[#A1A1AA]">
                 Choose how the Initial Grade (0–100) converts into the final Transmuted Grade on the report card.
               </p>
             </div>
@@ -787,14 +787,14 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                   onClick={() => setTransmutationMode(opt.id)}
                   className={`min-h-[44px] rounded-xl border p-3 text-left transition ${
                     transmutationMode === opt.id
-                      ? 'border-[#0038A8] bg-[#EFF6FF] ring-2 ring-[#0038A8]/20 dark:border-[#F59E0B] dark:bg-blue-950/50 dark:ring-[#F59E0B]/30'
-                      : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-neutral-700 dark:bg-[#0D0D0D] dark:hover:bg-neutral-900/70'
+                      ? 'border-[#0038A8] bg-[#EFF6FF] ring-2 ring-[#0038A8]/20 dark:border-[#F59E0B] dark:bg-amber-500/10 dark:ring-[#F59E0B]/25'
+                      : 'border-slate-200/60 bg-white hover:bg-slate-50 dark:border-white/[0.06] dark:bg-white/[0.03] dark:hover:bg-white/[0.06]'
                   }`}
                 >
-                  <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <div className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
                     {opt.title}
                   </div>
-                  <div className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                  <div className="mt-0.5 text-xs text-slate-600 dark:text-[#A1A1AA]">
                     {opt.desc}
                   </div>
                 </button>
@@ -802,15 +802,15 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
             </div>
 
             {transmutationMode === 'custom' && (
-              <div className="mt-3 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-neutral-700 dark:bg-black">
+              <div className="mt-3 space-y-2 rounded-lg border border-slate-200/60 bg-slate-50 p-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
                     Custom Grade Brackets (Initial Score ≥ Min → Transmuted)
                   </span>
                   <button
                     type="button"
                     onClick={handleAddBracket}
-                    className="inline-flex items-center gap-1 rounded-md border border-[#0038A8] bg-white px-2.5 py-1 text-xs font-semibold text-[#0038A8] hover:bg-[#EFF6FF] dark:border-blue-500 dark:bg-[#0D0D0D] dark:text-blue-300 dark:hover:bg-blue-950"
+                    className="inline-flex items-center gap-1 rounded-md border border-[#0038A8] bg-white px-2.5 py-1 text-xs font-semibold text-[#0038A8] hover:bg-[#EFF6FF] dark:border-[#38BDF8]/40 dark:bg-[#111114] dark:text-[#38BDF8] dark:hover:bg-[#38BDF8]/15"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Add Bracket
@@ -821,9 +821,9 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                   {customBrackets.map((bracket, idx) => (
                     <div
                       key={idx}
-                      className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-neutral-700 dark:bg-[#0D0D0D]"
+                      className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200/60 bg-white px-3 py-2 dark:border-white/[0.06] dark:bg-[#18181B]/95"
                     >
-                      <span className="text-xs text-slate-600 dark:text-slate-400">
+                      <span className="text-xs text-slate-600 dark:text-[#A1A1AA]">
                         If Initial ≥
                       </span>
                       <input
@@ -837,9 +837,9 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                             minScore: Number(e.target.value),
                           })
                         }
-                        className="min-h-[40px] w-24 rounded-md border border-slate-300 bg-white px-2 py-1 text-sm tabular-nums text-slate-900 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
+                        className="min-h-[40px] w-24 rounded-md border border-slate-300/75 bg-white px-2 py-1 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                       />
-                      <span className="text-xs text-slate-600 dark:text-slate-400">
+                      <span className="text-xs text-slate-600 dark:text-[#A1A1AA]">
                         → Transmuted Grade:
                       </span>
                       <input
@@ -853,13 +853,13 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                             transmutedGrade: Number(e.target.value),
                           })
                         }
-                        className="min-h-[40px] w-24 rounded-md border border-slate-300 bg-white px-2 py-1 text-sm tabular-nums text-slate-900 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
+                        className="min-h-[40px] w-24 rounded-md border border-slate-300/75 bg-white px-2 py-1 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                       />
                       <button
                         type="button"
                         disabled={customBrackets.length <= 1}
                         onClick={() => handleRemoveBracket(idx)}
-                        className="ml-auto flex h-9 w-9 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-[#CE1126] disabled:opacity-40 dark:hover:bg-red-950/40 dark:hover:text-red-300"
+                        className="ml-auto flex h-9 w-9 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-[#CE1126] disabled:opacity-40 dark:hover:bg-red-500/15 dark:hover:text-[#F87171]"
                         aria-label="Remove bracket"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -872,13 +872,13 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
           </div>
 
           {/* Interactive Sample Score Preview Calculator */}
-          <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-800/60 dark:bg-amber-950/25">
+          <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-amber-500/20 dark:bg-amber-500/[0.06]">
             <div className="mb-3 flex items-center gap-2">
-              <Calculator className="h-4 w-4 text-[#D97706] dark:text-amber-400" />
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <Calculator className="h-4 w-4 text-[#D97706] dark:text-[#F59E0B]" />
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
                 Sample Score Preview Calculator
               </h3>
-              <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-amber-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-700/60 dark:bg-[#0D0D0D] dark:text-amber-300">
+              <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-amber-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-[#F59E0B]">
                 <Sparkles className="h-3 w-3" />
                 Live Test
               </span>
@@ -890,9 +890,9 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                 return (
                   <div
                     key={cat.id}
-                    className="rounded-lg border border-amber-200/80 bg-white p-2.5 dark:border-amber-800/50 dark:bg-[#0D0D0D]"
+                    className="rounded-lg border border-amber-200/80 bg-white p-2.5 dark:border-white/[0.06] dark:bg-[#111114]/90"
                   >
-                    <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-zinc-300">
                       {key || 'CAT'} Percentage Score (%)
                     </label>
                     <input
@@ -910,41 +910,41 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                           }));
                         }
                       }}
-                      className="min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none dark:border-neutral-700 dark:bg-black dark:text-slate-100"
+                      className="min-h-[40px] w-full rounded-md border border-slate-300/75 bg-white px-2.5 py-1 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                     />
                   </div>
                 );
               })}
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-4 rounded-lg border border-amber-200 bg-white px-4 py-3 dark:border-amber-800/50 dark:bg-[#0D0D0D]">
+            <div className="mt-3 flex flex-wrap items-center gap-4 rounded-lg border border-amber-200/80 bg-white px-4 py-3 dark:border-white/[0.06] dark:bg-[#111114]/90">
               {samplePreview.error ? (
-                <span className="text-xs font-medium text-[#CE1126] dark:text-red-300">
+                <span className="text-xs font-medium text-[#CE1126] dark:text-[#F87171]">
                   Preview error: {samplePreview.error}
                 </span>
               ) : (
                 <>
                   <div>
-                    <div className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    <div className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                       Initial Grade
                     </div>
-                    <div className="text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                    <div className="text-lg font-bold tabular-nums text-slate-900 dark:text-[#F4F4F5]">
                       {samplePreview.initialGrade !== null
                         ? samplePreview.initialGrade.toFixed(2)
                         : '—'}
                     </div>
                   </div>
-                  <div className="h-8 w-px bg-slate-200 dark:bg-slate-700" />
+                  <div className="h-8 w-px bg-slate-200 dark:bg-white/[0.08]" />
                   <div>
-                    <div className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    <div className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                       Transmuted Grade
                     </div>
                     <div
                       className={`text-lg font-bold tabular-nums ${
                         samplePreview.transmutedGrade !== null &&
                         samplePreview.transmutedGrade < passingGrade
-                          ? 'text-[#CE1126] dark:text-red-300'
-                          : 'text-[#15803D] dark:text-emerald-400'
+                          ? 'text-[#CE1126] dark:text-[#F87171]'
+                          : 'text-[#15803D] dark:text-[#10B981]'
                       }`}
                     >
                       {samplePreview.transmutedGrade ?? '—'}
@@ -954,8 +954,8 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                     <span
                       className={`ml-auto rounded-full px-3 py-1 text-xs font-semibold ${
                         samplePreview.transmutedGrade < passingGrade
-                          ? 'bg-[#FEF2F2] text-[#CE1126] dark:bg-red-950/60 dark:text-red-300'
-                          : 'bg-emerald-50 text-[#15803D] dark:bg-emerald-950/60 dark:text-emerald-300'
+                          ? 'bg-[#FEF2F2] text-[#CE1126] dark:bg-red-500/15 dark:text-[#F87171]'
+                          : 'bg-emerald-50 text-[#15803D] dark:bg-emerald-500/15 dark:text-[#10B981]'
                       }`}
                     >
                       {samplePreview.transmutedGrade < passingGrade
@@ -969,18 +969,18 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
           </div>
 
           {/* Footer Buttons */}
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-4 dark:border-neutral-800">
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200/60 pt-4 dark:border-white/[0.06]">
             <button
               type="button"
               onClick={onCancel}
-              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200 dark:hover:bg-neutral-900"
+              className="min-h-[44px] rounded-xl border border-slate-300/75 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[44px] rounded-xl bg-[#0038A8] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0F2B5B] disabled:opacity-60"
+              className="min-h-[44px] rounded-xl bg-[#0038A8] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0F2B5B] disabled:opacity-60 dark:bg-[#009BDE] dark:hover:bg-[#0284C7]"
             >
               {saving
                 ? 'Saving...'

@@ -96,3 +96,73 @@ export interface Submission extends BaseEntity {
   status: 'graded' | 'missing' | 'excused';
   scanMethod: 'manual' | 'omr' | 'ai';
 }
+
+export type QuestionType = 'mcq4' | 'mcq5' | 'tf' | 'short';
+
+export interface AnswerKeyItem {
+  number: number;
+  type: QuestionType;
+  correctAnswer: string;
+  points: number;
+  competencyCode?: string;
+}
+
+export interface AnswerKey extends BaseEntity {
+  classId: string;
+  assessmentId: string | null;
+  quarter: Quarter;
+  title: string;
+  choiceCount: 4 | 5;
+  items: AnswerKeyItem[];
+  totalPoints: number;
+}
+
+export type ScanItemStatus = 'pending' | 'graded' | 'needs_review' | 'synced';
+
+export type ScanFlagReason =
+  | 'multi_shaded'
+  | 'crossed_out'
+  | 'blank'
+  | 'faint'
+  | 'short_answer';
+
+export interface OmrDetectedQuad {
+  tl: { x: number; y: number };
+  tr: { x: number; y: number };
+  bl: { x: number; y: number };
+  br: { x: number; y: number };
+  width: number;
+  height: number;
+}
+
+export interface ScannedAnswerDetail {
+  itemNumber: number;
+  detectedAnswer: string | null;
+  selectedAnswer: string | null;
+  confidence: number;
+  flagged: boolean;
+  flagReason?: ScanFlagReason;
+  shadedAnswers?: string[];
+  crossedOutAnswers?: string[];
+  suggestedAnswer?: string | null;
+  isCorrect: boolean;
+  pointsEarned: number;
+  maxPoints: number;
+}
+
+export interface ScanQueueItem extends BaseEntity {
+  classId: string;
+  answerKeyId: string;
+  assessmentId: string | null;
+  studentId: string | null;
+  detectedStudentNumber: number | null;
+  detectedQuad?: OmrDetectedQuad;
+  entryMode?: 'omr' | 'manual';
+  imageDataUrl: string;
+  status: ScanItemStatus;
+  answers: ScannedAnswerDetail[];
+  totalScore: number;
+  maxScore: number;
+  flaggedCount: number;
+  syncedAt: string | null;
+}

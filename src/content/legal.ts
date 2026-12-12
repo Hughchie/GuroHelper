@@ -110,6 +110,12 @@ export const OPEN_SOURCE_LICENSES: ReadonlyArray<{
     purpose: 'Offline DepEd-compatible .xlsx spreadsheet generation with live Excel formulas',
   },
   {
+    name: 'jsPDF',
+    version: '4.2.1',
+    license: 'MIT',
+    purpose: 'Client-side offline PDF generation for printable OMR bubble sheets',
+  },
+  {
     name: 'vite-plugin-pwa',
     version: '0.21.1',
     license: 'MIT',

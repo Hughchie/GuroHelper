@@ -176,13 +176,13 @@ const ScoreCell: React.FC<ScoreCellProps> = ({
             aria-label={`Score for ${assessment.title}`}
             className={`min-h-[48px] w-24 rounded-xl border px-3 py-2 text-center text-base font-semibold tabular-nums transition focus:outline-none focus:ring-2 ${
               isExcused
-                ? 'border-amber-200 bg-amber-50 text-amber-800 placeholder:text-amber-700 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300 dark:placeholder:text-amber-400'
+                ? 'border-amber-200/80 bg-amber-50 text-amber-800 placeholder:text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-[#F59E0B] dark:placeholder:text-[#F59E0B]'
                 : invalid
-                  ? 'border-[#CE1126] bg-[#FEF2F2] text-[#CE1126] focus:ring-[#CE1126]/30 dark:border-red-500 dark:bg-red-950/50 dark:text-red-300'
-                  : 'border-slate-300 bg-white text-slate-900 focus:border-[#0038A8] focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100'
+                  ? 'border-[#CE1126] bg-[#FEF2F2] text-[#CE1126] focus:ring-[#CE1126]/30 dark:border-[#F87171]/60 dark:bg-red-500/15 dark:text-[#F87171]'
+                  : 'border-slate-300/75 bg-white text-slate-900 focus:border-[#0038A8] focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20'
             }`}
           />
-          <span className="ml-1.5 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
+          <span className="ml-1.5 text-xs font-medium tabular-nums text-slate-500 dark:text-[#A1A1AA]">
             / {assessment.totalPoints}
           </span>
         </div>
@@ -192,8 +192,8 @@ const ScoreCell: React.FC<ScoreCellProps> = ({
           title={isExcused ? 'Clear Excused status' : 'Mark student as Excused (EX)'}
           className={`min-h-[48px] rounded-xl border px-3 text-xs font-bold transition ${
             isExcused
-              ? 'border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-700 dark:bg-amber-900/70 dark:text-amber-200'
-              : 'border-slate-200 bg-slate-50 text-slate-500 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-800 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-400 dark:hover:border-amber-800 dark:hover:bg-amber-950/40 dark:hover:text-amber-300'
+              ? 'border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-[#F59E0B]'
+              : 'border-slate-200/75 bg-slate-50 text-slate-500 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-800 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-[#A1A1AA] dark:hover:border-amber-500/30 dark:hover:bg-amber-500/15 dark:hover:text-[#F59E0B]'
           }`}
         >
           EX
@@ -224,10 +224,10 @@ const ScoreCell: React.FC<ScoreCellProps> = ({
         aria-label={`Score for ${assessment.title}`}
         className={`h-9 w-14 rounded-md border px-1.5 text-center text-xs font-medium tabular-nums transition focus:outline-none focus:ring-2 ${
           isExcused
-            ? 'border-amber-200 bg-amber-50 font-semibold text-amber-800 placeholder:text-amber-700 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300 dark:placeholder:text-amber-400'
+            ? 'border-amber-200/80 bg-amber-50 font-semibold text-amber-800 placeholder:text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-[#F59E0B] dark:placeholder:text-[#F59E0B]'
             : invalid
-              ? 'border-[#CE1126] bg-[#FEF2F2] text-[#CE1126] focus:ring-[#CE1126]/30 dark:border-red-500 dark:bg-red-950/50 dark:text-red-300'
-              : 'border-slate-200 bg-white text-slate-900 focus:border-[#0038A8] focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100'
+              ? 'border-[#CE1126] bg-[#FEF2F2] text-[#CE1126] focus:ring-[#CE1126]/30 dark:border-[#F87171]/60 dark:bg-red-500/15 dark:text-[#F87171]'
+              : 'border-slate-200/80 bg-white text-slate-900 focus:border-[#0038A8] focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20'
         }`}
       />
       <button
@@ -236,8 +236,8 @@ const ScoreCell: React.FC<ScoreCellProps> = ({
         title={isExcused ? 'Clear Excused (EX)' : 'Mark Excused (EX)'}
         className={`h-7 rounded px-1.5 text-[10px] font-bold transition ${
           isExcused
-            ? 'bg-amber-200 text-amber-900 dark:bg-amber-900/70 dark:text-amber-200'
-            : 'text-slate-400 hover:bg-amber-50 hover:text-amber-800 dark:text-slate-500 dark:hover:bg-amber-950/40 dark:hover:text-amber-300'
+            ? 'bg-amber-200 text-amber-900 dark:bg-amber-500/20 dark:text-[#F59E0B]'
+            : 'text-slate-400 hover:bg-amber-50 hover:text-amber-800 dark:text-zinc-500 dark:hover:bg-amber-500/15 dark:hover:text-[#F59E0B]'
         }`}
       >
         EX
@@ -320,8 +320,8 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px] dark:bg-black/75">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-neutral-800 dark:bg-[#0D0D0D]">
-        <div className="flex items-center justify-between bg-[#0F2B5B] px-5 py-4 text-white">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+        <div className="flex items-center justify-between bg-[#0F2B5B] px-5 py-4 text-white dark:border-b dark:border-white/[0.06] dark:bg-[#111114]/90">
           <h2 className="text-base font-semibold">
             {editingAssessment ? 'Edit Assessment' : 'Add New Assessment'}
           </h2>
@@ -337,20 +337,20 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4 p-5">
           {error && (
-            <div className="flex items-start gap-2 rounded-xl border border-[#CE1126]/30 bg-[#FEF2F2] p-3 text-xs font-medium text-[#CE1126] dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300">
+            <div className="flex items-start gap-2 rounded-xl border border-[#CE1126]/30 bg-[#FEF2F2] p-3 text-xs font-medium text-[#CE1126] dark:border-red-500/25 dark:bg-red-500/10 dark:text-[#F87171]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300">
               Component / Category
             </label>
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
+              className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
             >
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
@@ -361,7 +361,7 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300">
               Assessment Title
             </label>
             <input
@@ -370,25 +370,25 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., WW #1: Fractions Quiz"
               autoFocus
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100 dark:placeholder:text-slate-500"
+              className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300">
                 Date
               </label>
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300">
                 HPS (Total Points)
               </label>
               <input
@@ -397,12 +397,12 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
                 step="any"
                 value={totalPoints}
                 onChange={(e) => setTotalPoints(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 dark:border-neutral-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/60 pt-4 dark:border-white/[0.06]">
             {editingAssessment && onDelete ? (
               confirmDelete ? (
                 <div className="flex items-center gap-2">
@@ -424,7 +424,7 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600 dark:border-neutral-700 dark:text-slate-300"
+                    className="min-h-[44px] rounded-xl border border-slate-300/75 px-3 py-2 text-xs font-medium text-slate-600 dark:border-white/[0.08] dark:text-zinc-300"
                   >
                     Keep
                   </button>
@@ -433,7 +433,7 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-red-200 bg-[#FEF2F2] px-3.5 py-2 text-xs font-semibold text-[#CE1126] hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300 dark:hover:bg-red-900/60"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-red-200/80 bg-[#FEF2F2] px-3.5 py-2 text-xs font-semibold text-[#CE1126] hover:bg-red-100 dark:border-red-500/25 dark:bg-red-500/10 dark:text-[#F87171] dark:hover:bg-red-500/20"
                 >
                   <Trash2 className="h-4 w-4" />
                   Delete
@@ -447,14 +447,14 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-200 dark:hover:bg-neutral-900"
+                className="min-h-[44px] rounded-xl border border-slate-300/75 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-[44px] rounded-xl bg-[#0038A8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0F2B5B] disabled:opacity-60"
+                className="min-h-[44px] rounded-xl bg-[#0038A8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0F2B5B] disabled:opacity-60 dark:bg-[#009BDE] dark:hover:bg-[#0284C7]"
               >
                 {saving
                   ? 'Saving...'
@@ -788,10 +788,10 @@ export function ClassRecordPage() {
     if (groupStudents.length === 0) return null;
     return (
       <React.Fragment key={groupLabel}>
-        <tr className="bg-slate-100/90 dark:bg-neutral-900/80">
+        <tr className="bg-slate-100/90 dark:bg-white/[0.04]">
           <td
             colSpan={colSpanAll}
-            className="sticky left-0 z-10 border-y border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-bold tracking-wider text-[#0F2B5B] dark:border-neutral-700 dark:bg-neutral-900 dark:text-blue-200"
+            className="sticky left-0 z-10 border-y border-slate-200/60 bg-slate-100 px-3 py-1.5 text-xs font-bold tracking-wider text-[#0F2B5B] dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#38BDF8]"
           >
             {groupLabel} ({groupStudents.length})
           </td>
@@ -804,11 +804,11 @@ export function ClassRecordPage() {
           return (
             <tr
               key={student.id}
-              className="group border-b border-slate-200 bg-white transition-colors hover:bg-blue-50/30 dark:border-neutral-800 dark:bg-[#0D0D0D] dark:hover:bg-neutral-900/60"
+              className="group border-b border-slate-200/60 bg-white transition-colors hover:bg-blue-50/30 dark:border-white/[0.06] dark:bg-[#18181B] dark:hover:bg-white/[0.03]"
             >
-              <td className="sticky left-0 z-10 border-r border-slate-200 bg-white px-3 py-2 text-left text-xs font-medium text-slate-900 shadow-[2px_0_4px_-2px_rgba(15,23,42,0.08)] group-hover:bg-[#F8FAFF] dark:border-neutral-700 dark:bg-[#0D0D0D] dark:text-slate-100 dark:shadow-[2px_0_4px_-2px_rgba(0,0,0,0.45)] dark:group-hover:bg-neutral-900">
+              <td className="sticky left-0 z-10 border-r border-slate-200/60 bg-white px-3 py-2 text-left text-xs font-medium text-slate-900 shadow-[6px_0_14px_-6px_rgba(15,23,42,0.08)] group-hover:bg-[#F8FAFF] dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:shadow-[6px_0_14px_-6px_rgba(0,0,0,0.7)] dark:group-hover:bg-[#1F1F24]">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-slate-100 text-[11px] font-semibold tabular-nums text-slate-600 dark:bg-neutral-900 dark:text-slate-300">
+                  <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-slate-100 text-[11px] font-semibold tabular-nums text-slate-600 dark:bg-white/[0.06] dark:text-zinc-300">
                     {idx + 1}
                   </span>
                   <span className="truncate" title={formatStudentDisplayName(student)}>
@@ -825,14 +825,14 @@ export function ClassRecordPage() {
                 return (
                   <React.Fragment key={cat.id}>
                     {catAssessments.length === 0 ? (
-                      <td className="border-r border-slate-200 px-2 py-2 text-center text-xs text-slate-300 dark:border-neutral-800 dark:text-slate-600">
+                      <td className="border-r border-slate-200/60 px-2 py-2 text-center text-xs text-slate-300 dark:border-white/[0.06] dark:text-zinc-600">
                         —
                       </td>
                     ) : (
                       catAssessments.map((assessment) => (
                         <td
                           key={assessment.id}
-                          className="border-r border-slate-100 px-1.5 py-1.5 text-center dark:border-neutral-800"
+                          className="border-r border-slate-200/60 px-1.5 py-1.5 text-center dark:border-white/[0.06]"
                         >
                           <ScoreCell
                             assessment={assessment}
@@ -845,20 +845,20 @@ export function ClassRecordPage() {
                       ))
                     )}
 
-                    <td className="border-r border-slate-200 bg-slate-50/70 px-2.5 py-2 text-right text-xs font-semibold tabular-nums text-slate-800 dark:border-neutral-800 dark:bg-[#141414]/70 dark:text-slate-200">
+                    <td className="border-r border-slate-200/60 bg-slate-50/70 px-2.5 py-2 text-right text-xs font-semibold tabular-nums text-slate-800 dark:border-white/[0.06] dark:bg-white/[0.03] dark:text-zinc-200">
                       {hasCatScores ? catRes?.total : '—'}
                     </td>
-                    <td className="border-r border-slate-200 bg-slate-50/70 px-2.5 py-2 text-right text-xs tabular-nums text-slate-700 dark:border-neutral-800 dark:bg-[#141414]/70 dark:text-slate-300">
+                    <td className="border-r border-slate-200/60 bg-slate-50/70 px-2.5 py-2 text-right text-xs tabular-nums text-slate-700 dark:border-white/[0.06] dark:bg-white/[0.03] dark:text-zinc-300">
                       {hasCatScores && catRes ? catRes.ps.toFixed(2) : '—'}
                     </td>
-                    <td className="border-r border-slate-300 bg-slate-50 px-2.5 py-2 text-right text-xs font-semibold tabular-nums text-[#0F2B5B] dark:border-neutral-700 dark:bg-black dark:text-blue-300">
+                    <td className="border-r border-slate-200/80 bg-slate-50 px-2.5 py-2 text-right text-xs font-semibold tabular-nums text-[#0F2B5B] dark:border-white/[0.08] dark:bg-[#111114]/90 dark:text-[#38BDF8]">
                       {hasCatScores && catRes ? catRes.ws.toFixed(2) : '—'}
                     </td>
                   </React.Fragment>
                 );
               })}
 
-              <td className="border-r border-slate-200 bg-slate-50/70 px-3 py-2 text-right text-xs font-semibold tabular-nums text-slate-900 dark:border-neutral-800 dark:bg-[#141414]/70 dark:text-slate-100">
+              <td className="border-r border-slate-200/60 bg-slate-50/70 px-3 py-2 text-right text-xs font-semibold tabular-nums text-slate-900 dark:border-white/[0.06] dark:bg-white/[0.03] dark:text-[#F4F4F5]">
                 {gradeRes?.hasAnyScores
                   ? gradeRes.initialGrade.toFixed(2)
                   : '—'}
@@ -866,10 +866,10 @@ export function ClassRecordPage() {
               <td
                 className={`px-3 py-2 text-center text-sm font-bold tabular-nums ${
                   isFailing
-                    ? 'bg-[#FEF2F2] text-[#CE1126] dark:bg-red-950/50 dark:text-red-300'
+                    ? 'bg-[#FEF2F2] text-[#CE1126] dark:bg-red-500/15 dark:text-[#F87171]'
                     : isPassing
-                      ? 'bg-emerald-50/60 text-[#15803D] dark:bg-emerald-950/45 dark:text-emerald-300'
-                      : 'text-slate-400 dark:text-slate-600'
+                      ? 'bg-emerald-50/60 text-[#15803D] dark:bg-emerald-500/15 dark:text-[#10B981]'
+                      : 'text-slate-400 dark:text-zinc-600'
                 }`}
               >
                 {gradeRes?.transmutedGrade ?? '—'}
@@ -886,10 +886,10 @@ export function ClassRecordPage() {
       {/* Header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F2B5B] dark:text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F2B5B] dark:text-[#F4F4F5]">
             Class Record
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-slate-600 dark:text-[#A1A1AA]">
             Enter Written Works, Performance Tasks, and Quarterly Assessment scores with instant auto-save and DepEd transmutation.
           </p>
         </div>
@@ -920,7 +920,7 @@ export function ClassRecordPage() {
       {sortedClasses.length > 0 && activeClass && (
         <>
           {/* Top Class & Quarter Switcher + View Toggle + Action Bar */}
-          <div className="flex flex-col gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D] lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)] lg:flex-row lg:items-center lg:justify-between">
             {/* Class & Quarter Switcher */}
             <div className="flex flex-wrap items-center gap-3">
               <div className="min-w-[200px] flex-1 sm:flex-initial">
@@ -933,7 +933,7 @@ export function ClassRecordPage() {
                   onChange={(e) =>
                     void updateSettings({ activeClassId: e.target.value })
                   }
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#0F2B5B] focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-neutral-700 dark:bg-black dark:text-slate-100"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3 py-2 text-sm font-semibold text-[#0F2B5B] focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                 >
                   {sortedClasses.map((cls) => (
                     <option key={cls.id} value={cls.id}>
@@ -944,7 +944,7 @@ export function ClassRecordPage() {
               </div>
 
               <div
-                className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-neutral-700 dark:bg-black"
+                className="inline-flex rounded-xl border border-slate-200/60 bg-slate-100 p-1 dark:border-white/[0.06] dark:bg-[#111114]/90"
                 role="group"
                 aria-label="Select quarter"
               >
@@ -957,8 +957,8 @@ export function ClassRecordPage() {
                       onClick={() => void updateSettings({ activeQuarter: q })}
                       className={`min-h-[36px] rounded-lg px-3 py-1 text-xs font-bold transition ${
                         active
-                          ? 'bg-[#0038A8] text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                          ? 'bg-[#0038A8] text-white shadow-xs dark:bg-[#009BDE]'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
                       }`}
                     >
                       Q{q}
@@ -968,7 +968,7 @@ export function ClassRecordPage() {
               </div>
 
               {activeProfile && (
-                <span className="hidden rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-medium text-[#0038A8] dark:bg-blue-950/60 dark:text-blue-300 xl:inline-flex">
+                <span className="hidden rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-medium text-[#0038A8] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8] xl:inline-flex">
                   {activeProfile.name}
                 </span>
               )}
@@ -976,14 +976,14 @@ export function ClassRecordPage() {
 
             {/* View Toggle & Actions */}
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-neutral-700 dark:bg-black">
+              <div className="inline-flex rounded-xl border border-slate-200/60 bg-slate-100 p-1 dark:border-white/[0.06] dark:bg-[#111114]/90">
                 <button
                   type="button"
                   onClick={() => setViewMode('quarter')}
                   className={`min-h-[36px] rounded-lg px-3 py-1 text-xs font-semibold transition ${
                     viewMode === 'quarter'
-                      ? 'bg-white text-[#0F2B5B] shadow-xs dark:bg-[#0D0D0D] dark:text-slate-100'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                      ? 'bg-white text-[#0F2B5B] shadow-xs dark:bg-[#18181B] dark:text-[#F4F4F5]'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
                   }`}
                 >
                   Quarter Record (Q{activeQuarter})
@@ -993,8 +993,8 @@ export function ClassRecordPage() {
                   onClick={() => setViewMode('summary')}
                   className={`min-h-[36px] rounded-lg px-3 py-1 text-xs font-semibold transition ${
                     viewMode === 'summary'
-                      ? 'bg-white text-[#0F2B5B] shadow-xs dark:bg-[#0D0D0D] dark:text-slate-100'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                      ? 'bg-white text-[#0F2B5B] shadow-xs dark:bg-[#18181B] dark:text-[#F4F4F5]'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
                   }`}
                 >
                   Summary (Q1–Q4)
@@ -1006,7 +1006,7 @@ export function ClassRecordPage() {
                   type="button"
                   onClick={() => handleOpenAddAssessment()}
                   disabled={totalStudentsCount === 0}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#0038A8] px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0F2B5B] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#0038A8] px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0F2B5B] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#009BDE] dark:hover:bg-[#0284C7]"
                 >
                   <Plus className="h-4 w-4" />
                   Add Assessment
@@ -1017,9 +1017,9 @@ export function ClassRecordPage() {
                 type="button"
                 disabled={exporting || !activeClass || !activeProfile}
                 onClick={() => void handleExportXlsx()}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-[#15803D] transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-[#15803D] transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981] dark:hover:bg-emerald-500/20"
               >
-                <FileSpreadsheet className="h-4 w-4 text-[#15803D] dark:text-emerald-400" />
+                <FileSpreadsheet className="h-4 w-4 text-[#15803D] dark:text-[#10B981]" />
                 {exporting ? 'Exporting...' : 'Export DepEd .xlsx'}
               </button>
             </div>
@@ -1029,8 +1029,8 @@ export function ClassRecordPage() {
             <div
               className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium ${
                 exportFeedback.type === 'success'
-                  ? 'border-emerald-200 bg-emerald-50 text-[#15803D] dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-                  : 'border-red-200 bg-[#FEF2F2] text-[#CE1126] dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300'
+                  ? 'border-emerald-200/80 bg-emerald-50 text-[#15803D] dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]'
+                  : 'border-red-200/80 bg-[#FEF2F2] text-[#CE1126] dark:border-red-500/25 dark:bg-red-500/10 dark:text-[#F87171]'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -1065,44 +1065,44 @@ export function ClassRecordPage() {
             <>
               {/* Quick Stats Strip */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 dark:border-neutral-800 dark:bg-[#0D0D0D]">
-                  <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <div className="rounded-xl border border-slate-200/65 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+                  <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                     Learners
                   </div>
-                  <div className="mt-0.5 text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-slate-100">
+                  <div className="mt-0.5 text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-[#F4F4F5]">
                     {totalStudentsCount}{' '}
-                    <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                    <span className="text-xs font-normal text-slate-500 dark:text-[#A1A1AA]">
                       ({maleStudents.length}M / {femaleStudents.length}F)
                     </span>
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 dark:border-neutral-800 dark:bg-[#0D0D0D]">
-                  <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <div className="rounded-xl border border-slate-200/65 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+                  <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                     Q{activeQuarter} Assessments
                   </div>
-                  <div className="mt-0.5 text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-slate-100">
+                  <div className="mt-0.5 text-lg font-bold tabular-nums text-[#0F2B5B] dark:text-[#F4F4F5]">
                     {quarterAssessments.length}
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 dark:border-neutral-800 dark:bg-[#0D0D0D]">
-                  <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <div className="rounded-xl border border-slate-200/65 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+                  <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                     Q{activeQuarter} Class Average
                   </div>
-                  <div className="mt-0.5 text-lg font-bold tabular-nums text-[#0038A8] dark:text-blue-400">
+                  <div className="mt-0.5 text-lg font-bold tabular-nums text-[#0038A8] dark:text-[#38BDF8]">
                     {quarterStats.average !== null
                       ? quarterStats.average.toFixed(1)
                       : '—'}
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 dark:border-neutral-800 dark:bg-[#0D0D0D]">
-                  <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <div className="rounded-xl border border-slate-200/65 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+                  <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                     At-Risk (&lt; {activeProfile.passingGrade})
                   </div>
                   <div
                     className={`mt-0.5 text-lg font-bold tabular-nums ${
                       quarterStats.atRisk > 0
-                        ? 'text-[#CE1126] dark:text-red-400'
-                        : 'text-[#15803D] dark:text-emerald-400'
+                        ? 'text-[#CE1126] dark:text-[#F87171]'
+                        : 'text-[#15803D] dark:text-[#10B981]'
                     }`}
                   >
                     {quarterStats.atRisk}
@@ -1122,8 +1122,8 @@ export function ClassRecordPage() {
                       }}
                       className={`min-h-[44px] shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                         !mobileFullTable && mobileTab === 'summary'
-                          ? 'bg-[#0F2B5B] text-white dark:bg-[#0038A8]'
-                          : 'border border-slate-200 bg-white text-slate-700 dark:border-neutral-700 dark:bg-[#0D0D0D] dark:text-slate-200'
+                          ? 'bg-[#0F2B5B] text-white dark:bg-[#009BDE]'
+                          : 'border border-slate-200/75 bg-white text-slate-700 dark:border-white/[0.08] dark:bg-[#18181B]/95 dark:text-zinc-200'
                       }`}
                     >
                       Summary
@@ -1138,8 +1138,8 @@ export function ClassRecordPage() {
                         }}
                         className={`min-h-[44px] shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                           !mobileFullTable && mobileTab === cat.id
-                            ? 'bg-[#0038A8] text-white'
-                            : 'border border-slate-200 bg-white text-slate-700 dark:border-neutral-700 dark:bg-[#0D0D0D] dark:text-slate-200'
+                            ? 'bg-[#0038A8] text-white dark:bg-[#009BDE]'
+                            : 'border border-slate-200/75 bg-white text-slate-700 dark:border-white/[0.08] dark:bg-[#18181B]/95 dark:text-zinc-200'
                         }`}
                       >
                         {cat.code}
@@ -1155,8 +1155,8 @@ export function ClassRecordPage() {
                     onClick={() => setMobileFullTable((prev) => !prev)}
                     className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${
                       mobileFullTable
-                        ? 'border-[#0038A8] bg-[#EFF6FF] text-[#0038A8] dark:border-blue-500 dark:bg-blue-950/60 dark:text-blue-300'
-                        : 'border-slate-300 bg-white text-slate-700 dark:border-neutral-700 dark:bg-[#0D0D0D] dark:text-slate-200'
+                        ? 'border-[#0038A8] bg-[#EFF6FF] text-[#0038A8] dark:border-[#38BDF8]/40 dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
+                        : 'border-slate-300/75 bg-white text-slate-700 dark:border-white/[0.08] dark:bg-[#18181B]/95 dark:text-zinc-200'
                     }`}
                   >
                     <Table2 className="h-4 w-4" />
@@ -1173,7 +1173,7 @@ export function ClassRecordPage() {
                     ].map((group) =>
                       group.list.length > 0 ? (
                         <div key={group.label} className="space-y-2">
-                          <h3 className="text-xs font-bold tracking-wider text-[#0F2B5B] dark:text-blue-300">
+                          <h3 className="text-xs font-bold tracking-wider text-[#0F2B5B] dark:text-[#38BDF8]">
                             {group.label} ({group.list.length})
                           </h3>
                           {group.list.map((student, idx) => {
@@ -1185,11 +1185,11 @@ export function ClassRecordPage() {
                             return (
                               <div
                                 key={student.id}
-                                className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xs dark:border-neutral-800 dark:bg-[#0D0D0D]"
+                                className="rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
                               >
                                 <div className="flex items-center justify-between gap-3">
                                   <div className="min-w-0">
-                                    <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                    <div className="truncate text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
                                       {idx + 1}.{' '}
                                       {formatStudentDisplayName(student)}
                                     </div>
@@ -1200,7 +1200,7 @@ export function ClassRecordPage() {
                                         return (
                                           <span
                                             key={cat.id}
-                                            className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium tabular-nums text-slate-700 dark:bg-[#141414] dark:text-slate-300"
+                                            className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium tabular-nums text-slate-700 dark:bg-white/[0.05] dark:text-zinc-300"
                                           >
                                             {cat.code}:{' '}
                                             {cRes && cRes.gradedCount > 0
@@ -1215,15 +1215,15 @@ export function ClassRecordPage() {
                                     <div
                                       className={`inline-flex min-h-[40px] min-w-[52px] items-center justify-center rounded-xl px-3 text-base font-bold tabular-nums ${
                                         failing
-                                          ? 'bg-[#FEF2F2] text-[#CE1126] dark:bg-red-950/50 dark:text-red-300'
+                                          ? 'bg-[#FEF2F2] text-[#CE1126] dark:bg-red-500/15 dark:text-[#F87171]'
                                           : passing
-                                            ? 'bg-emerald-50 text-[#15803D] dark:bg-emerald-950/50 dark:text-emerald-300'
-                                            : 'bg-slate-100 text-slate-500 dark:bg-neutral-900 dark:text-slate-400'
+                                            ? 'bg-emerald-50 text-[#15803D] dark:bg-emerald-500/15 dark:text-[#10B981]'
+                                            : 'bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-[#A1A1AA]'
                                       }`}
                                     >
                                       {gradeRes?.transmutedGrade ?? '—'}
                                     </div>
-                                    <div className="mt-0.5 text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                                    <div className="mt-0.5 text-[11px] tabular-nums text-slate-500 dark:text-[#A1A1AA]">
                                       Init:{' '}
                                       {gradeRes?.hasAnyScores
                                         ? gradeRes.initialGrade.toFixed(1)
@@ -1258,13 +1258,13 @@ export function ClassRecordPage() {
 
                     return (
                       <div className="space-y-3">
-                        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 dark:border-neutral-800 dark:bg-[#0D0D0D]">
+                        <div className="rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95">
                           <div className="flex items-center justify-between gap-2">
                             <div>
-                              <h3 className="text-sm font-bold text-[#0F2B5B] dark:text-slate-100">
+                              <h3 className="text-sm font-bold text-[#0F2B5B] dark:text-[#F4F4F5]">
                                 {activeCat.name} ({activeCat.code})
                               </h3>
-                              <p className="text-xs text-slate-500 dark:text-slate-400">
+                              <p className="text-xs text-slate-500 dark:text-[#A1A1AA]">
                                 {catAssessments.length} item(s) in Q
                                 {activeQuarter}
                               </p>
@@ -1274,7 +1274,7 @@ export function ClassRecordPage() {
                               onClick={() =>
                                 handleOpenAddAssessment(activeCat.id)
                               }
-                              className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-[#0038A8] px-3 py-2 text-xs font-semibold text-white"
+                              className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-[#0038A8] px-3 py-2 text-xs font-semibold text-white dark:bg-[#009BDE]"
                             >
                               <Plus className="h-4 w-4" />
                               Add {activeCat.code}
@@ -1300,8 +1300,8 @@ export function ClassRecordPage() {
                                     }
                                     className={`min-h-[40px] rounded-lg border px-3 py-1.5 text-left text-xs transition ${
                                       isSel
-                                        ? 'border-[#0038A8] bg-[#EFF6FF] font-semibold text-[#0038A8] dark:border-blue-500 dark:bg-blue-950/60 dark:text-blue-300'
-                                        : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-neutral-700 dark:bg-[#141414] dark:text-slate-300'
+                                        ? 'border-[#0038A8] bg-[#EFF6FF] font-semibold text-[#0038A8] dark:border-[#38BDF8]/40 dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
+                                        : 'border-slate-200/60 bg-slate-50 text-slate-700 dark:border-white/[0.06] dark:bg-white/[0.03] dark:text-zinc-300'
                                     }`}
                                   >
                                     #{idx + 1}: {a.title} (HPS {a.totalPoints})
@@ -1313,19 +1313,19 @@ export function ClassRecordPage() {
                         </div>
 
                         {!selectedAssessment ? (
-                          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600 dark:border-neutral-700 dark:bg-[#0D0D0D] dark:text-slate-400">
+                          <div className="rounded-2xl border border-dashed border-slate-300/75 bg-white p-6 text-center text-sm text-slate-600 dark:border-white/[0.09] dark:bg-[#18181B]/95 dark:text-[#A1A1AA]">
                             No assessments in {activeCat.name} yet. Tap{' '}
                             <strong>+ Add {activeCat.code}</strong> above to
                             create one.
                           </div>
                         ) : (
                           <div className="space-y-3">
-                            <div className="flex items-center justify-between rounded-xl border border-blue-200 bg-[#EFF6FF] px-4 py-2.5 dark:border-blue-900/60 dark:bg-blue-950/40">
+                            <div className="flex items-center justify-between rounded-xl border border-blue-200/80 bg-[#EFF6FF] px-4 py-2.5 dark:border-[#38BDF8]/25 dark:bg-[#38BDF8]/10">
                               <div className="min-w-0">
-                                <div className="truncate text-sm font-semibold text-[#0F2B5B] dark:text-blue-200">
+                                <div className="truncate text-sm font-semibold text-[#0F2B5B] dark:text-[#38BDF8]">
                                   {selectedAssessment.title}
                                 </div>
-                                <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                                <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-zinc-300">
                                   <span className="inline-flex items-center gap-1">
                                     <Calendar className="h-3 w-3" />
                                     {selectedAssessment.date}
@@ -1346,7 +1346,7 @@ export function ClassRecordPage() {
                                       selectedAssessment.categoryId,
                                   })
                                 }
-                                className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0038A8] dark:border-blue-800 dark:bg-[#0D0D0D] dark:text-blue-300"
+                                className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-blue-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-[#0038A8] dark:border-[#38BDF8]/30 dark:bg-[#18181B] dark:text-[#38BDF8]"
                               >
                                 <Edit3 className="h-3.5 w-3.5" />
                                 Edit
@@ -1359,16 +1359,16 @@ export function ClassRecordPage() {
                             ].map((group) =>
                               group.list.length > 0 ? (
                                 <div key={group.label} className="space-y-2">
-                                  <h4 className="text-xs font-bold tracking-wider text-[#0F2B5B] dark:text-blue-300">
+                                  <h4 className="text-xs font-bold tracking-wider text-[#0F2B5B] dark:text-[#38BDF8]">
                                     {group.label} ({group.list.length})
                                   </h4>
                                   {group.list.map((student, idx) => (
                                     <div
                                       key={student.id}
-                                      className="flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-4 py-2.5 shadow-2xs dark:border-neutral-800 dark:bg-[#0D0D0D]"
+                                      className="flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-slate-200/65 bg-white px-4 py-2.5 shadow-2xs dark:border-white/[0.07] dark:bg-[#18181B]/95"
                                     >
                                       <div className="min-w-0">
-                                        <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                        <div className="truncate text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
                                           {idx + 1}.{' '}
                                           {formatStudentDisplayName(student)}
                                         </div>
@@ -1398,16 +1398,16 @@ export function ClassRecordPage() {
               <div
                 className={`${
                   mobileFullTable ? 'block' : 'hidden md:block'
-                } overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]`}
+                } overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]`}
               >
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
                       {/* Group Headers Row */}
-                      <tr className="bg-[#0F2B5B] text-white dark:bg-[#0A0A0A]">
+                      <tr className="bg-[#0F2B5B] text-white dark:bg-[#111114]">
                         <th
                           rowSpan={2}
-                          className="sticky left-0 z-30 min-w-[215px] border-b border-r border-blue-900 bg-[#0F2B5B] px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide dark:border-neutral-800 dark:bg-[#0A0A0A]"
+                          className="sticky left-0 z-30 min-w-[215px] border-b border-r border-blue-900 bg-[#0F2B5B] px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide shadow-[6px_0_14px_-6px_rgba(15,23,42,0.18)] dark:border-white/[0.06] dark:bg-[#111114] dark:shadow-[6px_0_14px_-6px_rgba(0,0,0,0.7)]"
                         >
                           Learner&apos;s Name
                         </th>
@@ -1421,7 +1421,7 @@ export function ClassRecordPage() {
                             <th
                               key={cat.id}
                               colSpan={span}
-                              className="border-b border-r border-blue-900 px-3 py-2.5 text-center text-xs font-bold uppercase tracking-wide dark:border-neutral-800"
+                              className="border-b border-r border-blue-900 px-3 py-2.5 text-center text-xs font-bold uppercase tracking-wide dark:border-white/[0.06]"
                               style={{
                                 borderTop: `4px solid ${cat.color}`,
                               }}
@@ -1451,34 +1451,34 @@ export function ClassRecordPage() {
 
                         <th
                           rowSpan={2}
-                          className="min-w-[84px] border-b border-r border-blue-900 bg-[#0F2B5B] px-3 py-3 text-center text-xs font-semibold uppercase dark:border-neutral-800 dark:bg-[#0A0A0A]"
+                          className="min-w-[84px] border-b border-r border-blue-900 bg-[#0F2B5B] px-3 py-3 text-center text-xs font-semibold uppercase dark:border-white/[0.06] dark:bg-[#111114]"
                         >
                           Initial Grade
                         </th>
                         <th
                           rowSpan={2}
-                          className="min-w-[96px] border-b border-blue-900 bg-[#0F2B5B] px-3 py-3 text-center text-xs font-semibold uppercase dark:border-neutral-800 dark:bg-[#0A0A0A]"
+                          className="min-w-[96px] border-b border-blue-900 bg-[#0F2B5B] px-3 py-3 text-center text-xs font-semibold uppercase dark:border-white/[0.06] dark:bg-[#111114]"
                         >
                           Quarterly Grade
                         </th>
                       </tr>
 
                       {/* Item Columns Row */}
-                      <tr className="bg-slate-50 text-[11px] font-semibold text-slate-700 dark:bg-[#141414] dark:text-slate-300">
+                      <tr className="bg-slate-50 text-[11px] font-semibold text-slate-700 dark:bg-white/[0.03] dark:text-zinc-300">
                         {activeProfile.categories.map((cat) => {
                           const catAssessments =
                             assessmentsByCategory.get(cat.id) ?? [];
                           return (
                             <React.Fragment key={cat.id}>
                               {catAssessments.length === 0 ? (
-                                <th className="min-w-[84px] border-b border-r border-slate-200 px-2 py-2 text-center text-slate-400 dark:border-neutral-800 dark:text-slate-500">
+                                <th className="min-w-[84px] border-b border-r border-slate-200/60 px-2 py-2 text-center text-slate-400 dark:border-white/[0.06] dark:text-zinc-500">
                                   No items
                                 </th>
                               ) : (
                                 catAssessments.map((assessment, idx) => (
                                   <th
                                     key={assessment.id}
-                                    className="min-w-[104px] border-b border-r border-slate-200 px-2 py-2 text-center dark:border-neutral-800"
+                                    className="min-w-[104px] border-b border-r border-slate-200/60 px-2 py-2 text-center dark:border-white/[0.06]"
                                   >
                                     <button
                                       type="button"
@@ -1491,26 +1491,26 @@ export function ClassRecordPage() {
                                         })
                                       }
                                       title={`${assessment.title} (${assessment.date}) — Click to edit`}
-                                      className="group inline-flex max-w-[110px] flex-col items-center gap-0.5 rounded px-1 py-0.5 hover:bg-blue-50 dark:hover:bg-neutral-900"
+                                      className="group inline-flex max-w-[110px] flex-col items-center gap-0.5 rounded px-1 py-0.5 hover:bg-blue-50 dark:hover:bg-white/[0.06]"
                                     >
-                                      <span className="flex items-center gap-1 font-bold text-[#0038A8] dark:text-blue-300">
+                                      <span className="flex items-center gap-1 font-bold text-[#0038A8] dark:text-[#38BDF8]">
                                         #{idx + 1}
                                         <Edit3 className="h-2.5 w-2.5 opacity-0 transition group-hover:opacity-100" />
                                       </span>
-                                      <span className="line-clamp-1 max-w-[96px] text-[10px] font-normal text-slate-600 dark:text-slate-400">
+                                      <span className="line-clamp-1 max-w-[96px] text-[10px] font-normal text-slate-600 dark:text-[#A1A1AA]">
                                         {assessment.title}
                                       </span>
                                     </button>
                                   </th>
                                 ))
                               )}
-                              <th className="min-w-[56px] border-b border-r border-slate-200 bg-slate-100 px-2 py-2 text-right dark:border-neutral-800 dark:bg-black">
+                              <th className="min-w-[56px] border-b border-r border-slate-200/60 bg-slate-100 px-2 py-2 text-right dark:border-white/[0.06] dark:bg-[#111114]/90">
                                 Total
                               </th>
-                              <th className="min-w-[56px] border-b border-r border-slate-200 bg-slate-100 px-2 py-2 text-right dark:border-neutral-800 dark:bg-black">
+                              <th className="min-w-[56px] border-b border-r border-slate-200/60 bg-slate-100 px-2 py-2 text-right dark:border-white/[0.06] dark:bg-[#111114]/90">
                                 PS
                               </th>
-                              <th className="min-w-[56px] border-b border-r border-slate-300 bg-slate-100 px-2 py-2 text-right font-bold text-[#0F2B5B] dark:border-neutral-700 dark:bg-black dark:text-blue-200">
+                              <th className="min-w-[56px] border-b border-r border-slate-200/80 bg-slate-100 px-2 py-2 text-right font-bold text-[#0F2B5B] dark:border-white/[0.08] dark:bg-[#111114]/90 dark:text-[#38BDF8]">
                                 WS
                               </th>
                             </React.Fragment>
@@ -1519,8 +1519,8 @@ export function ClassRecordPage() {
                       </tr>
 
                       {/* HPS (Highest Possible Score) Row */}
-                      <tr className="border-b-2 border-amber-200 bg-amber-50/90 text-xs font-bold text-slate-800 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-100">
-                        <td className="sticky left-0 z-20 border-r border-amber-200 bg-amber-50 px-3 py-2 text-left text-[11px] uppercase tracking-wide text-amber-900 shadow-[2px_0_4px_-2px_rgba(15,23,42,0.08)] dark:border-amber-800/60 dark:bg-[#17120A] dark:text-amber-200">
+                      <tr className="border-b-2 border-amber-200/80 bg-amber-50/90 text-xs font-bold text-slate-800 dark:border-amber-500/20 dark:bg-amber-500/[0.08] dark:text-amber-200">
+                        <td className="sticky left-0 z-20 border-r border-amber-200/80 bg-amber-50 px-3 py-2 text-left text-[11px] uppercase tracking-wide text-amber-900 shadow-[6px_0_14px_-6px_rgba(15,23,42,0.08)] dark:border-amber-500/20 dark:bg-[#1B170D] dark:text-[#F59E0B] dark:shadow-[6px_0_14px_-6px_rgba(0,0,0,0.7)]">
                           Highest Possible Score (HPS)
                         </td>
 
@@ -1534,26 +1534,26 @@ export function ClassRecordPage() {
                           return (
                             <React.Fragment key={cat.id}>
                               {catAssessments.length === 0 ? (
-                                <td className="border-r border-amber-200/70 px-2 py-2 text-center tabular-nums text-slate-400 dark:border-amber-900/50 dark:text-slate-500">
+                                <td className="border-r border-amber-200/70 px-2 py-2 text-center tabular-nums text-slate-400 dark:border-amber-500/15 dark:text-zinc-500">
                                   0
                                 </td>
                               ) : (
                                 catAssessments.map((a) => (
                                   <td
                                     key={a.id}
-                                    className="border-r border-amber-200/70 px-2 py-2 text-center tabular-nums text-amber-950 dark:border-amber-900/50 dark:text-amber-200"
+                                    className="border-r border-amber-200/70 px-2 py-2 text-center tabular-nums text-amber-950 dark:border-amber-500/15 dark:text-amber-200"
                                   >
                                     {a.totalPoints}
                                   </td>
                                 ))
                               )}
-                              <td className="border-r border-amber-200/70 px-2.5 py-2 text-right tabular-nums dark:border-amber-900/50">
+                              <td className="border-r border-amber-200/70 px-2.5 py-2 text-right tabular-nums dark:border-amber-500/15">
                                 {catHps}
                               </td>
-                              <td className="border-r border-amber-200/70 px-2.5 py-2 text-right tabular-nums dark:border-amber-900/50">
+                              <td className="border-r border-amber-200/70 px-2.5 py-2 text-right tabular-nums dark:border-amber-500/15">
                                 100.00
                               </td>
-                              <td className="border-r border-amber-300 px-2.5 py-2 text-right tabular-nums text-[#0F2B5B] dark:border-amber-800/60 dark:text-amber-300">
+                              <td className="border-r border-amber-300/80 px-2.5 py-2 text-right tabular-nums text-[#0F2B5B] dark:border-amber-500/25 dark:text-[#F59E0B]">
                                 {activeProfile.mode === 'weighted'
                                   ? `${cat.weight.toFixed(2)}%`
                                   : '—'}
@@ -1562,10 +1562,10 @@ export function ClassRecordPage() {
                           );
                         })}
 
-                        <td className="border-r border-amber-200/70 px-3 py-2 text-right tabular-nums dark:border-amber-900/50">
+                        <td className="border-r border-amber-200/70 px-3 py-2 text-right tabular-nums dark:border-amber-500/15">
                           100.00
                         </td>
-                        <td className="px-3 py-2 text-center tabular-nums text-[#15803D] dark:text-emerald-400">
+                        <td className="px-3 py-2 text-center tabular-nums text-[#15803D] dark:text-[#10B981]">
                           100
                         </td>
                       </tr>
@@ -1606,12 +1606,12 @@ export function ClassRecordPage() {
                 </div>
 
                 {quarterAssessments.length === 0 && (
-                  <div className="border-t border-slate-200 bg-[#EFF6FF]/60 px-4 py-3 text-center text-xs text-slate-700 dark:border-neutral-800 dark:bg-blue-950/30 dark:text-slate-300">
+                  <div className="border-t border-slate-200/60 bg-[#EFF6FF]/60 px-4 py-3 text-center text-xs text-slate-700 dark:border-white/[0.06] dark:bg-[#38BDF8]/[0.06] dark:text-zinc-300">
                     No assessments in Quarter {activeQuarter} yet. Click{' '}
                     <button
                       type="button"
                       onClick={() => handleOpenAddAssessment()}
-                      className="font-semibold text-[#0038A8] underline dark:text-blue-300"
+                      className="font-semibold text-[#0038A8] underline dark:text-[#38BDF8]"
                     >
                       + Add Assessment
                     </button>{' '}
@@ -1624,15 +1624,15 @@ export function ClassRecordPage() {
             /* SUMMARY OF QUARTERLY GRADES VIEW (Q1-Q4 + Final + PASSED/FAILED) */
             activeProfile && (
               <div className="space-y-4">
-                <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs dark:border-neutral-800 dark:bg-[#0D0D0D]">
-                  <div className="border-b border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-neutral-800 dark:bg-[#141414]">
-                    <h2 className="text-sm font-bold text-[#0F2B5B] dark:text-slate-100">
+                <div className="overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+                  <div className="border-b border-slate-200/60 bg-slate-50 px-5 py-3.5 dark:border-white/[0.06] dark:bg-white/[0.03]">
+                    <h2 className="text-sm font-bold text-[#0F2B5B] dark:text-[#F4F4F5]">
                       Summary of Quarterly Grades — {activeClass.name} (
                       {activeClass.subject})
                     </h2>
-                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                    <p className="text-xs text-slate-600 dark:text-[#A1A1AA]">
                       Passing Grade:{' '}
-                      <strong className="tabular-nums text-slate-800 dark:text-slate-200">
+                      <strong className="tabular-nums text-slate-800 dark:text-zinc-200">
                         {activeProfile.passingGrade}
                       </strong>
                       . Final Grade is computed once all four quarters (Q1–Q4) have recorded grades.
@@ -1642,31 +1642,31 @@ export function ClassRecordPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left text-sm">
                       <thead>
-                        <tr className="bg-[#0F2B5B] text-xs uppercase tracking-wide text-white dark:bg-[#0A0A0A]">
-                          <th className="sticky left-0 z-20 min-w-[210px] border-r border-blue-900 bg-[#0F2B5B] px-4 py-3 dark:border-neutral-800 dark:bg-[#0A0A0A]">
+                        <tr className="bg-[#0F2B5B] text-xs uppercase tracking-wide text-white dark:bg-[#111114]">
+                          <th className="sticky left-0 z-20 min-w-[210px] border-r border-blue-900 bg-[#0F2B5B] px-4 py-3 shadow-[6px_0_14px_-6px_rgba(15,23,42,0.18)] dark:border-white/[0.06] dark:bg-[#111114] dark:shadow-[6px_0_14px_-6px_rgba(0,0,0,0.7)]">
                             Learner&apos;s Name
                           </th>
                           <th className="px-3 py-3 text-center">Q1</th>
                           <th className="px-3 py-3 text-center">Q2</th>
                           <th className="px-3 py-3 text-center">Q3</th>
                           <th className="px-3 py-3 text-center">Q4</th>
-                          <th className="bg-[#0B2248] px-4 py-3 text-center dark:bg-black">
+                          <th className="bg-[#0B2248] px-4 py-3 text-center dark:bg-white/[0.04]">
                             Final Grade
                           </th>
                           <th className="px-4 py-3 text-center">Remarks</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-200 dark:divide-neutral-800">
+                      <tbody className="divide-y divide-slate-200/60 dark:divide-white/[0.05]">
                         {[
                           { label: 'MALE', list: maleStudents },
                           { label: 'FEMALE', list: femaleStudents },
                         ].map((group) =>
                           group.list.length > 0 ? (
                             <React.Fragment key={group.label}>
-                              <tr className="bg-slate-100 dark:bg-neutral-900/80">
+                              <tr className="bg-slate-100 dark:bg-white/[0.04]">
                                 <td
                                   colSpan={7}
-                                  className="sticky left-0 z-10 bg-slate-100 px-4 py-1.5 text-xs font-bold tracking-wider text-[#0F2B5B] dark:bg-neutral-900 dark:text-blue-200"
+                                  className="sticky left-0 z-10 bg-slate-100 px-4 py-1.5 text-xs font-bold tracking-wider text-[#0F2B5B] dark:bg-[#141418] dark:text-[#38BDF8]"
                                 >
                                   {group.label} ({group.list.length})
                                 </td>
@@ -1678,9 +1678,9 @@ export function ClassRecordPage() {
                                 return (
                                   <tr
                                     key={student.id}
-                                    className="hover:bg-blue-50/30 dark:hover:bg-neutral-900/50"
+                                    className="group hover:bg-blue-50/30 dark:hover:bg-white/[0.03]"
                                   >
-                                    <td className="sticky left-0 z-10 border-r border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-900 dark:border-neutral-700 dark:bg-[#0D0D0D] dark:text-slate-100">
+                                    <td className="sticky left-0 z-10 border-r border-slate-200/60 bg-white px-4 py-2.5 text-xs font-semibold text-slate-900 shadow-[6px_0_14px_-6px_rgba(15,23,42,0.08)] group-hover:bg-[#F8FAFF] dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:shadow-[6px_0_14px_-6px_rgba(0,0,0,0.7)] dark:group-hover:bg-[#1F1F24]">
                                       {idx + 1}.{' '}
                                       {formatStudentDisplayName(student)}
                                     </td>
@@ -1695,10 +1695,10 @@ export function ClassRecordPage() {
                                           key={q}
                                           className={`px-3 py-2.5 text-center text-sm font-semibold tabular-nums ${
                                             fail
-                                              ? 'bg-[#FEF2F2] text-[#CE1126] dark:bg-red-950/50 dark:text-red-300'
+                                              ? 'bg-[#FEF2F2] text-[#CE1126] dark:bg-red-500/15 dark:text-[#F87171]'
                                               : val !== null
-                                                ? 'text-slate-900 dark:text-slate-100'
-                                                : 'text-slate-300 dark:text-slate-600'
+                                                ? 'text-slate-900 dark:text-[#F4F4F5]'
+                                                : 'text-slate-300 dark:text-zinc-600'
                                           }`}
                                         >
                                           {val ?? '—'}
@@ -1711,28 +1711,28 @@ export function ClassRecordPage() {
                                         summary?.finalGrade !== undefined &&
                                         summary.finalGrade <
                                           activeProfile.passingGrade
-                                          ? 'bg-[#FEF2F2] text-[#CE1126] dark:bg-red-950/50 dark:text-red-300'
+                                          ? 'bg-[#FEF2F2] text-[#CE1126] dark:bg-red-500/15 dark:text-[#F87171]'
                                           : summary?.finalGrade !== null &&
                                               summary?.finalGrade !== undefined
-                                            ? 'bg-emerald-50/70 text-[#15803D] dark:bg-emerald-950/45 dark:text-emerald-300'
-                                            : 'text-slate-400 dark:text-slate-600'
+                                            ? 'bg-emerald-50/70 text-[#15803D] dark:bg-emerald-500/15 dark:text-[#10B981]'
+                                            : 'text-slate-400 dark:text-zinc-600'
                                       }`}
                                     >
                                       {summary?.finalGrade ?? '—'}
                                     </td>
                                     <td className="px-4 py-2.5 text-center">
                                       {summary?.remark === 'PASSED' ? (
-                                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-[#15803D] dark:bg-emerald-950/60 dark:text-emerald-300">
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-[#15803D] dark:bg-emerald-500/15 dark:text-[#10B981]">
                                           <CheckCircle2 className="h-3.5 w-3.5" />
                                           PASSED
                                         </span>
                                       ) : summary?.remark === 'FAILED' ? (
-                                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF2F2] px-2.5 py-0.5 text-xs font-bold text-[#CE1126] dark:bg-red-950/60 dark:text-red-300">
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF2F2] px-2.5 py-0.5 text-xs font-bold text-[#CE1126] dark:bg-red-500/15 dark:text-[#F87171]">
                                           <AlertCircle className="h-3.5 w-3.5" />
                                           FAILED
                                         </span>
                                       ) : (
-                                        <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-neutral-900 dark:text-slate-300">
+                                        <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-white/[0.06] dark:text-[#A1A1AA]">
                                           IN PROGRESS
                                         </span>
                                       )}

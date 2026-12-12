@@ -1,10 +1,12 @@
 import Dexie, { type Table } from 'dexie';
 import { DEFAULT_GRADING_PRESETS } from '../lib/grading/presets';
 import type {
+  AnswerKey,
   AppSettings,
   Assessment,
   ClassSection,
   GradingProfile,
+  ScanQueueItem,
   SchoolProfile,
   Student,
   Submission,
@@ -18,6 +20,8 @@ export class GuroHelperDB extends Dexie {
   students!: Table<Student, string>;
   assessments!: Table<Assessment, string>;
   submissions!: Table<Submission, string>;
+  answerKeys!: Table<AnswerKey, string>;
+  scanQueue!: Table<ScanQueueItem, string>;
 
   constructor(name = 'GuroHelperDB') {
     super(name);
@@ -29,6 +33,17 @@ export class GuroHelperDB extends Dexie {
       students: 'id, classId, lrn, studentNumber, deletedAt',
       assessments: 'id, classId, quarter, categoryId, [classId+quarter], deletedAt',
       submissions: 'id, assessmentId, studentId, [assessmentId+studentId], deletedAt',
+    });
+    this.version(2).stores({
+      schoolProfiles: 'id, deletedAt',
+      appSettings: 'id',
+      gradingProfiles: 'id, isPreset, presetKey, deletedAt',
+      classes: 'id, schoolYear, gradingProfileId, deletedAt',
+      students: 'id, classId, lrn, studentNumber, deletedAt',
+      assessments: 'id, classId, quarter, categoryId, [classId+quarter], deletedAt',
+      submissions: 'id, assessmentId, studentId, [assessmentId+studentId], deletedAt',
+      answerKeys: 'id, classId, assessmentId, quarter, deletedAt',
+      scanQueue: 'id, classId, answerKeyId, assessmentId, studentId, status, deletedAt',
     });
   }
 }
@@ -92,6 +107,8 @@ export async function clearAllLocalData(): Promise<void> {
       db.students,
       db.assessments,
       db.submissions,
+      db.answerKeys,
+      db.scanQueue,
     ],
     async () => {
       await Promise.all([
@@ -102,6 +119,8 @@ export async function clearAllLocalData(): Promise<void> {
         db.students.clear(),
         db.assessments.clear(),
         db.submissions.clear(),
+        db.answerKeys.clear(),
+        db.scanQueue.clear(),
       ]);
       await seedDefaultsInTransaction();
     },
