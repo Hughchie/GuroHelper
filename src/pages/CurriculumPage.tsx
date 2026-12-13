@@ -42,6 +42,7 @@ import {
 } from '../lib/curriculum';
 import { EmptyState } from '../components/EmptyState';
 import { GuideToggleButton, PageGuide } from '../components/PageGuide';
+import { useResetModalScroll } from '../lib/hooks/useAutoScrollIntoView';
 import type {
   Assessment,
   Competency,
@@ -389,6 +390,19 @@ export function CurriculumPage() {
   const [confirmDeleteLessonId, setConfirmDeleteLessonId] = useState<string | null>(
     null,
   );
+  const melcModalScrollRef = useResetModalScroll<HTMLDivElement>(
+    Boolean(melcModal),
+    melcModal?.id ?? (melcModal ? 'new' : null),
+  );
+  const bulkModalScrollRef = useResetModalScroll<HTMLDivElement>(bulkModalOpen);
+  const linkingModalScrollRef = useResetModalScroll<HTMLDivElement>(
+    Boolean(linkingCompetency),
+    linkingCompetency?.id ?? null,
+  );
+  const lessonModalScrollRef = useResetModalScroll<HTMLDivElement>(
+    Boolean(lessonModal),
+    lessonModal?.id ?? (lessonModal ? 'new' : null),
+  );
 
   // KPI Metrics
   const kpiStats = useMemo(() => {
@@ -505,13 +519,13 @@ export function CurriculumPage() {
       if (inserted.length === 0) {
         setFeedback({
           type: 'success',
-          message: `All ${starters.length} starter MELCs for ${activeClass.subject} Q${activeQuarter} are already in your tracker.`,
+          message: `All ${starters.length} starter MELCs for ${activeClass.subject} T${activeQuarter} are already in your tracker.`,
         });
       } else {
         const skipped = starters.length - inserted.length;
         setFeedback({
           type: 'success',
-          message: `Loaded ${inserted.length} starter MELC${inserted.length === 1 ? '' : 's'} for Grade ${activeClass.gradeLevel} ${activeClass.subject} Q${activeQuarter}${skipped > 0 ? ` (${skipped} duplicate skipped)` : ''}.`,
+          message: `Loaded ${inserted.length} starter MELC${inserted.length === 1 ? '' : 's'} for Grade ${activeClass.gradeLevel} ${activeClass.subject} T${activeQuarter}${skipped > 0 ? ` (${skipped} duplicate skipped)` : ''}.`,
         });
       }
     } catch (err) {
@@ -528,7 +542,7 @@ export function CurriculumPage() {
     const nextNum = (quarterCompetencies?.length ?? 0) + 1;
     setMelcModal({
       id: null,
-      code: `MELC-Q${activeQuarter}-${String(nextNum).padStart(2, '0')}`,
+      code: `MELC-T${activeQuarter}-${String(nextNum).padStart(2, '0')}`,
       title: '',
       domain: '',
       weekLabel: '',
@@ -693,7 +707,7 @@ export function CurriculumPage() {
       setConfirmDeleteMelcId(null);
       setFeedback({
         type: 'success',
-        message: `Removed ${comp.code} from Quarter ${activeQuarter}.`,
+        message: `Removed ${comp.code} from Term ${activeQuarter}.`,
       });
     } catch (err) {
       setFeedback({
@@ -940,7 +954,7 @@ export function CurriculumPage() {
         pageId="curriculum"
         title="How Curriculum & Lessons work"
         steps={[
-          'Load starter DepEd MELCs for your grade & subject or bulk-paste your quarter’s competency list.',
+          'Load starter DepEd MELCs for your grade & subject or bulk-paste your term’s competency list.',
           'Tap Planned, Taught, or Assessed as you teach, and link Class Record assessments to track alignment.',
           'Draft Daily Lesson Logs (DLL) or Detailed Lesson Plans (DLP) linked to MELCs and export printable A4 PDFs.',
         ]}
@@ -1015,12 +1029,12 @@ export function CurriculumPage() {
 
               <div>
                 <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
-                  Grading Quarter
+                  Grading Term
                 </span>
                 <div
                   role="group"
-                  aria-label="Select quarter"
-                  className="grid grid-cols-4 gap-1.5 rounded-xl border border-slate-200/75 bg-slate-50/80 p-1 dark:border-white/[0.07] dark:bg-[#111114]"
+                  aria-label="Select term"
+                  className="grid grid-cols-3 gap-1.5 rounded-xl border border-slate-200/75 bg-slate-50/80 p-1 dark:border-white/[0.07] dark:bg-[#111114]"
                 >
                   {QUARTERS.map((q) => {
                     const selected = activeQuarter === q;
@@ -1036,7 +1050,7 @@ export function CurriculumPage() {
                             : 'text-slate-600 hover:bg-white hover:text-[#0F2B5B] dark:text-[#A1A1AA] dark:hover:bg-white/[0.06] dark:hover:text-[#F4F4F5]'
                         }`}
                       >
-                        Q{q}
+                        T{q}
                       </button>
                     );
                   })}
@@ -1064,7 +1078,7 @@ export function CurriculumPage() {
                 {kpiStats.totalMelcs}
               </p>
               <p className="mt-1 text-xs text-slate-500 dark:text-[#A1A1AA]">
-                Quarter {activeQuarter} competencies tracked
+                Term {activeQuarter} competencies tracked
               </p>
             </div>
 
@@ -1279,7 +1293,7 @@ export function CurriculumPage() {
                     <ListChecks className="h-6 w-6" aria-hidden="true" />
                   </div>
                   <h2 className="mt-4 text-lg font-bold text-[#0F2B5B] dark:text-[#F4F4F5]">
-                    No MELCs for {activeClass?.name} (Quarter {activeQuarter})
+                    No MELCs for {activeClass?.name} (Term {activeQuarter})
                   </h2>
                   <p className="mx-auto mt-1.5 max-w-lg text-sm text-slate-600 dark:text-[#A1A1AA]">
                     Start immediately with offline DepEd starter competencies for Grade{' '}
@@ -1578,7 +1592,7 @@ export function CurriculumPage() {
                     <BookOpen className="h-6 w-6" aria-hidden="true" />
                   </div>
                   <h2 className="mt-4 text-lg font-bold text-[#0F2B5B] dark:text-[#F4F4F5]">
-                    No Lesson Plans for Quarter {activeQuarter}
+                    No Lesson Plans for Term {activeQuarter}
                   </h2>
                   <p className="mx-auto mt-1.5 max-w-lg text-sm text-slate-600 dark:text-[#A1A1AA]">
                     Build a structured Daily Lesson Log (DLL) or Detailed Lesson Plan (DLP)
@@ -1755,7 +1769,7 @@ export function CurriculumPage() {
           aria-modal="true"
           aria-labelledby="melc-modal-title"
         >
-          <div className={`${CARD_CLASS} max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-y-contain p-4 sm:p-6`}>
+          <div ref={melcModalScrollRef} className={`${CARD_CLASS} max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-y-contain p-4 sm:p-6`}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2
@@ -1765,7 +1779,7 @@ export function CurriculumPage() {
                   {melcModal.id ? 'Edit MELC Competency' : 'Add MELC Competency'}
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-600 dark:text-[#A1A1AA]">
-                  {activeClass?.name} · Quarter {activeQuarter}
+                  {activeClass?.name} · Term {activeQuarter}
                 </p>
               </div>
               <button
@@ -1945,14 +1959,14 @@ export function CurriculumPage() {
           aria-modal="true"
           aria-labelledby="bulk-melcs-modal-title"
         >
-          <div className={`${CARD_CLASS} max-h-[92dvh] w-full max-w-2xl overflow-y-auto overscroll-y-contain p-4 sm:p-6`}>
+          <div ref={bulkModalScrollRef} className={`${CARD_CLASS} max-h-[92dvh] w-full max-w-2xl overflow-y-auto overscroll-y-contain p-4 sm:p-6`}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2
                   id="bulk-melcs-modal-title"
                   className="text-lg font-bold text-[#0F2B5B] dark:text-[#F4F4F5]"
                 >
-                  Bulk Paste MELCs (Quarter {activeQuarter})
+                  Bulk Paste MELCs (Term {activeQuarter})
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-600 dark:text-[#A1A1AA]">
                   Supports <code className="font-mono">CODE | Description | Week | Domain</code>,{' '}
@@ -1995,7 +2009,7 @@ export function CurriculumPage() {
                   onChange={(e) => setBulkSkipDuplicates(e.target.checked)}
                   className="h-4 w-4 rounded border-slate-300 text-[#0038A8] focus:ring-[#0038A8]"
                 />
-                Skip MELCs whose code already exists in Quarter {activeQuarter}
+                Skip MELCs whose code already exists in Term {activeQuarter}
               </label>
 
               {/* Live Preview */}
@@ -2075,7 +2089,7 @@ export function CurriculumPage() {
           aria-modal="true"
           aria-labelledby="link-assessment-modal-title"
         >
-          <div className={`${CARD_CLASS} max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-y-contain p-4 sm:p-6`}>
+          <div ref={linkingModalScrollRef} className={`${CARD_CLASS} max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-y-contain p-4 sm:p-6`}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2
@@ -2102,10 +2116,10 @@ export function CurriculumPage() {
               {!quarterAssessments || quarterAssessments.length === 0 ? (
                 <div className="rounded-xl border border-slate-200/75 bg-slate-50/75 p-4 text-center dark:border-white/[0.07] dark:bg-[#111114]">
                   <p className="text-sm font-medium text-slate-700 dark:text-zinc-200">
-                    No Quarter {activeQuarter} assessments in Class Record yet.
+                    No Term {activeQuarter} assessments in Class Record yet.
                   </p>
                   <p className="mt-1 text-xs text-slate-500 dark:text-[#A1A1AA]">
-                    Create Written Works, Performance Tasks, or Quarterly Assessments in Class
+                    Create Written Works, Performance Tasks, or Term Exams in Class
                     Record first to align them here.
                   </p>
                   <button
@@ -2193,7 +2207,7 @@ export function CurriculumPage() {
           aria-modal="true"
           aria-labelledby="lesson-modal-title"
         >
-          <div className={`${CARD_CLASS} max-h-[92dvh] w-full max-w-4xl overflow-y-auto overscroll-y-contain p-4 sm:p-6`}>
+          <div ref={lessonModalScrollRef} className={`${CARD_CLASS} max-h-[92dvh] w-full max-w-4xl overflow-y-auto overscroll-y-contain p-4 sm:p-6`}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2
@@ -2205,7 +2219,7 @@ export function CurriculumPage() {
                     : `Create ${lessonModal.planType.toUpperCase()} Lesson Plan`}
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-600 dark:text-[#A1A1AA]">
-                  {activeClass?.name} ({activeClass?.subject}) · Quarter {activeQuarter}
+                  {activeClass?.name} ({activeClass?.subject}) · Term {activeQuarter}
                 </p>
               </div>
               <button
@@ -2351,7 +2365,7 @@ export function CurriculumPage() {
                   <div>
                     <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#0F2B5B] dark:text-[#F4F4F5]">
                       <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                      Aligned MELCs (Quarter {activeQuarter})
+                      Aligned MELCs (Term {activeQuarter})
                     </h3>
                     <p className="mt-0.5 text-xs text-slate-500 dark:text-[#A1A1AA]">
                       Select target competencies, then auto-fill Learning Objectives.
@@ -2369,7 +2383,7 @@ export function CurriculumPage() {
 
                 {!quarterCompetencies || quarterCompetencies.length === 0 ? (
                   <p className="mt-3 text-xs text-slate-500 dark:text-[#A1A1AA]">
-                    No MELCs added for Quarter {activeQuarter} yet. You can add them in the
+                    No MELCs added for Term {activeQuarter} yet. You can add them in the
                     MELCs Tracker tab anytime.
                   </p>
                 ) : (

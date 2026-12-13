@@ -633,9 +633,9 @@ export function InsightsPage() {
         />
       ) : (
         <>
-          {/* Class & Quarter Selector Bar */}
+          {/* Class & Term Selector Bar */}
           <section
-            aria-label="Class and quarter filter"
+            aria-label="Class and term filter"
             className={`${CARD_SURFACE_CLASS} p-4 sm:p-5`}
           >
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -662,11 +662,11 @@ export function InsightsPage() {
 
               <div className="flex flex-wrap items-center gap-2">
                 <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A1A1AA]">
-                  Quarter
+                  Term
                 </span>
                 <div
                   role="group"
-                  aria-label="Select quarter"
+                  aria-label="Select term"
                   className="inline-flex rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-white/[0.07] dark:bg-[#111114]"
                 >
                   {QUARTERS.map((q) => {
@@ -683,7 +683,7 @@ export function InsightsPage() {
                             : 'text-slate-600 hover:text-slate-900 dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
                         }`}
                       >
-                        Q{q}
+                        T{q}
                       </button>
                     );
                   })}
@@ -844,7 +844,7 @@ export function InsightsPage() {
                             DepEd Grade Distribution
                           </h2>
                           <p className="text-xs text-slate-500 dark:text-[#A1A1AA]">
-                            Quarter {activeQuarter} transmuted grade bands
+                            Term {activeQuarter} transmuted grade bands
                           </p>
                         </div>
                         <span className="text-xs font-medium text-slate-500 tabular-nums dark:text-[#A1A1AA]">
@@ -939,7 +939,7 @@ export function InsightsPage() {
                           Early Warning Learner Roster
                         </h2>
                         <p className="text-xs text-slate-500 dark:text-[#A1A1AA]">
-                          Flagged automatically from Class Record scores, missing tasks, and quarter trends
+                          Flagged automatically from Class Record scores, missing tasks, and term trends
                         </p>
                       </div>
 
@@ -1045,7 +1045,7 @@ export function InsightsPage() {
                                   <p className="text-xs text-slate-500 dark:text-[#A1A1AA]">
                                     {row.riskLevel === 'on_track'
                                       ? 'All submitted assessments are above passing threshold.'
-                                      : 'No recorded scores for this quarter yet.'}
+                                      : 'No recorded scores for this term yet.'}
                                   </p>
                                 )}
 
@@ -1064,7 +1064,7 @@ export function InsightsPage() {
                               </div>
 
                               <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:shrink-0">
-                                {/* Q1-Q4 Trend Pills */}
+                                {/* T1-T3 Trend Pills */}
                                 <div className="flex items-center gap-1">
                                   {QUARTERS.map((q) => {
                                     const val = row.quarterTrend[q];
@@ -1079,7 +1079,7 @@ export function InsightsPage() {
                                         }`}
                                       >
                                         <span className="text-[10px] font-semibold text-slate-500 dark:text-[#A1A1AA]">
-                                          Q{q}
+                                          T{q}
                                         </span>
                                         <span className="text-xs font-bold text-slate-900 dark:text-[#F4F4F5]">
                                           {val !== null ? val : '—'}
@@ -1177,7 +1177,7 @@ export function InsightsPage() {
                         >
                           {(classAnswerKeys ?? []).map((ak) => (
                             <option key={ak.id} value={ak.id}>
-                              Q{ak.quarter} — {ak.title} ({ak.items.length} items)
+                              T{ak.quarter} — {ak.title} ({ak.items.length} items)
                             </option>
                           ))}
                         </select>
@@ -1427,7 +1427,7 @@ export function InsightsPage() {
               {competencyMastery.totalCount === 0 ? (
                 <EmptyState
                   icon={<BookOpen className="h-7 w-7" aria-hidden="true" />}
-                  title={`No MELCs Competencies for Q${activeQuarter}`}
+                  title={`No MELCs Competencies for T${activeQuarter}`}
                   description="Add DepEd MELCs competencies in Curriculum & Lessons or tag Answer Key items with competency codes to track section mastery."
                   actionLabel="Open Curriculum & Lessons"
                   onAction={() => navigate('/curriculum')}
@@ -1437,7 +1437,7 @@ export function InsightsPage() {
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <h2 className="text-base font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
-                        MELCs Competency Mastery (Q{activeQuarter})
+                        MELCs Competency Mastery (T{activeQuarter})
                       </h2>
                       <p className="text-xs text-slate-500 dark:text-[#A1A1AA]">
                         Sorted lowest-mastery assessed competencies first to prioritize remediation

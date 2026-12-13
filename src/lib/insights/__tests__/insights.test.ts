@@ -288,10 +288,10 @@ describe('computeClassInsights', () => {
 
     const distMap = new Map(result.gradeDistribution.map((b) => [b.band, b.count]));
     expect(distMap.get('90–100')).toBe(1);
-    expect(distMap.get('85–89')).toBe(1);
-    expect(distMap.get('80–84')).toBe(1);
+    expect(distMap.get('80–89')).toBe(2);
     expect(distMap.get('75–79')).toBe(1);
-    expect(distMap.get('< 75')).toBe(2);
+    expect(distMap.get('65–74')).toBe(2);
+    expect(distMap.get('< 65')).toBe(0);
     expect(distMap.get('No Scores')).toBe(1);
 
     expect(result.categoryAverages).toHaveLength(3);
@@ -554,6 +554,6 @@ describe('generateStudentRemark', () => {
       language: 'en',
     });
     expect(highEn).toContain('Sofia');
-    expect(highEn).toContain('outstanding');
+    expect(highEn).toContain('Advancing');
   });
 });

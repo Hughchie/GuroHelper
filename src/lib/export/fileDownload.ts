@@ -17,11 +17,13 @@ function isIosOrIpadOs(): boolean {
   return isClassicIos || isIpadDesktopMode;
 }
 
+export type SaveOrShareStatus = 'shared' | 'downloaded' | 'cancelled';
+
 export async function saveOrShareFile(
   blob: Blob,
   filename: string,
   mimeType: string,
-): Promise<'shared' | 'downloaded'> {
+): Promise<SaveOrShareStatus> {
   // On iOS/iPadOS, prefer the native Web Share Sheet when file sharing is supported.
   if (isIosOrIpadOs() && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
@@ -39,7 +41,7 @@ export async function saveOrShareFile(
     } catch (err) {
       // If the user dismissed the iOS Share Sheet, do not treat it as an error or fallback.
       if (err instanceof DOMException && err.name === 'AbortError') {
-        return 'shared';
+        return 'cancelled';
       }
       // Otherwise fall through to the anchor download fallback.
     }

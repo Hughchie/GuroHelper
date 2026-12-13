@@ -337,12 +337,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
             onClick={() => setCollapsed(false)}
             title={
               activeClass
-                ? `${activeClass.name} — Q${activeQuarter}`
-                : `Active Quarter: Q${activeQuarter}`
+                ? `${activeClass.name} — T${activeQuarter}`
+                : `Active Term: T${activeQuarter}`
             }
             className="mx-auto flex h-11 w-11 flex-col items-center justify-center rounded-xl bg-white/10 text-xs font-bold text-[#F59E0B] transition-colors hover:bg-white/15 active:scale-95"
           >
-            <span>Q{activeQuarter}</span>
+            <span>T{activeQuarter}</span>
           </button>
         ) : (
           <div className="space-y-2.5 rounded-xl bg-white/8 p-3 dark:border dark:border-white/[0.06] dark:bg-white/[0.03]">
@@ -384,9 +384,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
             <div>
               <span className="block text-[10px] font-semibold tracking-wider text-blue-200 uppercase dark:text-[#A1A1AA]">
-                Quarter
+                Term
               </span>
-              <div className="mt-1 grid grid-cols-4 gap-1">
+              <div className="mt-1 grid grid-cols-3 gap-1">
                 {QUARTERS.map((q) => {
                   const isActive = activeQuarter === q;
                   return (
@@ -401,7 +401,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                           : 'bg-white/10 text-blue-100 hover:bg-white/20 hover:text-white dark:bg-white/[0.05] dark:text-zinc-300 dark:hover:bg-white/[0.1]'
                       }`}
                     >
-                      Q{q}
+                      T{q}
                     </button>
                   );
                 })}
@@ -555,7 +555,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </span>
             )}
             <span className="inline-flex items-center rounded-full bg-[#F59E0B] px-2.5 py-0.5 text-xs font-bold text-[#0F2B5B] tabular-nums">
-              Q{activeQuarter}
+              T{activeQuarter}
             </span>
           </div>
 
@@ -642,7 +642,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </span>
             )}
             <span className="rounded-lg bg-[#F59E0B] px-2 py-1 text-xs font-bold text-[#0F2B5B] tabular-nums">
-              Q{activeQuarter}
+              T{activeQuarter}
             </span>
             <button
               type="button"

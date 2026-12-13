@@ -33,6 +33,7 @@ import {
 import { downloadOmrSheetPdf, getQuestionOptions } from '../lib/omr';
 import { PageGuide, GuideToggleButton } from '../components/PageGuide';
 import { EmptyState } from '../components/EmptyState';
+import { useAutoScrollIntoView } from '../lib/hooks/useAutoScrollIntoView';
 import type {
   AnswerKey,
   AnswerKeyItem,
@@ -523,6 +524,10 @@ export function AnswerKeysPage() {
 
   const editorErrorRef = useRef<HTMLDivElement | null>(null);
   const feedbackErrorRef = useRef<HTMLDivElement | null>(null);
+  const editorPaneRef = useAutoScrollIntoView<HTMLDivElement>(Boolean(editor), {
+    triggerKey: editor ? (editor.id ?? 'new') : null,
+  });
+  const bulkHelperRef = useAutoScrollIntoView<HTMLDivElement>(showBulkHelper);
 
   useEffect(() => {
     if (editorError) {
@@ -975,7 +980,7 @@ export function AnswerKeysPage() {
 
     const trimmedTitle = editor.title.trim();
     if (!trimmedTitle) {
-      reportEditorError('Please enter an Answer Key title (e.g., Quiz #1 or Q1 Long Test).');
+      reportEditorError('Please enter an Answer Key title (e.g., Quiz #1 or T1 Long Test).');
       return null;
     }
 
@@ -1100,13 +1105,13 @@ export function AnswerKeysPage() {
         pageId="answer-keys"
         title="How Answer Keys & Printable OMR Sheets work"
         steps={[
-          'Build a Master Answer Key for your quiz or quarterly exam (Multiple Choice, True/False, or Short Answer).',
+          'Build a Master Answer Key for your quiz or term exam (Multiple Choice, True/False, or Short Answer).',
           'Download and print free OMR Bubble Sheet PDFs customized with your class section and item count.',
           'Scan answered papers in Smart Scan and sync scores straight into your Class Record.',
         ]}
       />
 
-      {/* Active Class & Quarter Context Bar */}
+      {/* Active Class & Term Context Bar */}
       {classes && classes.length === 0 ? (
         <EmptyState
           icon={<FileCheck2 className="h-7 w-7" aria-hidden="true" />}
@@ -1118,7 +1123,7 @@ export function AnswerKeysPage() {
       ) : (
         <>
           <section
-            aria-label="Class and Quarter Selector"
+            aria-label="Class and Term Selector"
             className="flex flex-col gap-3 rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
           >
             <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
@@ -1145,7 +1150,7 @@ export function AnswerKeysPage() {
 
               <div>
                 <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A1A1AA]">
-                  Quarter
+                  Term
                 </span>
                 <div className="inline-flex rounded-xl border border-slate-200/60 bg-slate-50/80 p-1 dark:border-white/[0.06] dark:bg-[#111114]/90">
                   {QUARTERS.map((q) => {
@@ -1162,7 +1167,7 @@ export function AnswerKeysPage() {
                             : 'text-slate-600 hover:text-slate-900 dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
                         }`}
                       >
-                        Q{q}
+                        T{q}
                       </button>
                     );
                   })}
@@ -1216,7 +1221,7 @@ export function AnswerKeysPage() {
 
           {/* EDITOR VIEW vs SAVED KEYS LIST VIEW */}
           {editor ? (
-            <div className="space-y-5">
+            <div ref={editorPaneRef} className="scroll-mt-24 space-y-5">
               {/* Editor Top Bar */}
               <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
                 <div className="flex items-center gap-3">
@@ -1233,7 +1238,7 @@ export function AnswerKeysPage() {
                       {editor.id ? 'Edit Answer Key' : 'New Master Answer Key'}
                     </h2>
                     <p className="text-xs text-slate-600 dark:text-[#A1A1AA]">
-                      {activeClass?.name} ({activeClass?.subject}) · Quarter {activeQuarter}
+                      {activeClass?.name} ({activeClass?.subject}) · Term {activeQuarter}
                     </p>
                   </div>
                 </div>
@@ -1491,7 +1496,10 @@ export function AnswerKeysPage() {
 
                 {/* Bulk-Paste Answer String Helper */}
                 {showBulkHelper && (
-                  <div className="mt-4 rounded-xl border border-slate-200/60 bg-slate-50/75 p-4 dark:border-white/[0.06] dark:bg-[#111114]/90">
+                  <div
+                    ref={bulkHelperRef}
+                    className="mt-4 scroll-mt-24 rounded-xl border border-slate-200/60 bg-slate-50/75 p-4 dark:border-white/[0.06] dark:bg-[#111114]/90"
+                  >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
                         <h3 className="text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
@@ -1815,7 +1823,7 @@ export function AnswerKeysPage() {
           ) : !quarterAnswerKeys || quarterAnswerKeys.length === 0 ? (
             <EmptyState
               icon={<FileCheck2 className="h-7 w-7" aria-hidden="true" />}
-              title={`No Answer Keys for Quarter ${activeQuarter}`}
+              title={`No Answer Keys for Term ${activeQuarter}`}
               description={`Create your first master answer key for ${activeClass?.name ?? 'this class'} to print free offline OMR bubble sheets and scan student papers in Smart Scan.`}
               actionLabel="Create Answer Key"
               onAction={handleStartCreate}

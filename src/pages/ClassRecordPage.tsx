@@ -29,6 +29,7 @@ import {
 import { exportClassToXlsx } from '../lib/export';
 import { GuideToggleButton, PageGuide } from '../components/PageGuide';
 import { EmptyState } from '../components/EmptyState';
+import { useResetModalScroll } from '../lib/hooks/useAutoScrollIntoView';
 import type {
   Assessment,
   GradingCategory,
@@ -281,6 +282,10 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const modalCardRef = useResetModalScroll<HTMLDivElement>(
+    true,
+    editingAssessment?.id ?? 'new',
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -320,7 +325,10 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px] dark:bg-black/75">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+      <div
+        ref={modalCardRef}
+        className="max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-y-contain rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
+      >
         <div className="flex items-center justify-between bg-[#0F2B5B] px-5 py-4 text-white dark:border-b dark:border-white/[0.06] dark:bg-[#111114]/90">
           <h2 className="text-base font-semibold">
             {editingAssessment ? 'Edit Assessment' : 'Add New Assessment'}
@@ -741,10 +749,11 @@ export function ClassRecordPage() {
     setExporting(true);
     setExportFeedback(null);
     try {
-      const filename = await exportClassToXlsx(activeClassId);
+      const { filename, status } = await exportClassToXlsx(activeClassId);
+      if (status === 'cancelled') return;
       setExportFeedback({
         type: 'success',
-        message: `Downloaded ${filename} (Q1–Q4, Summary & Transmutation sheets with live formulas).`,
+        message: `Downloaded ${filename} (Term 1–3, Final Grades & Helper sheets with live formulas).`,
       });
       setTimeout(() => setExportFeedback(null), 5000);
     } catch (err) {
@@ -890,7 +899,7 @@ export function ClassRecordPage() {
             Class Record
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-[#A1A1AA]">
-            Enter Written Works, Performance Tasks, and Quarterly Assessment scores with instant auto-save and DepEd transmutation.
+            Enter Written Works, Performance Tasks, and Term Exam scores with instant auto-save and DepEd transmutation.
           </p>
         </div>
         <GuideToggleButton pageId="class-record" />
@@ -900,9 +909,9 @@ export function ClassRecordPage() {
         pageId="class-record"
         title="How the Class Record works"
         steps={[
-          'Select your Class and Quarter (Q1–Q4) below, then click + Add Assessment to create quizzes or tasks.',
+          'Select your Class and Term (T1–T3) below, then click + Add Assessment to create quizzes or tasks.',
           'Type scores inline (auto-saved immediately) or click EX to mark an excused learner without hurting their average.',
-          'Switch between Quarter Record and Summary of Quarterly Grades to review Q1–Q4 final averages and PASSED/FAILED remarks.',
+          'Switch between Term Record and Summary of Term Grades to review T1–T3 final averages and PASSED/FAILED remarks.',
         ]}
       />
 
@@ -946,7 +955,7 @@ export function ClassRecordPage() {
               <div
                 className="inline-flex rounded-xl border border-slate-200/60 bg-slate-100 p-1 dark:border-white/[0.06] dark:bg-[#111114]/90"
                 role="group"
-                aria-label="Select quarter"
+                aria-label="Select term"
               >
                 {QUARTERS.map((q) => {
                   const active = activeQuarter === q;
@@ -961,7 +970,7 @@ export function ClassRecordPage() {
                           : 'text-slate-600 hover:text-slate-900 dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
                       }`}
                     >
-                      Q{q}
+                      T{q}
                     </button>
                   );
                 })}
@@ -986,7 +995,7 @@ export function ClassRecordPage() {
                       : 'text-slate-600 hover:text-slate-900 dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
                   }`}
                 >
-                  Quarter Record (Q{activeQuarter})
+                  Term Record (T{activeQuarter})
                 </button>
                 <button
                   type="button"
@@ -997,7 +1006,7 @@ export function ClassRecordPage() {
                       : 'text-slate-600 hover:text-slate-900 dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
                   }`}
                 >
-                  Summary (Q1–Q4)
+                  Summary (T1–T3)
                 </button>
               </div>
 
@@ -1459,7 +1468,7 @@ export function ClassRecordPage() {
                           rowSpan={2}
                           className="min-w-[96px] border-b border-blue-900 bg-[#0F2B5B] px-3 py-3 text-center text-xs font-semibold uppercase dark:border-white/[0.06] dark:bg-[#111114]"
                         >
-                          Quarterly Grade
+                          Term Grade
                         </th>
                       </tr>
 
@@ -1607,7 +1616,7 @@ export function ClassRecordPage() {
 
                 {quarterAssessments.length === 0 && (
                   <div className="border-t border-slate-200/60 bg-[#EFF6FF]/60 px-4 py-3 text-center text-xs text-slate-700 dark:border-white/[0.06] dark:bg-[#38BDF8]/[0.06] dark:text-zinc-300">
-                    No assessments in Quarter {activeQuarter} yet. Click{' '}
+                    No assessments in Term {activeQuarter} yet. Click{' '}
                     <button
                       type="button"
                       onClick={() => handleOpenAddAssessment()}
@@ -1615,19 +1624,19 @@ export function ClassRecordPage() {
                     >
                       + Add Assessment
                     </button>{' '}
-                    to add your first Written Work, Performance Task, or Quarterly Assessment.
+                    to add your first Written Work, Performance Task, or Term Exam.
                   </div>
                 )}
               </div>
             </>
           ) : (
-            /* SUMMARY OF QUARTERLY GRADES VIEW (Q1-Q4 + Final + PASSED/FAILED) */
+            /* SUMMARY OF TERM GRADES VIEW (T1-T3 + Final + PASSED/FAILED) */
             activeProfile && (
               <div className="space-y-4">
                 <div className="overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
                   <div className="border-b border-slate-200/60 bg-slate-50 px-5 py-3.5 dark:border-white/[0.06] dark:bg-white/[0.03]">
                     <h2 className="text-sm font-bold text-[#0F2B5B] dark:text-[#F4F4F5]">
-                      Summary of Quarterly Grades — {activeClass.name} (
+                      Summary of Term Grades — {activeClass.name} (
                       {activeClass.subject})
                     </h2>
                     <p className="text-xs text-slate-600 dark:text-[#A1A1AA]">
@@ -1635,7 +1644,7 @@ export function ClassRecordPage() {
                       <strong className="tabular-nums text-slate-800 dark:text-zinc-200">
                         {activeProfile.passingGrade}
                       </strong>
-                      . Final Grade is computed once all four quarters (Q1–Q4) have recorded grades.
+                      . Final Grade is computed once all three terms (T1–T3) have recorded grades.
                     </p>
                   </div>
 
@@ -1646,10 +1655,9 @@ export function ClassRecordPage() {
                           <th className="sticky left-0 z-20 min-w-[132px] max-w-[152px] border-r border-blue-900 bg-[#0F2B5B] px-4 py-3 shadow-[6px_0_14px_-6px_rgba(15,23,42,0.18)] sm:min-w-[210px] sm:max-w-none dark:border-white/[0.06] dark:bg-[#111114] dark:shadow-[6px_0_14px_-6px_rgba(0,0,0,0.7)]">
                             Learner&apos;s Name
                           </th>
-                          <th className="px-3 py-3 text-center">Q1</th>
-                          <th className="px-3 py-3 text-center">Q2</th>
-                          <th className="px-3 py-3 text-center">Q3</th>
-                          <th className="px-3 py-3 text-center">Q4</th>
+                          <th className="px-3 py-3 text-center">T1</th>
+                          <th className="px-3 py-3 text-center">T2</th>
+                          <th className="px-3 py-3 text-center">T3</th>
                           <th className="bg-[#0B2248] px-4 py-3 text-center dark:bg-white/[0.04]">
                             Final Grade
                           </th>
@@ -1665,7 +1673,7 @@ export function ClassRecordPage() {
                             <React.Fragment key={group.label}>
                               <tr className="bg-slate-100 dark:bg-white/[0.04]">
                                 <td
-                                  colSpan={7}
+                                  colSpan={6}
                                   className="sticky left-0 z-10 bg-slate-100 px-4 py-1.5 text-xs font-bold tracking-wider text-[#0F2B5B] dark:bg-[#141418] dark:text-[#38BDF8]"
                                 >
                                   {group.label} ({group.list.length})

@@ -1,24 +1,24 @@
 # GuroHelper — Session Handoff
 
 # Goal
-Build **GuroHelper**, a 100% local-first, mobile-friendly teacher productivity PWA (React 19 + TypeScript + Vite + Tailwind CSS v4 + Dexie/IndexedDB) compatible with **DepEd Order No. 8, s. 2015** (Grades 1–10) plus custom grading formulas, featuring:
-- **Phases 0–1:** App shell, legal/RA 10173 safeguards, class & Male/Female roster management, grading engine, and adaptive Class Record.
-- **Phase 2:** Offline DepEd `.xlsx` E-Class Record export (`exceljs`) with live formulas and full `.json` backup/restore.
+Build **GuroHelper**, a 100% local-first, mobile-friendly teacher productivity PWA (React 19 + TypeScript + Vite + Tailwind CSS v4 + Dexie/IndexedDB) aligned with the **2026 Revised K–12 (MATATAG) Trimester E-Class Record (`2026_v1.0`)** (Grades 1–10) plus custom grading formulas, featuring:
+- **Phases 0–1:** App shell, legal/RA 10173 safeguards, non-skippable Grade Level onboarding, class & roster management with alphabetical student numbering (`1..N`), 2026 Trimester grading engine, and adaptive Class Record.
+- **Phase 2:** Offline 2026 Trimester `.xlsx` E-Class Record export (`exceljs`) with live formulas, full `.json` backup/restore, and native iOS/iPadOS Web Share Sheet export support.
 - **Phase 3:** Master Answer Key editor, printable OMR bubble sheet PDFs (`jspdf`), and offline **Snap-All-First, Review-Later** OMR scanner + **Manual Entry (No Photo)** + multi-shaded/cross-out detection.
-- **Phase 4:** MELCs Curriculum & DLL/DLP Lesson Builder (with DepEd-style PDF export) and free offline Student Insights (Early Warning, Item Analysis, Competency Mastery, and SF9 Report Card Remarks).
-- **Phase 5:** Optional opt-in Bring-Your-Own-Key (BYOK) AI module (`fetch`-only, RA 10173 consent, Privacy Header Mask for handwritten Vision AI papers, and anonymized AI SF9 narrative remark drafting).
+- **Phase 4:** Revised K–12 (MATATAG 2026) Curriculum & DLL/DLP Lesson Builder (with DepEd-style PDF export) and free offline Student Insights (Early Warning, Item Analysis, Competency Mastery, and SF9 Report Card Remarks).
+- **Phase 5:** Optional opt-in Bring-Your-Own-Key (BYOK) AI module (`fetch`-only, RA 10173 consent, Privacy Header Mask + numeric Student Number auto-matching for handwritten Vision AI papers, and anonymized AI SF9 narrative remark drafting).
 
 ---
 
 # Current State
-- **Phases 0–5, Option 3 (PWA/Deployment Prep), 6.1"/Android Responsiveness, and Vercel Production Deployment are complete and verified.**
-- **Live Production URL:** `https://guro-helper.vercel.app` (connected to `Hughchie/GuroHelper` branch `main`, auto-deploying on push; latest pushed commit `4a511d15`).
+- **Phases 0–5, Option 3 (PWA/Deployment Prep), 6.1"/Android Responsiveness, Vercel Production Deployment, and the 2026 Revised K–12 Trimester / iOS Tester Feedback Release are complete and pushed.**
+- **Live Production URL:** `https://guro-helper.vercel.app` (connected to `Hughchie/GuroHelper` branch `main`, auto-deploying on push; latest pushed commit `1d52194d`).
 - **UI Theme Updated:** Replaced stark true-black dark mode with **iBU Portal–inspired Filament Zinc Dark Mode** (`#09090B` canvas, `#18181B` cards/modals, `#111114` inner wells/inputs) and softly blended translucent borders (`border-white/[0.07]` in dark mode, `border-slate-200/65` in light mode) across all pages and components.
 - **All Automated Checks Passing:**
   - `npm test` (`vitest run`): **7 test files, 52/52 tests passed** (`grading.test.ts`: 12, `insights.test.ts`: 6, `database.test.ts`: 3, `ai.test.ts`: 7, `curriculum.test.ts`: 6, `omr.test.ts`: 14, `export.test.ts`: 4).
   - `npx tsc --noEmit` / `tsc -b`: **0 errors**.
-  - `npm run build`: **0 errors** (1900 modules transformed; main entry chunk reduced to 490.33 kB via route-level code splitting; `dist/sw.js` precached 43 entries / 3684.89 KiB).
-- **Browser & Responsive QA Verified:** Verified locally on `http://localhost:5173/` across desktop (`1280x800`) and mobile viewports (`390x844`, `360x800`, `320x711`) with 0 horizontal overflow, single-row swipeable mobile tabs, and 0 console/network errors; live deployment verified on `https://vercel.com/yoch2/guro-helper`.
+  - `npm run build`: **0 errors** (1902 modules transformed; `dist/sw.js` precached 42 entries / 3701.75 KiB).
+- **Browser & Responsive QA Verified:** Previously verified locally on `http://localhost:5173/` across desktop (`1280x800`) and mobile viewports (`390x844`, `360x800`, `320x711`) with 0 horizontal overflow; commit `1d52194d` is pushed to `main` for Vercel auto-deploy and iOS real-device verification.
 
 ---
 
@@ -83,6 +83,15 @@ Build **GuroHelper**, a 100% local-first, mobile-friendly teacher productivity P
 - `.gitignore` (commit `5c0dd85c`) — Added `node_modules/` and `dist/` and untracked them from git (`git rm -r --cached`) so Linux CI/Vercel builds perform a clean `npm install` with executable `.bin` shims.
 - `src/components/LegalAcceptanceModal.tsx` (commit `4a511d15`) — Rendered the full **Terms of Use (EULA) — v1.0.0** and **Privacy Policy (RA 10173)** inline and open by default inside the non-skippable first-launch modal (removing the separate "Read" popup buttons while keeping Open-Source Licenses in Settings only).
 
+### 2026 Revised K–12 Trimester, iOS Export Fix, Grade Onboarding & Alphabetical Numbering (commit `1d52194d`)
+- `src/types/models.ts` — Switched `Quarter` (aliased as `Term`) to `1 | 2 | 3`, added `GradeLevelBand` / `GradeLevelConfig` on `AppSettings`, and added optional `subWeight` on `Assessment` (for Examinations `ST1` 30% / `ST2` 30% / `TE` 40%).
+- `src/lib/grading/transmutation.ts`, `src/lib/grading/presets.ts`, `src/lib/grading/calculator.ts`, `src/lib/grading/index.ts` — Switched fully to the official **2026 Revised K–12 Trimester (`2026_v1.0`)** transmutation table (`70.00–71.17 → 75`, `99.50–100 → 100`, `0.00–4.67 → 60`), added 2026 descriptors (`Advancing`, `Benchmarking`, `Connecting`, `Developing`, `Emerging`), replaced grading presets with the 3 official 2026 profiles (**Core 20/50/30**, **Applied 20/60/20**, **GMRC/Values Education Domain-Based 20/50/30**), added `getRecommendedPresetKey()` and `getStarterAssessmentsForClass()`, added sub-weight calculation support, and updated final grade averaging to 3 Terms.
+- `src/lib/export/fileDownload.ts` *(new)*, `src/lib/export/depedExcel.ts`, `src/lib/export/backup.ts` — Fixed iOS/iPadOS `.xlsx` and `.json` exports via native Web Share API (`navigator.share({ files })` when `navigator.canShare({ files })` is supported) with `<a download>` fallback and delayed `URL.revokeObjectURL` cleanup; updated `.xlsx` workbook structure to 2026 Trimester sheets (`TERM 1`, `TERM 2`, `TERM 3`, `FINAL GRADES` with `DESCRIPTOR` & `REMARKS`, and `HELPER`).
+- `src/db/repositories.ts`, `src/lib/ai/types.ts`, `src/lib/ai/visionScanner.ts`, `src/pages/SmartScanPage.tsx` — Added `renumberStudentsAlphabetically()` called automatically on student add/bulk-add/update/delete (`1..N` combined A–Z by Last Name, First Name); updated Vision AI prompt/parser and Smart Scan queue handler to extract handwritten/printed `studentNumber` and auto-match students locally (preserving RA 10173 zero-PII guarantees).
+- `src/components/GradeLevelOnboardingModal.tsx` *(new)*, `src/App.tsx`, `src/pages/ClassesPage.tsx` — Added non-skippable 2-step Grade Level Setup modal right after Legal Acceptance (Elementary G1–6 / Junior High G7–10 / Both → multi-select specific grades), defaulted class creation grade to the teacher's selected grades, auto-selected the recommended 2026 grading preset on subject entry, and auto-seeded age-appropriate starter assessments (`WW 1–3`, `PT 1–3`, `ST1`, `ST2`, `TE`) across Terms 1–3 on class creation.
+- `src/lib/curriculum/melcsPresets.ts`, `src/components/Layout.tsx`, `src/lib/insights/analyzer.ts`, `src/pages/AnswerKeysPage.tsx`, `src/pages/ClassRecordPage.tsx`, `src/pages/CurriculumPage.tsx`, `src/pages/InsightsPage.tsx` — Switched quarter arrays to 3 Terms (`[1, 2, 3]`) and added Revised K–12 (MATATAG 2026) learning area matching (`Makabansa`, `Reading & Literacy`, `Language`, `GMRC / Values Education`).
+- `src/db/__tests__/database.test.ts`, `src/lib/curriculum/__tests__/curriculum.test.ts`, `src/lib/export/__tests__/export.test.ts`, `src/lib/grading/__tests__/grading.test.ts`, `src/lib/insights/__tests__/insights.test.ts` — Updated test suites for 2026 Revised K–12 Trimester transmutation, presets, Excel sheet names, and alphabetical student numbering (all 52/52 passing).
+
 ---
 
 # Failed Attempts
@@ -95,10 +104,16 @@ Build **GuroHelper**, a 100% local-first, mobile-friendly teacher productivity P
 ---
 
 # Next Step
-1. **Real-Device Android Testing** on `https://guro-helper.vercel.app`:
-   - Install PWA via Chrome (**⋮ → Install app**), verify offline reload in Airplane Mode, test Smart Scan camera capture (OMR & Vision AI) over HTTPS, and verify DepEd `.xlsx` export.
-2. **Optional Commit of `docs/HANDOFF.md`** when starting the next session.
-3. **v1.1 Enhancement (Deferred):** See **Possible Future Features** below.
+1. **Real-Device iOS & Android Testing** on `https://guro-helper.vercel.app` (after Vercel deploys `1d52194d`):
+   - Verify iOS Safari `.xlsx` and `.json` exports open the native iOS Share Sheet ("Save to Files" / AirDrop / Open in Excel).
+   - Verify first-launch flow: Legal Acceptance → non-skippable 2-step Grade Level Setup → Class creation with automatic 2026 preset + starter Term 1–3 assessments.
+   - Verify alphabetical student numbering (`1..N`) and Vision AI automatic student number matching on handwritten papers.
+2. **Polish Follow-Ups (Next Session):**
+   - Add a **Grade Level Preferences** editor section inside `src/pages/SettingsPage.tsx` so teachers can change their selected grade levels after initial onboarding.
+   - Audit and update remaining UI copy labels from "Quarter / Q1–Q3 / MELCs" to **"Term / Term 1–3 / Revised K–12 (MATATAG 2026)"** across `Layout.tsx`, `ClassRecordPage.tsx`, `CurriculumPage.tsx`, `InsightsPage.tsx`, `HomePage.tsx`, and `ClassesPage.tsx`, plus ensure student `#` badge is prominently shown in Roster & Class Record.
+   - Add a Dexie migration/re-seed path for existing browsers that already have old DO 8 s. 2015 presets cached in IndexedDB (and migrate any existing `activeQuarter: 4` to `3`).
+3. **Optional Commit of `docs/HANDOFF.md`** if you want the updated handoff tracked on `main`.
+4. **v1.1 Enhancement (Deferred):** See **Possible Future Features** below.
 
 ---
 

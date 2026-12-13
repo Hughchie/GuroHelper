@@ -99,7 +99,7 @@ export function LegalAcceptanceModal() {
                 <span className="font-semibold text-slate-900 dark:text-[#F4F4F5]">
                   Teacher Verifies All Grades:
                 </span>{' '}
-                GuroHelper helps compute DepEd Order No. 8, s. 2015 and custom grades,
+                GuroHelper helps compute DepEd Order No. 015, s. 2026 and custom grades,
                 and you always verify final marks before official submission.
               </div>
             </li>

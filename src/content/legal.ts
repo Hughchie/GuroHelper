@@ -1,7 +1,7 @@
 export const LEGAL_VERSION = '1.0.0';
 
 export const NON_AFFILIATION_DISCLAIMER =
-  'GuroHelper is an independent teacher productivity tool compatible with DepEd Order No. 8, s. 2015 grading guidelines. Not officially affiliated with, endorsed by, or sponsored by the Department of Education (DepEd).';
+  'GuroHelper is an independent teacher productivity tool compatible with DepEd Order No. 015, s. 2026 grading guidelines. Not officially affiliated with, endorsed by, or sponsored by the Department of Education (DepEd).';
 
 export const EULA_SECTIONS: ReadonlyArray<{ title: string; body: string }> = [
   {
@@ -10,7 +10,7 @@ export const EULA_SECTIONS: ReadonlyArray<{ title: string; body: string }> = [
   },
   {
     title: '2. "As-Is" Provision & Limitation of Liability',
-    body: 'GuroHelper is provided on an "as-is" and "as-available" basis without warranties of any kind, whether express or implied. While reasonable care has been taken to implement DepEd Order No. 8, s. 2015 transmutation tables and grading formulas accurately, the authors and contributors shall not be liable for any direct, indirect, incidental, or consequential damages arising from calculation errors, browser storage loss, device failure, or unverified grade submissions.',
+    body: 'GuroHelper is provided on an "as-is" and "as-available" basis without warranties of any kind, whether express or implied. While reasonable care has been taken to implement DepEd Order No. 015, s. 2026 transmutation tables and grading formulas accurately, the authors and contributors shall not be liable for any direct, indirect, incidental, or consequential damages arising from calculation errors, browser storage loss, device failure, or unverified grade submissions.',
   },
   {
     title: '3. Teacher Content Ownership',
@@ -41,7 +41,7 @@ export const PRIVACY_POLICY_SECTIONS: ReadonlyArray<{ title: string; body: strin
   },
   {
     title: '4. Optional Opt-In BYOK AI with Automatic Name & LRN Stripping',
-    body: 'Optional AI features (handwritten paper Vision AI scanning and personalized SF9 narrative remark drafting) require your explicit opt-in consent and your own Bring-Your-Own-Key (BYOK) provider credentials. Calls go directly from your browser to your selected AI provider; GuroHelper automatically strips student names and LRNs before sending metrics, covers paper headers with a Privacy Header Mask, and excludes your API key from exported JSON backups.',
+    body: 'Optional AI features (handwritten paper Vision AI scanning and personalized SF9 narrative remark drafting) require your explicit opt-in consent and your own Bring-Your-Own-Key (BYOK) provider credentials. Calls go directly from your browser to your selected AI provider; GuroHelper automatically strips student names and LRNs before sending metrics, covers paper headers with a Privacy Header Mask, and excludes your API key from exported JSON backups. In alignment with DepEd Order No. 3, s. 2026 and DO 015, s. 2026, AI is strictly assistive—never use AI to determine Final Grades, validate all AI-drafted outputs before use, and disclose AI assistance where required.',
   },
   {
     title: '5. One-Click Permanent Local Data Deletion',

@@ -20,10 +20,10 @@ export type RiskLevel = 'critical' | 'watch' | 'on_track' | 'no_data';
 
 export type GradeDistributionBand =
   | '90–100'
-  | '85–89'
-  | '80–84'
+  | '80–89'
   | '75–79'
-  | '< 75'
+  | '65–74'
+  | '< 65'
   | 'No Scores';
 
 export interface GradeDistributionBucket {
@@ -174,10 +174,10 @@ const RISK_PRIORITY: Record<RiskLevel, number> = {
 
 const GRADE_BAND_ORDER: GradeDistributionBand[] = [
   '90–100',
-  '85–89',
-  '80–84',
+  '80–89',
   '75–79',
-  '< 75',
+  '65–74',
+  '< 65',
   'No Scores',
 ];
 
@@ -196,10 +196,10 @@ function compareStudentsAlphabetically(a: Student, b: Student): number {
 function getGradeBand(transmutedGrade: number | null): GradeDistributionBand {
   if (transmutedGrade === null) return 'No Scores';
   if (transmutedGrade >= 90) return '90–100';
-  if (transmutedGrade >= 85) return '85–89';
-  if (transmutedGrade >= 80) return '80–84';
+  if (transmutedGrade >= 80) return '80–89';
   if (transmutedGrade >= 75) return '75–79';
-  return '< 75';
+  if (transmutedGrade >= 65) return '65–74';
+  return '< 65';
 }
 
 function deduplicateScanItemsForAnswerKey(
@@ -271,7 +271,7 @@ function formatAssessmentTitleList(assessments: Assessment[]): string {
 
 /**
  * Computes deterministic early-warning risk levels, grade distributions,
- * category performance, and Q1-Q4 trends for every active student in a class.
+ * category performance, and T1-T3 trends for every active student in a class.
  */
 export function computeClassInsights(
   input: ComputeClassInsightsInput,
@@ -451,11 +451,11 @@ export function computeClassInsights(
     const reasons: string[] = [];
     if (isBelowPassing && transmuted !== null) {
       reasons.push(
-        `Quarter grade (${transmuted}) is below passing (${profile.passingGrade}).`,
+        `Term grade (${transmuted}) is below passing (${profile.passingGrade}).`,
       );
     } else if (isNearPassing && transmuted !== null) {
       reasons.push(
-        `Quarter grade (${transmuted}) is within 5 points of passing (${profile.passingGrade}).`,
+        `Term grade (${transmuted}) is within 5 points of passing (${profile.passingGrade}).`,
       );
     }
 
@@ -469,7 +469,7 @@ export function computeClassInsights(
 
     if (isHighMissingRatio && missingCount === 1) {
       reasons.push(
-        `Missing ${Math.round(missingRatio * 100)}% of quarter tasks.`,
+        `Missing ${Math.round(missingRatio * 100)}% of term tasks.`,
       );
     }
 
@@ -482,7 +482,7 @@ export function computeClassInsights(
     if (hasQuarterDrop && previousQuarterDelta !== null && transmuted !== null) {
       const prevQuarter = (quarter - 1) as Quarter;
       reasons.push(
-        `Dropped ${Math.abs(previousQuarterDelta)} pts from Q${prevQuarter} (${quarterTrend[prevQuarter]} → ${transmuted}).`,
+        `Dropped ${Math.abs(previousQuarterDelta)} pts from T${prevQuarter} (${quarterTrend[prevQuarter]} → ${transmuted}).`,
       );
     }
 
@@ -975,10 +975,10 @@ export function generateStudentRemark(
   // English remarks
   if (row.riskLevel === 'no_data' || grade === null) {
     if (tone === 'concise') {
-      return `Insufficient recorded scores${subjectSuffixEn} for this quarter.`;
+      return `Insufficient recorded scores${subjectSuffixEn} for this term.`;
     }
     if (tone === 'formal') {
-      return `${firstName} has insufficient recorded assessment scores${subjectSuffixEn} to evaluate quarterly progress at this time.`;
+      return `${firstName} has insufficient recorded assessment scores${subjectSuffixEn} to evaluate term progress at this time.`;
     }
     return `${firstName} does not have enough recorded scores${subjectSuffixEn} yet; we look forward to seeing active participation in upcoming tasks.`;
   }
@@ -1022,20 +1022,21 @@ export function generateStudentRemark(
   }
 
   // on_track (English)
-  const isHighHonor = grade >= 90;
+  const isAdvancing = grade >= 90;
+  const descriptor = isAdvancing ? 'Advancing' : grade >= 80 ? 'Benchmarking' : 'Connecting';
   const strengthNote = strongest ? ` Demonstrates strong performance in ${strongest.name}.` : '';
 
   if (tone === 'concise') {
-    return isHighHonor
-      ? `Outstanding performance${subjectSuffixEn} (${grade}).`
-      : `Consistent, satisfactory progress${subjectSuffixEn} (${grade}).`;
+    return isAdvancing
+      ? `Advancing performance${subjectSuffixEn} (${grade}).`
+      : `${descriptor} progress${subjectSuffixEn} (${grade}).`;
   }
   if (tone === 'formal') {
-    return isHighHonor
-      ? `${firstName} exhibits exemplary mastery${subjectSuffixEn} with a grade of ${grade}.${strengthNote}`
-      : `${firstName} demonstrates satisfactory progress${subjectSuffixEn} with a grade of ${grade}.${strengthNote}`;
+    return isAdvancing
+      ? `${firstName} demonstrates Advancing proficiency${subjectSuffixEn} with a grade of ${grade}.${strengthNote}`
+      : `${firstName} demonstrates ${descriptor} proficiency${subjectSuffixEn} with a grade of ${grade}.${strengthNote}`;
   }
-  return isHighHonor
-    ? `${firstName} shows outstanding dedication and mastery${subjectSuffixEn} (grade: ${grade})!${strengthNote} Keep up the inspiring work.`
-    : `${firstName} is making steady, positive progress${subjectSuffixEn} (grade: ${grade}).${strengthNote} Keep up the good habits!`;
+  return isAdvancing
+    ? `${firstName} shows Advancing dedication and mastery${subjectSuffixEn} (grade: ${grade})!${strengthNote} Keep up the inspiring work.`
+    : `${firstName} is making steady, ${descriptor.toLowerCase()} progress${subjectSuffixEn} (grade: ${grade}).${strengthNote} Keep up the good habits!`;
 }

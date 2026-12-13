@@ -122,11 +122,22 @@ export function transmuteCustom(initialGrade: number, brackets: GradeBracket[]):
 
 /**
  * Applies the grading profile's configured transmutation strategy.
+ * - `deped`: DO 015, s. 2026 Adjusted Transmutation Table (SY 2026–2027, 70.00 -> 75, floor 60)
+ * - `zero_based`: DO 015, s. 2026 Zero-Based Grading (SY 2027–2028+, rounded IG, floor 60)
+ * - `custom`: User-defined descending score brackets
+ * - `none`: Direct percentage rounded to 2 decimal places
  */
 export function applyTransmutation(initialGrade: number, profile: GradingProfile): number {
   switch (profile.transmutationMode) {
     case 'deped':
       return transmuteDepEd(initialGrade);
+    case 'zero_based': {
+      if (!Number.isFinite(initialGrade)) {
+        return 60;
+      }
+      const clamped = Math.min(100, Math.max(0, initialGrade));
+      return Math.max(60, Math.round(clamped));
+    }
     case 'custom':
       return transmuteCustom(initialGrade, profile.customBrackets ?? []);
     case 'none':

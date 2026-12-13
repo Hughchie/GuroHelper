@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useResetModalScroll } from '../lib/hooks/useAutoScrollIntoView';
 import {
   AlertTriangle,
   Calculator,
@@ -24,7 +25,7 @@ export interface CustomFormulaEditorValue {
   mode: 'weighted' | 'points' | 'expression';
   categories: GradingCategory[];
   formulaExpression?: string;
-  transmutationMode: 'deped' | 'none' | 'custom';
+  transmutationMode: 'deped' | 'zero_based' | 'none' | 'custom';
   customBrackets?: GradeBracket[];
   passingGrade: number;
 }
@@ -46,9 +47,9 @@ const COLOR_PRESETS = [
 ];
 
 const DEFAULT_CATEGORIES: GradingCategory[] = [
-  { id: 'cat-ww', code: 'WW', name: 'Written Works', weight: 30, color: '#0038A8' },
+  { id: 'cat-ww', code: 'WW', name: 'Written Works', weight: 20, color: '#0038A8' },
   { id: 'cat-pt', code: 'PT', name: 'Performance Tasks', weight: 50, color: '#15803D' },
-  { id: 'cat-qa', code: 'QA', name: 'Quarterly Assessment', weight: 20, color: '#D97706' },
+  { id: 'cat-te', code: 'TE', name: 'Term Exam', weight: 30, color: '#D97706' },
 ];
 
 const DEFAULT_CUSTOM_BRACKETS: GradeBracket[] = [
@@ -101,7 +102,7 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
       .join(' + ');
   });
   const [transmutationMode, setTransmutationMode] = useState<
-    'deped' | 'none' | 'custom'
+    'deped' | 'zero_based' | 'none' | 'custom'
   >(initialProfile?.transmutationMode ?? 'deped');
   const [customBrackets, setCustomBrackets] = useState<GradeBracket[]>(() => {
     if (initialProfile?.customBrackets && initialProfile.customBrackets.length > 0) {
@@ -123,6 +124,10 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
 
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const modalBodyRef = useResetModalScroll<HTMLFormElement>(
+    true,
+    initialProfile?.id ?? (isEditingExisting ? 'edit' : 'new'),
+  );
 
   const totalWeight = useMemo(
     () => categories.reduce((sum, cat) => sum + (Number.isFinite(cat.weight) ? cat.weight : 0), 0),
@@ -431,7 +436,7 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 space-y-6 overflow-y-auto overscroll-y-contain p-4 sm:p-5">
+        <form ref={modalBodyRef} onSubmit={handleSubmit} className="flex-1 space-y-6 overflow-y-auto overscroll-y-contain p-4 sm:p-5">
           {submitError && (
             <div className="flex items-start gap-2.5 rounded-xl border border-[#CE1126]/30 bg-[#FEF2F2] p-3.5 text-sm text-[#CE1126] dark:border-red-500/25 dark:bg-red-500/10 dark:text-[#F87171]">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -447,6 +452,7 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
               </label>
               <input
                 type="text"
+                autoFocus
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g., Grade 7 Science Custom"
@@ -763,17 +769,22 @@ export const CustomFormulaEditor: React.FC<CustomFormulaEditorProps> = ({
                 Choose how the Initial Grade (0–100) converts into the final Transmuted Grade on the report card.
               </p>
             </div>
-            <div className="grid gap-2.5 sm:grid-cols-3">
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 {
                   id: 'deped' as const,
-                  title: 'DepEd Table',
-                  desc: 'DepEd Order No. 8, s. 2015 (60–100 scale)',
+                  title: 'DepEd Adjusted Table',
+                  desc: 'DO 015, s. 2026 (SY 2026–2027 default, 70 → 75)',
+                },
+                {
+                  id: 'zero_based' as const,
+                  title: 'Zero-Based Grading',
+                  desc: 'DO 015, s. 2026 (SY 2027–2028+, rounded IG, min 60)',
                 },
                 {
                   id: 'none' as const,
                   title: 'Direct Percentage',
-                  desc: 'No transmutation (rounds initial grade)',
+                  desc: 'No transmutation (exact 2-decimal initial grade)',
                 },
                 {
                   id: 'custom' as const,

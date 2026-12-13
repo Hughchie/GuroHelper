@@ -75,7 +75,7 @@ export interface GradingProfile extends BaseEntity {
   mode: 'weighted' | 'points' | 'expression';
   categories: GradingCategory[];
   formulaExpression?: string;
-  transmutationMode: 'deped' | 'none' | 'custom';
+  transmutationMode: 'deped' | 'zero_based' | 'none' | 'custom';
   customBrackets?: GradeBracket[];
   passingGrade: number;
 }

@@ -8,7 +8,7 @@ import {
   DEPED_TRANSMUTATION_TABLE,
   getGradeDescriptor,
 } from '../grading';
-import { saveOrShareFile } from './fileDownload';
+import { saveOrShareFile, type SaveOrShareStatus } from './fileDownload';
 import type {
   Assessment,
   ClassSection,
@@ -816,10 +816,37 @@ function buildQuarterSheet(
         totalCell.alignment = { vertical: 'middle', horizontal: 'right' };
         totalCell.border = THIN_BORDER;
 
-        // Category PS
+        // Category PS (supports sub-weighted items like DO 015 Examinations: ST1=30%, ST2=30%, TE=40%)
+        const hasSubWeights = layout.assessments.some(
+          (a) => typeof a.subWeight === 'number' && a.subWeight > 0,
+        );
+        let psFormula: string;
+        if (hasSubWeights && layout.hasRealAssessments) {
+          const numParts: string[] = [];
+          const denParts: string[] = [];
+          layout.assessments.forEach((assessment, aIdx) => {
+            const sw = assessment.subWeight ?? 0;
+            if (sw <= 0 || assessment.totalPoints <= 0) return;
+            const colLetter = colIndexToLetter(layout.startCol + aIdx);
+            const cellRef = `${colLetter}${r}`;
+            const hpsRef = `${colLetter}$10`;
+            numParts.push(`IF(ISNUMBER(${cellRef}),(${cellRef}/${hpsRef})*100*${sw},0)`);
+            denParts.push(`IF(ISNUMBER(${cellRef}),${sw},0)`);
+          });
+          if (denParts.length > 0) {
+            const denExpr = denParts.join('+');
+            const numExpr = numParts.join('+');
+            psFormula = `IF((${denExpr})>0,(${numExpr})/(${denExpr}),"")`;
+          } else {
+            psFormula = `IF(${sumIfDenom}>0,(${layout.totalColLetter}${r}/${sumIfDenom})*100,"")`;
+          }
+        } else {
+          psFormula = `IF(${sumIfDenom}>0,(${layout.totalColLetter}${r}/${sumIfDenom})*100,"")`;
+        }
+
         const psCell = sheet.getCell(r, layout.psCol);
         psCell.value = {
-          formula: `IF(${sumIfDenom}>0,(${layout.totalColLetter}${r}/${sumIfDenom})*100,"")`,
+          formula: psFormula,
           result: hasCatScores ? roundToTwoDecimals(catRes.ps) : '',
         };
         psCell.numFmt = '0.00';
@@ -911,6 +938,8 @@ function buildQuarterSheet(
 
       if (gradingProfile.transmutationMode === 'deped') {
         qgFormula = `IF(${igRef}="","",VLOOKUP(ROUND(MIN(100,MAX(0,${igRef})),2),HELPER!$A$3:$C$43,3,TRUE))`;
+      } else if (gradingProfile.transmutationMode === 'zero_based') {
+        qgFormula = `IF(${igRef}="","",MAX(60,ROUND(MIN(100,MAX(0,${igRef})),0)))`;
       } else if (
         gradingProfile.transmutationMode === 'custom' &&
         (gradingProfile.customBrackets?.length ?? 0) > 0 &&
@@ -1209,7 +1238,7 @@ function buildSummarySheet(
 
 /**
  * Builds the complete DepEd-compatible E-Class Record ExcelJS workbook with
- * Q1–Q4, Summary, and Transmutation worksheets and live Excel formulas.
+ * Term 1–3, Summary, and Transmutation worksheets and live Excel formulas.
  */
 export async function buildDepEdWorkbook(data: DepEdExportData): Promise<ExcelJS.Workbook> {
   const ExcelJSModule = await getExcelJS();
@@ -1234,7 +1263,7 @@ export async function buildDepEdWorkbook(data: DepEdExportData): Promise<ExcelJS
     }
   }
 
-  // Create worksheets in exact display order: Q1, Q2, Q3, Q4, Summary, Transmutation
+  // Create worksheets in exact display order: TERM 1, TERM 2, TERM 3, FINAL GRADES, HELPER
   const customBracketsCount =
     data.gradingProfile.transmutationMode === 'custom'
       ? (data.gradingProfile.customBrackets?.length ?? 0)
@@ -1269,25 +1298,32 @@ export async function generateDepEdXlsxBuffer(data: DepEdExportData): Promise<Ar
   return buffer as ArrayBuffer;
 }
 
+export interface ExportWorkbookResult {
+  filename: string;
+  status: SaveOrShareStatus;
+}
+
 /**
  * Generates and triggers browser download (or iOS Share Sheet) of the 2026 Revised K-12 E-Class Record .xlsx workbook.
  */
-export async function downloadDepEdWorkbook(data: DepEdExportData): Promise<string> {
+export async function downloadDepEdWorkbook(data: DepEdExportData): Promise<ExportWorkbookResult> {
   const buffer = await generateDepEdXlsxBuffer(data);
   const filename = buildExportFilename(data.classSection);
   const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   const blob = new Blob([buffer], { type: mimeType });
-  await saveOrShareFile(blob, filename, mimeType);
-  return filename;
+  const status = await saveOrShareFile(blob, filename, mimeType);
+  return { filename, status };
 }
 
 /**
  * Loads class data from Dexie, downloads the DepEd .xlsx workbook, and records
  * `lastExportedAt` in AppSettings so the Home setup checklist marks Step 4 done.
  */
-export async function exportClassToXlsx(classId: string): Promise<string> {
+export async function exportClassToXlsx(classId: string): Promise<ExportWorkbookResult> {
   const data = await loadClassExportData(classId);
-  const filename = await downloadDepEdWorkbook(data);
-  await updateSettings({ lastExportedAt: new Date().toISOString() });
-  return filename;
+  const result = await downloadDepEdWorkbook(data);
+  if (result.status !== 'cancelled') {
+    await updateSettings({ lastExportedAt: new Date().toISOString() });
+  }
+  return result;
 }

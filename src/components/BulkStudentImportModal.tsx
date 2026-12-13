@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, FileSpreadsheet, Upload, Users, X } from 'lucide-react';
 import { bulkAddStudents, type BulkStudentItem } from '../db/repositories';
+import { useResetModalScroll } from '../lib/hooks/useAutoScrollIntoView';
 import type { Gender } from '../types/models';
 
 export interface BulkStudentImportModalProps {
@@ -396,6 +397,7 @@ export function BulkStudentImportModal({
   const [femaleText, setFemaleText] = useState('');
   const [isImporting, setIsImporting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const bodyScrollRef = useResetModalScroll<HTMLDivElement>(isOpen, classId);
 
   const parsedRows = useMemo<ParsedStudentRow[]>(() => {
     if (mode === 'mixed') {
@@ -493,7 +495,7 @@ export function BulkStudentImportModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto overscroll-y-contain p-4 sm:p-6">
+        <div ref={bodyScrollRef} className="flex-1 overflow-y-auto overscroll-y-contain p-4 sm:p-6">
           {/* Mode Switcher */}
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="inline-flex rounded-xl border border-slate-200/60 bg-[#F8FAFC] p-1 dark:border-white/[0.06] dark:bg-[#111114]/90">

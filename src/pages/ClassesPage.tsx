@@ -30,6 +30,10 @@ import { getRecommendedPresetKey, getStarterAssessmentsForClass } from '../lib/g
 import { PageGuide, GuideToggleButton } from '../components/PageGuide';
 import { EmptyState } from '../components/EmptyState';
 import { BulkStudentImportModal } from '../components/BulkStudentImportModal';
+import {
+  useAutoScrollIntoView,
+  useResetModalScroll,
+} from '../lib/hooks/useAutoScrollIntoView';
 import type {
   ClassSection,
   Gender,
@@ -155,6 +159,15 @@ export function ClassesPage() {
 
   // Edit Student modal
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
+  const addStudentFormRef = useAutoScrollIntoView<HTMLFormElement>(showAddStudentForm);
+  const classModalScrollRef = useResetModalScroll<HTMLDivElement>(
+    classModalOpen,
+    editingClass?.id ?? 'new',
+  );
+  const editStudentModalScrollRef = useResetModalScroll<HTMLDivElement>(
+    Boolean(editingStudent),
+    editingStudent?.id ?? null,
+  );
   const [editStudentForm, setEditStudentForm] = useState<StudentFormState>({
     lastName: '',
     firstName: '',
@@ -661,7 +674,7 @@ export function ClassesPage() {
                           Grade {selectedClass.gradeLevel} – {selectedClass.section}
                         </h2>
                         <span className="rounded-full border border-[#F59E0B]/40 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-[#D97706] tabular-nums dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-[#F59E0B]">
-                          Quarter {selectedClass.currentQuarter}
+                          Term {selectedClass.currentQuarter}
                         </span>
                       </div>
                       <p className="mt-0.5 text-sm text-slate-600 dark:text-[#A1A1AA]">
@@ -703,8 +716,9 @@ export function ClassesPage() {
                   {/* Add Single Student Inline Form */}
                   {showAddStudentForm && (
                     <form
+                      ref={addStudentFormRef}
                       onSubmit={handleAddStudent}
-                      className="mt-5 rounded-xl border border-blue-200/80 bg-[#F8FAFC] p-4 dark:border-white/[0.06] dark:bg-[#111114]/90"
+                      className="mt-5 scroll-mt-24 rounded-xl border border-blue-200/80 bg-[#F8FAFC] p-4 dark:border-white/[0.06] dark:bg-[#111114]/90"
                     >
                       <div className="mb-3 flex items-center justify-between">
                         <h3 className="text-sm font-bold text-[#0F2B5B] dark:text-[#F4F4F5]">
@@ -921,7 +935,10 @@ export function ClassesPage() {
           aria-modal="true"
           aria-labelledby="class-modal-title"
         >
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+          <div
+            ref={classModalScrollRef}
+            className="max-h-[92dvh] w-full max-w-lg overflow-y-auto overscroll-y-contain rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
+          >
             <div className="flex items-center justify-between border-b border-slate-200/60 bg-[#F8FAFC] px-5 py-4 dark:border-white/[0.06] dark:bg-white/[0.03]">
               <h2 id="class-modal-title" className="text-lg font-bold text-[#0F2B5B] dark:text-[#F4F4F5]">
                 {editingClass ? 'Edit Class Section' : 'Create New Class Section'}
@@ -1065,9 +1082,9 @@ export function ClassesPage() {
 
               <div>
                 <span className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-zinc-300">
-                  Active Quarter
+                  Active Term
                 </span>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   {QUARTERS.map((q) => (
                     <button
                       key={q}
@@ -1081,7 +1098,7 @@ export function ClassesPage() {
                           : 'border-slate-200/75 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08]'
                       }`}
                     >
-                      Q{q}
+                      T{q}
                     </button>
                   ))}
                 </div>
@@ -1163,7 +1180,10 @@ export function ClassesPage() {
           aria-modal="true"
           aria-labelledby="edit-student-title"
         >
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+          <div
+            ref={editStudentModalScrollRef}
+            className="max-h-[92dvh] w-full max-w-lg overflow-y-auto overscroll-y-contain rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
+          >
             <div className="flex items-center justify-between border-b border-slate-200/60 bg-[#F8FAFC] px-5 py-4 dark:border-white/[0.06] dark:bg-white/[0.03]">
               <h2 id="edit-student-title" className="text-lg font-bold text-[#0F2B5B] dark:text-[#F4F4F5]">
                 Edit Learner Details

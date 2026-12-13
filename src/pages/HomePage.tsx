@@ -277,10 +277,11 @@ export function HomePage() {
     setExportingClassId(classId);
     setExportFeedback(null);
     try {
-      const filename = await exportClassToXlsx(classId);
+      const { filename, status } = await exportClassToXlsx(classId);
+      if (status === 'cancelled') return;
       setExportFeedback({
         type: 'success',
-        message: `Downloaded ${filename} (Q1–Q4, Summary & Transmutation sheets).`,
+        message: `Downloaded ${filename} (Term 1–3, Final Grades & Helper sheets).`,
       });
       setTimeout(() => setExportFeedback(null), 5000);
     } catch (err) {
@@ -503,7 +504,7 @@ export function HomePage() {
         title="How Home & Class Overview Works"
         steps={[
           'Set up your classes and Male/Female student rosters under My Classes.',
-          'Tap Open Class Record on any class card to add Written Works, Performance Tasks, or Quarterly Exams.',
+          'Tap Open Class Record on any class card to add Written Works, Performance Tasks, or Term Exams.',
           'Monitor each class average and spot learners needing extra help right here on your dashboard.',
         ]}
       />
@@ -682,7 +683,7 @@ export function HomePage() {
                       </div>
 
                       <span className="inline-flex shrink-0 items-center rounded-full border border-[#F59E0B]/40 bg-amber-50 px-2.5 py-1 text-xs font-bold text-[#D97706] tabular-nums dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-[#F59E0B]">
-                        Q{quarter}
+                        T{quarter}
                       </span>
                     </div>
 
@@ -720,7 +721,7 @@ export function HomePage() {
                             : '—'}
                         </p>
                         <p className="text-[11px] text-slate-500 dark:text-[#A1A1AA]">
-                          Transmuted (Q{quarter})
+                          Transmuted (T{quarter})
                         </p>
                       </div>
                     </div>

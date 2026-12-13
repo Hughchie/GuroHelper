@@ -28,7 +28,7 @@ export interface StarterAssessmentTemplate {
 export const DEPED_PRESETS: ReadonlyArray<PresetBlueprint> = [
   {
     presetKey: 'revised-core-20-50-30',
-    name: 'Revised K-12 Core (Languages, Math, Science, AP)',
+    name: 'Revised K-12 Core (Languages, Math, Science, AP, Makabansa)',
     description: 'Written/Oral Works 20% • Performance Tasks 50% • Examinations 30%',
     categories: [
       { id: 'ww', code: 'WW', name: 'Written / Oral Works', weight: 20, color: '#0284c7' },
@@ -39,7 +39,7 @@ export const DEPED_PRESETS: ReadonlyArray<PresetBlueprint> = [
   },
   {
     presetKey: 'revised-applied-20-60-20',
-    name: 'Revised K-12 Applied (EPP / TLE, MAPEH, Makabansa)',
+    name: 'Revised K-12 Applied (EPP / TLE, MAPEH)',
     description: 'Written/Oral Works 20% • Performance Tasks 60% • Examinations 20%',
     categories: [
       { id: 'ww', code: 'WW', name: 'Written / Oral Works', weight: 20, color: '#0284c7' },
@@ -105,8 +105,7 @@ export function getRecommendedPresetKey(subject: string, _gradeLevel?: number): 
     s.includes('music') ||
     s.includes('arts') ||
     s.includes('pe') ||
-    s.includes('health') ||
-    s.includes('makabansa')
+    s.includes('health')
   ) {
     return 'revised-applied-20-60-20';
   }
@@ -116,8 +115,8 @@ export function getRecommendedPresetKey(subject: string, _gradeLevel?: number): 
 /**
  * Generates age-appropriate starter assessments per term for a class based on grade level & grading profile.
  * - G1-G3 (Early Elementary): WW=10 pts, PT=20 pts, ST=15 pts, TE=30 pts
- * - G4-G6 (Upper Elementary): WW=15 pts, PT=25 pts, ST=25 pts, TE=40 pts
- * - G7-G10 (Junior High):     WW=20 pts, PT=30 pts, ST=30 pts, TE=50 pts
+ * - G4-G6 (Upper Elementary): WW=15 pts, PT=25 pts, ST=20 pts, TE=40 pts (ST <= half of TE)
+ * - G7-G10 (Junior High):     WW=20 pts, PT=30 pts, ST=25 pts, TE=50 pts (ST <= half of TE)
  */
 export function getStarterAssessmentsForClass(
   gradeLevel: number,
@@ -128,7 +127,7 @@ export function getStarterAssessmentsForClass(
 
   const wwPts = isEarlyElem ? 10 : isUpperElem ? 15 : 20;
   const ptPts = isEarlyElem ? 20 : isUpperElem ? 25 : 30;
-  const stPts = isEarlyElem ? 15 : isUpperElem ? 25 : 30;
+  const stPts = isEarlyElem ? 15 : isUpperElem ? 20 : 25;
   const tePts = isEarlyElem ? 30 : isUpperElem ? 40 : 50;
 
   const templates: StarterAssessmentTemplate[] = [];

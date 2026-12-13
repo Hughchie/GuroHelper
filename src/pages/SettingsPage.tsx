@@ -314,7 +314,8 @@ export function SettingsPage() {
     setExportingBackup(true);
     setBackupNotice(null);
     try {
-      const { filename } = await downloadJsonBackup();
+      const { filename, status } = await downloadJsonBackup();
+      if (status === 'cancelled') return;
       setBackupNotice({
         type: 'success',
         message: `Backup saved as ${filename}. Keep it in a safe folder or drive.`,
@@ -703,7 +704,7 @@ export function SettingsPage() {
                 DepEd Presets &amp; Custom Grading Formulas
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-[#A1A1AA]">
-                Use official DepEd Order No. 8, s. 2015 Grades 1–10 presets or create your own formula.
+                Use official DepEd Order No. 015, s. 2026 Grades 1–10 presets or create your own formula.
               </p>
             </div>
             <button
@@ -732,7 +733,7 @@ export function SettingsPage() {
           {/* DepEd Presets */}
           <div className="space-y-3">
             <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
-              DepEd Grades 1–10 Official Presets (DO 8, s. 2015)
+              DepEd Grades 1–10 Official Presets (DO 015, s. 2026)
             </h3>
             <div className="grid gap-4 md:grid-cols-3">
               {presets.map((preset) => (
@@ -824,10 +825,12 @@ export function SettingsPage() {
                         Transmutation:{' '}
                         <strong className="text-slate-700 dark:text-zinc-200">
                           {profile.transmutationMode === 'deped'
-                            ? 'DepEd Table'
-                            : profile.transmutationMode === 'none'
-                              ? 'Direct %'
-                              : 'Custom Brackets'}
+                            ? 'DO 015 Adjusted Table'
+                            : profile.transmutationMode === 'zero_based'
+                              ? 'Zero-Based (Min 60)'
+                              : profile.transmutationMode === 'none'
+                                ? 'Direct %'
+                                : 'Custom Brackets'}
                         </strong>{' '}
                         · Passing:{' '}
                         <strong className="tabular-nums text-slate-700 dark:text-zinc-200">
@@ -900,7 +903,7 @@ export function SettingsPage() {
             )}
           </div>
 
-          {/* Collapsible DepEd Order No. 8, s. 2015 Transmutation Table Viewer */}
+          {/* Collapsible DepEd Order No. 015, s. 2026 Transmutation Table Viewer */}
           <div className="overflow-hidden rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
             <button
               type="button"
@@ -909,10 +912,10 @@ export function SettingsPage() {
             >
               <div>
                 <div className="text-sm font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
-                  DepEd Order No. 8, s. 2015 Transmutation Table (Reference)
+                  DepEd Order No. 015, s. 2026 Adjusted Transmutation Table (SY 2026–2027)
                 </div>
                 <div className="text-xs text-slate-500 dark:text-[#A1A1AA]">
-                  41 brackets converting Initial Grade (0.00–100.00) to Transmuted Grade (60–100).
+                  41 brackets converting Initial Grade (0.00–100.00) to Term Grade (60–100). Passing Initial Grade is 70.00 → 75.
                 </div>
               </div>
               {showTransmutationTable ? (

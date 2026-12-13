@@ -58,6 +58,7 @@ import {
 } from '../lib/omr';
 import { EmptyState } from '../components/EmptyState';
 import { GuideToggleButton, PageGuide } from '../components/PageGuide';
+import { useAutoScrollIntoView } from '../lib/hooks/useAutoScrollIntoView';
 import type {
   AnswerKey,
   AnswerKeyItem,
@@ -393,7 +394,7 @@ function QuickCreateAssessmentModal({
         <div className="flex items-center justify-between border-b border-slate-200/60 bg-[#0F2B5B] px-5 py-4 text-white dark:border-white/[0.07]">
           <div>
             <h2 id="quick-assessment-title" className="text-base font-semibold">
-              Create Quarter {quarter} Assessment
+              Create Term {quarter} Assessment
             </h2>
             <p className="text-xs text-blue-100">
               Adds directly to your Class Record for syncing scanned scores.
@@ -454,7 +455,7 @@ function QuickCreateAssessmentModal({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., WW #1: Quarter Quiz"
+              placeholder="e.g., WW #1: Term Quiz"
               autoFocus
               className={INPUT_CLASS}
             />
@@ -673,6 +674,11 @@ export function SmartScanPage() {
   const [visionCameraOpen, setVisionCameraOpen] = useState(false);
   const [visionCameraState, setVisionCameraState] = useState<'idle' | 'starting' | 'active' | 'error'>('idle');
   const [visionCameraError, setVisionCameraError] = useState<string | null>(null);
+  const visionCameraPaneRef = useAutoScrollIntoView<HTMLDivElement>(visionCameraOpen, {
+    autoFocus: false,
+    block: 'nearest',
+  });
+  const paperInspectorRef = useRef<HTMLElement | null>(null);
 
   const stopVisionCameraStream = useCallback(() => {
     if (visionStreamRef.current) {
@@ -1995,7 +2001,7 @@ export function SmartScanPage() {
         pageId="smart-scan"
         title="How Smart Scan works"
         steps={[
-          'Pick your Class, Quarter, Answer Key, and target Class Record Assessment.',
+          'Pick your Class, Term, Answer Key, and target Class Record Assessment.',
           'Snap printed OMR sheets continuously, upload photos in batch, or try a Sample OMR Sheet offline.',
           'Review flagged marks with 1-tap overrides and sync verified scores directly into your Class Record.',
         ]}
@@ -2078,12 +2084,12 @@ export function SmartScanPage() {
                 </select>
               </div>
 
-              {/* Active Quarter */}
+              {/* Active Term */}
               <div className="lg:col-span-3">
                 <span className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-zinc-400">
-                  Quarter
+                  Term
                 </span>
-                <div className="grid grid-cols-4 gap-1.5">
+                <div className="grid grid-cols-3 gap-1.5">
                   {QUARTERS.map((q) => {
                     const selected = activeQuarter === q;
                     return (
@@ -2097,7 +2103,7 @@ export function SmartScanPage() {
                             : 'border-slate-200/80 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111114] dark:text-zinc-300 dark:hover:bg-white/[0.06]'
                         }`}
                       >
-                        Q{q}
+                        T{q}
                       </button>
                     );
                   })}
@@ -2290,10 +2296,10 @@ export function SmartScanPage() {
               {!selectedAnswerKey ? (
                 <EmptyState
                   icon={<FileCheck2 className="h-7 w-7" aria-hidden="true" />}
-                  title={`No Answer Key for ${activeClass?.name ?? 'Class'} · Q${activeQuarter}`}
+                  title={`No Answer Key for ${activeClass?.name ?? 'Class'} · T${activeQuarter}`}
                   description={
                     otherQuarterKeyCount > 0
-                      ? `You have ${otherQuarterKeyCount} Answer Key${otherQuarterKeyCount === 1 ? '' : 's'} in another quarter. Switch quarters above or create a new Answer Key for Quarter ${activeQuarter}.`
+                      ? `You have ${otherQuarterKeyCount} Answer Key${otherQuarterKeyCount === 1 ? '' : 's'} in another term. Switch terms above or create a new Answer Key for Term ${activeQuarter}.`
                       : 'Create a Master Answer Key first so Smart Scan knows the item types, choices, and point values to grade offline.'
                   }
                   actionLabel="Create Answer Key"
@@ -2595,7 +2601,7 @@ export function SmartScanPage() {
               {!selectedAnswerKey ? (
                 <EmptyState
                   icon={<FileCheck2 className="h-7 w-7" aria-hidden="true" />}
-                  title={`No Answer Key for ${activeClass?.name ?? 'Class'} · Q${activeQuarter}`}
+                  title={`No Answer Key for ${activeClass?.name ?? 'Class'} · T${activeQuarter}`}
                   description="Create a Master Answer Key first so Vision AI knows the item numbers and question types while grading stays 100% deterministic on your device."
                   actionLabel="Create Answer Key"
                   onAction={() => navigate('/answer-keys')}
@@ -2726,7 +2732,10 @@ export function SmartScanPage() {
 
                     {/* Inline Live Camera Viewfinder for Vision AI */}
                     {visionCameraOpen && (
-                      <div className="space-y-3 rounded-2xl border border-slate-200/75 bg-slate-900 p-3 dark:border-white/[0.09] dark:bg-[#111114]">
+                      <div
+                        ref={visionCameraPaneRef}
+                        className="scroll-mt-24 space-y-3 rounded-2xl border border-slate-200/75 bg-slate-900 p-3 dark:border-white/[0.09] dark:bg-[#111114]"
+                      >
                         <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-black">
                           <video
                             ref={visionVideoRef}
@@ -2922,10 +2931,10 @@ export function SmartScanPage() {
               {!selectedAnswerKey ? (
                 <EmptyState
                   icon={<PenLine className="h-7 w-7" aria-hidden="true" />}
-                  title={`No Answer Key for ${activeClass?.name ?? 'Class'} · Q${activeQuarter}`}
+                  title={`No Answer Key for ${activeClass?.name ?? 'Class'} · T${activeQuarter}`}
                   description={
                     otherQuarterKeyCount > 0
-                      ? `You have ${otherQuarterKeyCount} Answer Key${otherQuarterKeyCount === 1 ? '' : 's'} in another quarter. Switch quarters above or create a new Answer Key for Quarter ${activeQuarter}.`
+                      ? `You have ${otherQuarterKeyCount} Answer Key${otherQuarterKeyCount === 1 ? '' : 's'} in another term. Switch terms above or create a new Answer Key for Term ${activeQuarter}.`
                       : 'Create a Master Answer Key first so Manual Entry knows the items, choices, and point values to auto-grade.'
                   }
                   actionLabel="Create Answer Key"
@@ -3482,13 +3491,21 @@ export function SmartScanPage() {
                         return (
                           <div
                             key={item.id}
-                            onClick={() => setSelectedQueueItemId(item.id)}
+                            onClick={() => {
+                              setSelectedQueueItemId(item.id);
+                              if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                                scrollToElement(paperInspectorRef.current);
+                              }
+                            }}
                             role="button"
                             tabIndex={0}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter' || e.key === ' ') {
                                 e.preventDefault();
                                 setSelectedQueueItemId(item.id);
+                                if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                                  scrollToElement(paperInspectorRef.current);
+                                }
                               }
                             }}
                             className={`cursor-pointer rounded-2xl border p-3.5 transition-all ${
@@ -3603,8 +3620,9 @@ export function SmartScanPage() {
 
                     {/* Paper Inspector */}
                     <section
+                      ref={paperInspectorRef}
                       aria-label="Paper Inspector"
-                      className={`${CARD_SURFACE_CLASS} p-4 sm:p-5 lg:sticky lg:top-6 lg:col-span-7`}
+                      className={`${CARD_SURFACE_CLASS} scroll-mt-24 p-4 sm:p-5 lg:sticky lg:top-6 lg:col-span-7`}
                     >
                       {!selectedQueueItem ? (
                         <div className="py-12 text-center text-sm text-slate-500 dark:text-zinc-400">

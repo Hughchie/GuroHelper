@@ -1,6 +1,6 @@
 import { createDefaultAiSettings, createDefaultAppSettings, db } from '../../db/database';
 import { DEFAULT_GRADING_PRESETS } from '../grading/presets';
-import { saveOrShareFile } from './fileDownload';
+import { saveOrShareFile, type SaveOrShareStatus } from './fileDownload';
 import type {
   AnswerKey,
   AppSettings,
@@ -217,6 +217,7 @@ export async function createBackupPayload(): Promise<GuroHelperBackup> {
 export async function downloadJsonBackup(): Promise<{
   filename: string;
   backup: GuroHelperBackup;
+  status: SaveOrShareStatus;
 }> {
   const backup = await createBackupPayload();
   const datePart = backup.exportedAt.slice(0, 10);
@@ -224,9 +225,9 @@ export async function downloadJsonBackup(): Promise<{
   const json = JSON.stringify(backup, null, 2);
   const blob = new Blob([json], { type: 'application/json' });
 
-  await saveOrShareFile(blob, filename, 'application/json');
+  const status = await saveOrShareFile(blob, filename, 'application/json');
 
-  return { filename, backup };
+  return { filename, backup, status };
 }
 
 /**

@@ -41,8 +41,8 @@ function roundToTwoDecimals(value: number): number {
 }
 
 /**
- * Computes a student's quarter grade breakdown, initial grade, and transmuted grade
- * for a given set of quarter assessments, submissions, and grading profile.
+ * Computes a student's term grade breakdown, initial grade, and transmuted grade
+ * for a given set of term assessments, submissions, and grading profile.
  */
 export function computeStudentQuarterGrade(
   studentId: string,
