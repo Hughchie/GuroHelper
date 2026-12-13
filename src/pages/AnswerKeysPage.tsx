@@ -44,7 +44,7 @@ import type {
   QuestionType,
 } from '../types/models';
 
-const QUARTERS: Quarter[] = [1, 2, 3, 4];
+const QUARTERS: Quarter[] = [1, 2, 3];
 const ITEM_COUNT_PRESETS = [10, 20, 25, 30, 50] as const;
 const MAX_ITEMS = 60;
 

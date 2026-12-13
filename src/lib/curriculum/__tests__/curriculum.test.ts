@@ -44,7 +44,7 @@ describe('Phase 4: Curriculum & Lessons (MELCs, DLL/DLP PDF, Dexie v3, Backup)',
       'MAPEH',
       'EPP / TLE',
     ];
-    const quarters: Quarter[] = [1, 2, 3, 4];
+    const quarters: Quarter[] = [1, 2, 3];
 
     it('provides 3–4 authentic starter MELCs across Grades 1–10 and Q1–Q4 for all core subjects', () => {
       for (const grade of [1, 4, 7, 10]) {

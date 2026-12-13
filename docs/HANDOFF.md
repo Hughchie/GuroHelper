@@ -11,13 +11,14 @@ Build **GuroHelper**, a 100% local-first, mobile-friendly teacher productivity P
 ---
 
 # Current State
-- **Phases 0, 1, 2, 3, 4, and 5 are complete and verified.**
+- **Phases 0–5, Option 3 (PWA/Deployment Prep), 6.1"/Android Responsiveness, and Vercel Production Deployment are complete and verified.**
+- **Live Production URL:** `https://guro-helper.vercel.app` (connected to `Hughchie/GuroHelper` branch `main`, auto-deploying on push; latest pushed commit `4a511d15`).
 - **UI Theme Updated:** Replaced stark true-black dark mode with **iBU Portal–inspired Filament Zinc Dark Mode** (`#09090B` canvas, `#18181B` cards/modals, `#111114` inner wells/inputs) and softly blended translucent borders (`border-white/[0.07]` in dark mode, `border-slate-200/65` in light mode) across all pages and components.
 - **All Automated Checks Passing:**
-  - `npx vitest run`: **7 test files, 52/52 tests passed** (`grading.test.ts`: 12, `insights.test.ts`: 6, `database.test.ts`: 3, `ai.test.ts`: 7, `curriculum.test.ts`: 6, `omr.test.ts`: 14, `export.test.ts`: 4).
+  - `npm test` (`vitest run`): **7 test files, 52/52 tests passed** (`grading.test.ts`: 12, `insights.test.ts`: 6, `database.test.ts`: 3, `ai.test.ts`: 7, `curriculum.test.ts`: 6, `omr.test.ts`: 14, `export.test.ts`: 4).
   - `npx tsc --noEmit` / `tsc -b`: **0 errors**.
-  - `npm run build`: **0 errors** (1900 modules transformed; `dist/sw.js` precached 13 entries / 3383.78 KiB).
-- **Live Browser Check:** Previously verified locally on `http://localhost:5173/` (`npm run dev`).
+  - `npm run build`: **0 errors** (1900 modules transformed; main entry chunk reduced to 490.33 kB via route-level code splitting; `dist/sw.js` precached 43 entries / 3684.89 KiB).
+- **Browser & Responsive QA Verified:** Verified locally on `http://localhost:5173/` across desktop (`1280x800`) and mobile viewports (`390x844`, `360x800`, `320x711`) with 0 horizontal overflow, single-row swipeable mobile tabs, and 0 console/network errors; live deployment verified on `https://vercel.com/yoch2/guro-helper`.
 
 ---
 
@@ -78,19 +79,26 @@ Build **GuroHelper**, a 100% local-first, mobile-friendly teacher productivity P
 - `vercel.json`, `public/_headers`, `.gitignore`, `README.md` — Added static deployment security/PWA cache configs for Vercel, Cloudflare Pages, and Netlify, plus project documentation.
 - `src/index.css`, `src/components/Layout.tsx`, `src/components/LegalAcceptanceModal.tsx`, `src/components/LegalDocumentModal.tsx`, `src/components/BulkStudentImportModal.tsx`, `src/components/CustomFormulaEditor.tsx`, `src/pages/ClassRecordPage.tsx`, `src/pages/CurriculumPage.tsx`, `src/pages/InsightsPage.tsx`, `src/pages/SettingsPage.tsx`, `src/pages/SmartScanPage.tsx` — Tuned UI for 6.1" displays (`360px`–`393px`) and varied Android screen/scaling sizes (`320px`–`430px`): added `touch-action: manipulation`, `.no-scrollbar`, `dvh` heights, `overscroll-y-contain`, `env(safe-area-inset-top)`, untruncated `360px` header, single-row swipeable mobile tabs, and compact Class Record sticky columns.
 
+### Deployment & First-Launch Legal UX Fixes
+- `.gitignore` (commit `5c0dd85c`) — Added `node_modules/` and `dist/` and untracked them from git (`git rm -r --cached`) so Linux CI/Vercel builds perform a clean `npm install` with executable `.bin` shims.
+- `src/components/LegalAcceptanceModal.tsx` (commit `4a511d15`) — Rendered the full **Terms of Use (EULA) — v1.0.0** and **Privacy Policy (RA 10173)** inline and open by default inside the non-skippable first-launch modal (removing the separate "Read" popup buttons while keeping Open-Source Licenses in Settings only).
+
 ---
 
 # Failed Attempts
 - **Sandboxed `npm install`:** `npm install exceljs` failed with `E403 Forbidden` inside the Windows sandbox; resolved by running `npm install` with `BypassSandbox: true`.
 - **Headless Edge CDP inside worker sandbox:** `verifier` worker could not launch headless Edge CDP due to sandbox restrictions; resolved by running live UI verification through the `browser` subagent.
 - **Initial `tsconfig` `Blob` narrowing:** `typeof Blob !== 'undefined' && source instanceof Blob` failed `tsc -b` narrowing in `src/lib/omr/scanner.ts`; resolved with a `isBlobSource(source): source is Blob` type guard.
+- **Vercel Linux build `BUILD_UTILS_SPAWN_126` (`/vercel/build/node_modules/.bin/tsc: Permission denied`):** Caused by Windows-committed `node_modules/` tracked in git; resolved in `5c0dd85c` by adding `node_modules/` and `dist/` to `.gitignore` and untracking them from git.
+- **Vite dev HMR miss on `InsightsPage.tsx`:** Simultaneous edits to 4 page files caused Vite's dev watcher to miss `InsightsPage.tsx`; resolved by updating its file timestamp and re-verifying after a full reload.
 
 ---
 
 # Next Step
-All planned roadmap phases (**Phases 0–5**) are complete and verified:
-1. Optional next steps: live manual QA or commit changes when ready.
-2. See **Possible Future Features** below for post-roadmap enhancements.
+1. **Real-Device Android Testing** on `https://guro-helper.vercel.app`:
+   - Install PWA via Chrome (**⋮ → Install app**), verify offline reload in Airplane Mode, test Smart Scan camera capture (OMR & Vision AI) over HTTPS, and verify DepEd `.xlsx` export.
+2. **Optional Commit of `docs/HANDOFF.md`** when starting the next session.
+3. **v1.1 Enhancement (Deferred):** See **Possible Future Features** below.
 
 ---
 

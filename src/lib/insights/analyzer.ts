@@ -14,7 +14,7 @@ import {
   type QuarterGradeResult,
 } from '../grading';
 
-const QUARTERS: Quarter[] = [1, 2, 3, 4];
+const QUARTERS: Quarter[] = [1, 2, 3];
 
 export type RiskLevel = 'critical' | 'watch' | 'on_track' | 'no_data';
 
@@ -367,7 +367,6 @@ export function computeClassInsights(
       1: null,
       2: null,
       3: null,
-      4: null,
     };
 
     for (const q of QUARTERS) {

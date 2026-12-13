@@ -31,7 +31,6 @@ const QUARTER_ROMAN: Record<Quarter, string> = {
   1: 'I',
   2: 'II',
   3: 'III',
-  4: 'IV',
 };
 
 function getGradeBand(gradeLevel: number): GradeBand {
@@ -49,7 +48,7 @@ export function normalizeSubjectKey(subject: string): SubjectKey | null {
   const s = subject.trim().toLowerCase();
   if (!s) return null;
 
-  if (/\b(eng|english|reading|language arts)\b/.test(s)) return 'english';
+  if (/\b(eng|english|reading|literacy|language|language arts)\b/.test(s)) return 'english';
   if (/\b(math|mathematics|algebra|geometry|calculus|statistics)\b/.test(s)) {
     return 'mathematics';
   }
@@ -58,7 +57,7 @@ export function normalizeSubjectKey(subject: string): SubjectKey | null {
   }
   if (/\b(fil|filipino|pagbasa|wika)\b/.test(s)) return 'filipino';
   if (
-    /\b(ap|araling panlipunan|social studies|kasaysayan|hekasi|sibika)\b/.test(s)
+    /\b(ap|araling panlipunan|makabansa|social studies|kasaysayan|hekasi|sibika)\b/.test(s)
   ) {
     return 'ap';
   }
@@ -83,7 +82,7 @@ export function normalizeSubjectKey(subject: string): SubjectKey | null {
 
 const MELCS_BANK: Record<
   SubjectKey,
-  Record<GradeBand, Record<Quarter, TemplateItem[]>>
+  Record<GradeBand, Record<number, TemplateItem[]>>
 > = {
   english: {
     g1_3: {

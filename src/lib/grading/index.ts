@@ -3,6 +3,8 @@ export {
   transmuteDepEd,
   transmuteCustom,
   applyTransmutation,
+  getGradeDescriptor,
+  type GradeDescriptor,
   type TransmutationBracket,
 } from './transmutation';
 
@@ -11,7 +13,13 @@ export {
   evaluateFormulaExpression,
 } from './formulaParser';
 
-export { DEFAULT_GRADING_PRESETS } from './presets';
+export {
+  DEFAULT_GRADING_PRESETS,
+  DEPED_PRESETS,
+  getRecommendedPresetKey,
+  getStarterAssessmentsForClass,
+  type StarterAssessmentTemplate,
+} from './presets';
 
 export {
   computeStudentQuarterGrade,

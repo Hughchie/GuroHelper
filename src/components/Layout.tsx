@@ -75,7 +75,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/settings': 'Grading & Settings',
 };
 
-const QUARTERS: Quarter[] = [1, 2, 3, 4];
+const QUARTERS: Quarter[] = [1, 2, 3];
 
 function BrandLogo({
   sizeClass = 'h-9 w-9',

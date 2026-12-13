@@ -71,6 +71,11 @@ export function computeStudentQuarterGrade(
     let total = 0;
     let gradedCount = 0;
 
+    // Check if this category uses sub-weighted items (e.g., 2026 Examinations: ST1=30%, ST2=30%, TE=40%).
+    const hasSubWeights = catAssessments.some((a) => typeof a.subWeight === 'number' && a.subWeight > 0);
+    let activeSubWeightSum = 0;
+    let subWeightedPsSum = 0;
+
     for (const assessment of catAssessments) {
       hps += assessment.totalPoints;
       const sub = studentSubmissionMap.get(assessment.id);
@@ -84,9 +89,23 @@ export function computeStudentQuarterGrade(
       total += sub.score;
       gradedCount++;
       hasAnyScores = true;
+
+      if (hasSubWeights && assessment.totalPoints > 0) {
+        const sw = assessment.subWeight ?? 0;
+        if (sw > 0) {
+          const itemPs = (sub.score / assessment.totalPoints) * 100;
+          subWeightedPsSum += itemPs * sw;
+          activeSubWeightSum += sw;
+        }
+      }
     }
 
-    const ps = studentMax > 0 ? (total / studentMax) * 100 : 0;
+    const ps =
+      hasSubWeights && activeSubWeightSum > 0
+        ? subWeightedPsSum / activeSubWeightSum
+        : studentMax > 0
+          ? (total / studentMax) * 100
+          : 0;
     const ws = (ps * cat.weight) / 100;
 
     totalStudentPoints += total;
@@ -167,7 +186,7 @@ export function computeStudentQuarterGrade(
 }
 
 /**
- * Computes a student's final Q1–Q4 grade summary and passing remark.
+ * Computes a student's final Term 1–Term 3 grade summary and passing remark.
  */
 export function computeStudentFinalSummary(
   studentId: string,
@@ -177,9 +196,8 @@ export function computeStudentFinalSummary(
   const q1 = quarterGrades[1];
   const q2 = quarterGrades[2];
   const q3 = quarterGrades[3];
-  const q4 = quarterGrades[4];
 
-  if (q1 === null || q2 === null || q3 === null || q4 === null) {
+  if (q1 === null || q2 === null || q3 === null) {
     return {
       studentId,
       quarterGrades,
@@ -188,7 +206,7 @@ export function computeStudentFinalSummary(
     };
   }
 
-  const finalGrade = Math.round((q1 + q2 + q3 + q4) / 4);
+  const finalGrade = Math.round((q1 + q2 + q3) / 3);
   return {
     studentId,
     quarterGrades,

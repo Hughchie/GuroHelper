@@ -1,8 +1,16 @@
-export type Quarter = 1 | 2 | 3 | 4;
+export type Quarter = 1 | 2 | 3;
+export type Term = Quarter;
 export type Gender = 'M' | 'F';
 export type SyncStatus = 'local' | 'pending' | 'synced';
 export type ThemeMode = 'light' | 'dark';
 export type AiProvider = 'gemini' | 'openai' | 'openai_compatible';
+export type GradeLevelBand = 'elementary' | 'highschool' | 'both';
+
+export interface GradeLevelConfig {
+  level: GradeLevelBand;
+  selectedGrades: number[];
+  onboardingCompletedAt: string | null;
+}
 
 export interface AiSettings {
   enabled: boolean;
@@ -43,6 +51,7 @@ export interface AppSettings {
   activeQuarter: Quarter;
   lastExportedAt?: string | null;
   ai?: AiSettings;
+  gradeLevelConfig?: GradeLevelConfig;
   updatedAt: string;
 }
 
@@ -99,6 +108,7 @@ export interface Assessment extends BaseEntity {
   title: string;
   date: string;
   totalPoints: number;
+  subWeight?: number;
   orderIndex: number;
 }
 

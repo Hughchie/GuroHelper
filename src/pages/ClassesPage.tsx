@@ -18,6 +18,7 @@ import {
 import { db } from '../db/database';
 import {
   addStudent,
+  createAssessment,
   createClass,
   softDeleteClass,
   softDeleteStudent,
@@ -25,6 +26,7 @@ import {
   updateSettings,
   updateStudent,
 } from '../db/repositories';
+import { getRecommendedPresetKey, getStarterAssessmentsForClass } from '../lib/grading';
 import { PageGuide, GuideToggleButton } from '../components/PageGuide';
 import { EmptyState } from '../components/EmptyState';
 import { BulkStudentImportModal } from '../components/BulkStudentImportModal';
@@ -38,7 +40,7 @@ import type {
 } from '../types/models';
 
 const GRADE_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
-const QUARTERS: Quarter[] = [1, 2, 3, 4];
+const QUARTERS: Quarter[] = [1, 2, 3];
 
 function sortStudentsDepEd(list: Student[]): Student[] {
   return [...list].sort((a, b) => {
@@ -247,8 +249,9 @@ export function ClassesPage() {
   const openCreateClassModal = () => {
     setEditingClass(null);
     setClassFormError(null);
+    const defaultGrade = settings?.gradeLevelConfig?.selectedGrades?.[0] ?? 7;
     setClassForm({
-      gradeLevel: 7,
+      gradeLevel: defaultGrade,
       section: '',
       subject: '',
       schoolYear: schoolProfile?.schoolYear?.trim() || getDefaultSchoolYear(),
@@ -322,6 +325,28 @@ export function ClassesPage() {
           gradingProfileId: classForm.gradingProfileId,
           currentQuarter: classForm.currentQuarter,
         });
+
+        // Auto-seed age-appropriate starter assessments for Terms 1-3 based on grade level & 2026 preset
+        const selectedProfile = activeProfiles.find((p) => p.id === classForm.gradingProfileId);
+        if (selectedProfile) {
+          const starterTemplates = getStarterAssessmentsForClass(created.gradeLevel, selectedProfile);
+          const today = new Date().toISOString().slice(0, 10);
+          for (const term of [1, 2, 3] as Quarter[]) {
+            for (const tpl of starterTemplates) {
+              await createAssessment({
+                classId: created.id,
+                quarter: term,
+                categoryId: tpl.categoryId,
+                title: tpl.title,
+                date: today,
+                totalPoints: tpl.totalPoints,
+                subWeight: tpl.subWeight,
+                orderIndex: tpl.orderIndex,
+              });
+            }
+          }
+        }
+
         setSelectedClassId(created.id);
         if (!settings?.activeClassId) {
           await updateSettings({
@@ -329,7 +354,9 @@ export function ClassesPage() {
             activeQuarter: created.currentQuarter,
           });
         }
-        setStatusBanner(`Created ${formattedName} (${subject}). Now add your students below!`);
+        setStatusBanner(
+          `Created ${formattedName} (${subject}) with starter Term 1–3 assessments. Now add your students below!`,
+        );
       }
       setClassModalOpen(false);
     } catch (err) {
@@ -972,7 +999,17 @@ export function ClassesPage() {
                     required
                     value={classForm.subject}
                     onChange={(e) =>
-                      setClassForm((prev) => ({ ...prev, subject: e.target.value }))
+                      setClassForm((prev) => {
+                        const nextSubject = e.target.value;
+                        if (!editingClass) {
+                          const recKey = getRecommendedPresetKey(nextSubject, prev.gradeLevel);
+                          const recProfile = activeProfiles.find((p) => p.presetKey === recKey);
+                          if (recProfile) {
+                            return { ...prev, subject: nextSubject, gradingProfileId: recProfile.id };
+                          }
+                        }
+                        return { ...prev, subject: nextSubject };
+                      })
                     }
                     placeholder="e.g. Mathematics"
                     className="min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"

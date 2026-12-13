@@ -90,8 +90,9 @@ describe('GuroHelper IndexedDB & Repositories', () => {
       { lastName: 'Bautista', firstName: 'Pedro', gender: 'M' },
     ]);
     expect(bulkStudents).toHaveLength(2);
-    expect(bulkStudents[0].studentNumber).toBe(2);
-    expect(bulkStudents[1].studentNumber).toBe(3);
+    // Alphabetical order: 1 = Bautista, 2 = Dela Cruz, 3 = Reyes
+    expect(bulkStudents[0].studentNumber).toBe(3);
+    expect(bulkStudents[1].studentNumber).toBe(1);
 
     const assessment = await createAssessment({
       classId: cls.id,

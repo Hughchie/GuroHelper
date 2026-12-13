@@ -55,31 +55,30 @@ function makeSubmission(
   };
 }
 
-describe('DepEd Transmutation Table (DO 8, s. 2015)', () => {
+describe('2026 Revised K-12 Trimester Transmutation Table (2026_v1.0)', () => {
   it('covers 0.00 to 100.00 with 41 contiguous brackets', () => {
     expect(DEPED_TRANSMUTATION_TABLE).toHaveLength(41);
-    expect(DEPED_TRANSMUTATION_TABLE[0]).toEqual({ min: 100, max: 100, transmuted: 100 });
+    expect(DEPED_TRANSMUTATION_TABLE[0]).toEqual({ min: 99.5, max: 100, transmuted: 100 });
     expect(DEPED_TRANSMUTATION_TABLE[DEPED_TRANSMUTATION_TABLE.length - 1]).toEqual({
       min: 0,
-      max: 3.99,
+      max: 4.67,
       transmuted: 60,
     });
   });
 
-  it('transmutes exact DepEd boundaries and handles float precision', () => {
+  it('transmutes exact 2026 Revised K-12 boundaries and handles float precision', () => {
     expect(transmuteDepEd(100)).toBe(100);
-    expect(transmuteDepEd(98.4)).toBe(99);
-    expect(transmuteDepEd(98.39)).toBe(98);
-    expect(transmuteDepEd(60.0)).toBe(75);
-    expect(transmuteDepEd(59.99)).toBe(74);
-    expect(transmuteDepEd(56.0)).toBe(74);
-    expect(transmuteDepEd(4.0)).toBe(61);
-    expect(transmuteDepEd(3.99)).toBe(60);
+    expect(transmuteDepEd(99.5)).toBe(100);
+    expect(transmuteDepEd(99.49)).toBe(99);
+    expect(transmuteDepEd(70.0)).toBe(75);
+    expect(transmuteDepEd(69.99)).toBe(74);
+    expect(transmuteDepEd(4.68)).toBe(61);
+    expect(transmuteDepEd(4.67)).toBe(60);
     expect(transmuteDepEd(0)).toBe(60);
 
-    // Floating-point precision edge case: 74.3999999 rounds to 74.40 -> 84 (74.40-75.99)
-    expect(transmuteDepEd(74.3999999)).toBe(84);
-    expect(transmuteDepEd(74.39)).toBe(83);
+    // Floating-point precision edge case: 81.7999999 rounds to 81.80 -> 85 (81.80-82.97)
+    expect(transmuteDepEd(81.7999999)).toBe(85);
+    expect(transmuteDepEd(81.79)).toBe(84);
 
     // Clamping outside [0, 100]
     expect(transmuteDepEd(-10)).toBe(60);
@@ -118,25 +117,28 @@ describe('DepEd Transmutation Table (DO 8, s. 2015)', () => {
   });
 });
 
-describe('DepEd G1-10 Presets & Quarter Grade Calculation', () => {
-  it('defines the 3 canonical DepEd G1-10 presets with passingGrade 75', () => {
+describe('2026 Revised K-12 G1-10 Presets & Term Grade Calculation', () => {
+  it('defines the 3 canonical 2026 Revised K-12 presets with passingGrade 75', () => {
     expect(DEFAULT_GRADING_PRESETS).toHaveLength(3);
 
-    const [lang, sciMath, mapeh] = DEFAULT_GRADING_PRESETS;
-    expect(lang.categories.map((c) => [c.code, c.weight])).toEqual([
-      ['WW', 30],
+    const [core, applied, gmrc] = DEFAULT_GRADING_PRESETS;
+    expect(core.categories.map((c) => [c.code, c.weight])).toEqual([
+      ['WW', 20],
       ['PT', 50],
-      ['QA', 20],
+      ['EX', 30],
     ]);
-    expect(sciMath.categories.map((c) => [c.code, c.weight])).toEqual([
-      ['WW', 40],
-      ['PT', 40],
-      ['QA', 20],
-    ]);
-    expect(mapeh.categories.map((c) => [c.code, c.weight])).toEqual([
+    expect(applied.categories.map((c) => [c.code, c.weight])).toEqual([
       ['WW', 20],
       ['PT', 60],
-      ['QA', 20],
+      ['EX', 20],
+    ]);
+    expect(gmrc.categories.map((c) => [c.code, c.weight])).toEqual([
+      ['WWC', 10],
+      ['WWA', 10],
+      ['PTC', 10],
+      ['PTA', 10],
+      ['PTB', 30],
+      ['EX', 30],
     ]);
     for (const preset of DEFAULT_GRADING_PRESETS) {
       expect(preset.passingGrade).toBe(75);
@@ -144,50 +146,40 @@ describe('DepEd G1-10 Presets & Quarter Grade Calculation', () => {
     }
   });
 
-  it('computes accurate weighted grades across all 3 DepEd presets', () => {
+  it('computes accurate weighted grades across 2026 Revised K-12 presets', () => {
     const assessments = [
       makeAssessment('ww1', 'ww', 20, 0),
       makeAssessment('pt1', 'pt', 50, 1),
-      makeAssessment('qa1', 'qa', 40, 2),
+      makeAssessment('ex1', 'ex', 40, 2),
     ];
-    // Student scores: WW 18/20 (90%), PT 40/50 (80%), QA 30/40 (75%)
+    // Student scores: WW 18/20 (90%), PT 40/50 (80%), EX 30/40 (75%)
     const submissions = [
       makeSubmission('ww1', 'stu-1', 18),
       makeSubmission('pt1', 'stu-1', 40),
-      makeSubmission('qa1', 'stu-1', 30),
+      makeSubmission('ex1', 'stu-1', 30),
     ];
 
-    // Languages (30/50/20): 90*0.3 + 80*0.5 + 75*0.2 = 27 + 40 + 15 = 82.00 -> 88
-    const langRes = computeStudentQuarterGrade(
+    // Core (20/50/30): 90*0.2 + 80*0.5 + 75*0.3 = 18 + 40 + 22.5 = 80.50 -> 83
+    const coreRes = computeStudentQuarterGrade(
       'stu-1',
       assessments,
       submissions,
       DEFAULT_GRADING_PRESETS[0],
     );
-    expect(langRes.hasAnyScores).toBe(true);
-    expect(langRes.initialGrade).toBe(82);
-    expect(langRes.transmutedGrade).toBe(88);
-    expect(langRes.isPassing).toBe(true);
+    expect(coreRes.hasAnyScores).toBe(true);
+    expect(coreRes.initialGrade).toBe(80.5);
+    expect(coreRes.transmutedGrade).toBe(83);
+    expect(coreRes.isPassing).toBe(true);
 
-    // Science/Math (40/40/20): 90*0.4 + 80*0.4 + 75*0.2 = 36 + 32 + 15 = 83.00 -> 89
-    const sciRes = computeStudentQuarterGrade(
+    // Applied (20/60/20): 90*0.2 + 80*0.6 + 75*0.2 = 18 + 48 + 15 = 81.00 -> 84
+    const appliedRes = computeStudentQuarterGrade(
       'stu-1',
       assessments,
       submissions,
       DEFAULT_GRADING_PRESETS[1],
     );
-    expect(sciRes.initialGrade).toBe(83);
-    expect(sciRes.transmutedGrade).toBe(89);
-
-    // MAPEH/EPP/TLE (20/60/20): 90*0.2 + 80*0.6 + 75*0.2 = 18 + 48 + 15 = 81.00 -> 88
-    const mapehRes = computeStudentQuarterGrade(
-      'stu-1',
-      assessments,
-      submissions,
-      DEFAULT_GRADING_PRESETS[2],
-    );
-    expect(mapehRes.initialGrade).toBe(81);
-    expect(mapehRes.transmutedGrade).toBe(88);
+    expect(appliedRes.initialGrade).toBe(81);
+    expect(appliedRes.transmutedGrade).toBe(84);
   });
 
   it('excludes excused and ungraded submissions from studentMax and handles empty records', () => {
@@ -196,7 +188,7 @@ describe('DepEd G1-10 Presets & Quarter Grade Calculation', () => {
       makeAssessment('ww2', 'ww', 20, 1),
       makeAssessment('ww3', 'ww', 10, 2),
       makeAssessment('pt1', 'pt', 50, 3),
-      makeAssessment('qa1', 'qa', 40, 4),
+      makeAssessment('ex1', 'ex', 40, 4),
     ];
 
     // No scores at all
@@ -210,13 +202,13 @@ describe('DepEd G1-10 Presets & Quarter Grade Calculation', () => {
     expect(emptyRes.transmutedGrade).toBeNull();
     expect(emptyRes.isPassing).toBeNull();
 
-    // ww1 graded (16/20 = 80%), ww2 excused, ww3 ungraded; pt1 graded (45/50 = 90%), qa1 graded (32/40 = 80%)
+    // ww1 graded (16/20 = 80%), ww2 excused, ww3 ungraded; pt1 graded (45/50 = 90%), ex1 graded (32/40 = 80%)
     const submissions = [
       makeSubmission('ww1', 'stu-1', 16, 'graded'),
       makeSubmission('ww2', 'stu-1', null, 'excused'),
       makeSubmission('ww3', 'stu-1', null, 'missing'),
       makeSubmission('pt1', 'stu-1', 45, 'graded'),
-      makeSubmission('qa1', 'stu-1', 32, 'graded'),
+      makeSubmission('ex1', 'stu-1', 32, 'graded'),
     ];
     const res = computeStudentQuarterGrade(
       'stu-1',
@@ -230,9 +222,9 @@ describe('DepEd G1-10 Presets & Quarter Grade Calculation', () => {
     expect(res.categories.ww.total).toBe(16);
     expect(res.categories.ww.ps).toBe(80);
     expect(res.categories.ww.gradedCount).toBe(1);
-    // 80*0.3 + 90*0.5 + 80*0.2 = 24 + 45 + 16 = 85.00 -> 90
+    // 80*0.2 + 90*0.5 + 80*0.3 = 16 + 45 + 24 = 85.00 -> 87
     expect(res.initialGrade).toBe(85);
-    expect(res.transmutedGrade).toBe(90);
+    expect(res.transmutedGrade).toBe(87);
     expect(res.isPassing).toBe(true);
   });
 
@@ -307,11 +299,11 @@ describe('Safe Recursive-Descent Formula Parser', () => {
   });
 });
 
-describe('Final Q1-Q4 Grade Summary', () => {
-  it('returns IN PROGRESS when any quarter is null', () => {
+describe('Final Term 1-3 Grade Summary', () => {
+  it('returns IN PROGRESS when any term is null', () => {
     const summary = computeStudentFinalSummary(
       'stu-1',
-      { 1: 88, 2: 90, 3: null, 4: null },
+      { 1: 88, 2: 90, 3: null },
       75,
     );
     expect(summary.finalGrade).toBeNull();
@@ -321,7 +313,7 @@ describe('Final Q1-Q4 Grade Summary', () => {
   it('computes rounded final grade and PASSED / FAILED remarks', () => {
     const passed = computeStudentFinalSummary(
       'stu-1',
-      { 1: 85, 2: 86, 3: 88, 4: 87 },
+      { 1: 85, 2: 87, 3: 89 },
       75,
     );
     expect(passed.finalGrade).toBe(87);
@@ -329,7 +321,7 @@ describe('Final Q1-Q4 Grade Summary', () => {
 
     const failed = computeStudentFinalSummary(
       'stu-2',
-      { 1: 72, 2: 74, 3: 75, 4: 73 },
+      { 1: 72, 2: 74, 3: 75 },
       75,
     );
     expect(failed.finalGrade).toBe(74);

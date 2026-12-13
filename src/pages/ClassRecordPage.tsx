@@ -38,7 +38,7 @@ import type {
   Submission,
 } from '../types/models';
 
-const QUARTERS: Quarter[] = [1, 2, 3, 4];
+const QUARTERS: Quarter[] = [1, 2, 3];
 
 function sortStudentsAlphabetically(list: Student[]): Student[] {
   return [...list].sort((a, b) => {
@@ -645,10 +645,11 @@ export function ClassRecordPage() {
       1: [],
       2: [],
       3: [],
-      4: [],
     };
     for (const a of allClassAssessments ?? []) {
-      assessmentsByQuarter[a.quarter].push(a);
+      if (a.quarter === 1 || a.quarter === 2 || a.quarter === 3) {
+        assessmentsByQuarter[a.quarter].push(a);
+      }
     }
 
     for (const student of students ?? []) {
@@ -656,7 +657,6 @@ export function ClassRecordPage() {
         1: null,
         2: null,
         3: null,
-        4: null,
       };
       for (const q of QUARTERS) {
         const res = computeStudentQuarterGrade(

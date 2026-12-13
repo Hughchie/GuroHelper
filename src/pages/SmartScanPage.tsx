@@ -89,7 +89,7 @@ interface ToastMessage {
   text: string;
 }
 
-const QUARTERS: Quarter[] = [1, 2, 3, 4];
+const QUARTERS: Quarter[] = [1, 2, 3];
 
 const CARD_SURFACE_CLASS =
   'rounded-2xl border border-slate-200/65 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]';
@@ -850,11 +850,21 @@ export function SmartScanPage() {
             maskTopPercent: visionMaskPercent,
           });
 
+          const autoMatchedStudent =
+            result.detectedStudentNumber !== null
+              ? classStudents.find((s) => s.studentNumber === result.detectedStudentNumber)
+              : undefined;
+          const resolvedStudentId =
+            visionPhotos.length === 1 && visionStudentId
+              ? visionStudentId
+              : autoMatchedStudent?.id ?? null;
+
           const created = await enqueueScanItem({
             classId: selectedAnswerKey.classId,
             answerKeyId: selectedAnswerKey.id,
             assessmentId: targetAssessmentId || selectedAnswerKey.assessmentId || null,
-            studentId: visionPhotos.length === 1 && visionStudentId ? visionStudentId : null,
+            studentId: resolvedStudentId,
+            detectedStudentNumber: result.detectedStudentNumber,
             entryMode: 'vision_ai',
             aiNotes: result.notes,
             imageDataUrl: result.maskedImageDataUrl,

@@ -55,7 +55,7 @@ import type {
   Quarter,
 } from '../types/models';
 
-const QUARTERS: Quarter[] = [1, 2, 3, 4];
+const QUARTERS: Quarter[] = [1, 2, 3];
 
 type ActiveTab = 'melcs' | 'lessons';
 type MelcStatusFilter = 'all' | CompetencyStatus;

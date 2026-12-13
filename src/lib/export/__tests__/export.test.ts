@@ -191,23 +191,22 @@ describe('Phase 2: DepEd .xlsx Exporter & JSON Backup/Restore', () => {
     const workbook = await buildDepEdWorkbook(exportData);
 
     expect(workbook.worksheets.map((s) => s.name)).toEqual([
-      'Q1',
-      'Q2',
-      'Q3',
-      'Q4',
-      'Summary',
-      'Transmutation',
+      'TERM 1',
+      'TERM 2',
+      'TERM 3',
+      'FINAL GRADES',
+      'HELPER',
     ]);
 
-    // Transmutation sheet: ascending 41 DepEd rows (Row 3 = 0..3.99 -> 60, Row 43 = 100..100 -> 100)
-    const transSheet = workbook.getWorksheet('Transmutation')!;
+    // HELPER sheet: ascending 41 2026 rows (Row 3 = 0..4.67 -> 60, Row 43 = 99.50..100 -> 100)
+    const transSheet = workbook.getWorksheet('HELPER')!;
     expect(transSheet.getCell('A3').value).toBe(0);
     expect(transSheet.getCell('C3').value).toBe(60);
-    expect(transSheet.getCell('A43').value).toBe(100);
+    expect(transSheet.getCell('A43').value).toBe(99.5);
     expect(transSheet.getCell('C43').value).toBe(100);
 
-    // Verify Q1 header & Male/Female alphabetical sorting
-    const q1Sheet = workbook.getWorksheet('Q1')!;
+    // Verify TERM 1 header & Male/Female alphabetical sorting
+    const q1Sheet = workbook.getWorksheet('TERM 1')!;
     expect(q1Sheet.getCell('B4').value).toBe('San Jose National High School');
     expect(q1Sheet.getCell('B11').value).toBe('MALE (2)');
     expect(q1Sheet.getCell('B12').value).toBe('Alvarez, Mateo A.');
@@ -229,7 +228,7 @@ describe('Phase 2: DepEd .xlsx Exporter & JSON Backup/Restore', () => {
     // Q1 has 3 fixed + 5 WW + 4 PT + 4 QA = 16 cols => Col 17 (Q) Initial, Col 18 (R) Quarterly
     const q1AlphaQg = getFormulaValue(q1Sheet.getCell('R12'));
     expect(q1AlphaQg.formula).toContain('VLOOKUP(');
-    expect(q1AlphaQg.formula).toContain('Transmutation!$A$3:$C$43');
+    expect(q1AlphaQg.formula).toContain('HELPER!$A$3:$C$43');
 
     const expectedAlphaQ1 = computeStudentQuarterGrade(
       mAlpha.id,
@@ -239,24 +238,24 @@ describe('Phase 2: DepEd .xlsx Exporter & JSON Backup/Restore', () => {
     );
     expect(q1AlphaQg.result).toBe(expectedAlphaQ1.transmutedGrade);
 
-    // Summary sheet references Q1!R15 (col 18) and Q2!Q15 (col 17) accurately!
-    const summarySheet = workbook.getWorksheet('Summary')!;
+    // FINAL GRADES sheet references 'TERM 1'!R15 and 'TERM 2'!Q15 accurately!
+    const summarySheet = workbook.getWorksheet('FINAL GRADES')!;
     expect(summarySheet.getCell('B12').value).toBe('Bautista, Elena C.');
     expect(getFormulaValue(summarySheet.getCell('D12')).formula).toBe(
-      'IF(Q1!R15="","",Q1!R15)',
+      `IF('TERM 1'!R15="","",'TERM 1'!R15)`,
     );
     expect(getFormulaValue(summarySheet.getCell('E12')).formula).toBe(
-      'IF(Q2!Q15="","",Q2!Q15)',
+      `IF('TERM 2'!Q15="","",'TERM 2'!Q15)`,
     );
 
-    const finalCell = getFormulaValue(summarySheet.getCell('H12'));
-    expect(finalCell.formula).toBe('IF(COUNT(D12:G12)=4,ROUND(AVERAGE(D12:G12),0),"")');
+    const finalCell = getFormulaValue(summarySheet.getCell('G12'));
+    expect(finalCell.formula).toBe('IF(COUNT(D12:F12)=3,ROUND(AVERAGE(D12:F12),0),"")');
 
     const remarksCell = getFormulaValue(summarySheet.getCell('I12'));
-    expect(remarksCell.formula).toBe('IF(H12="","IN PROGRESS",IF(H12>=75,"PASSED","FAILED"))');
+    expect(remarksCell.formula).toBe('IF(G12="","IN PROGRESS",IF(G12>=75,"PASSED","FAILED"))');
     expect(remarksCell.result).toBe('PASSED');
 
-    // Alvarez only has Q1 -> IN PROGRESS
+    // Alvarez only has Term 1 -> IN PROGRESS
     expect(getFormulaValue(summarySheet.getCell('I9')).result).toBe('IN PROGRESS');
 
     // Verify binary .xlsx round-trip
@@ -265,12 +264,11 @@ describe('Phase 2: DepEd .xlsx Exporter & JSON Backup/Restore', () => {
     const reloaded = new ExcelJS.Workbook();
     await reloaded.xlsx.load(buffer);
     expect(reloaded.worksheets.map((s) => s.name)).toEqual([
-      'Q1',
-      'Q2',
-      'Q3',
-      'Q4',
-      'Summary',
-      'Transmutation',
+      'TERM 1',
+      'TERM 2',
+      'TERM 3',
+      'FINAL GRADES',
+      'HELPER',
     ]);
   });
 
@@ -351,20 +349,20 @@ describe('Phase 2: DepEd .xlsx Exporter & JSON Backup/Restore', () => {
     const exportData = await loadClassExportData(cls.id);
     const workbook = await buildDepEdWorkbook(exportData);
 
-    const transSheet = workbook.getWorksheet('Transmutation')!;
+    const transSheet = workbook.getWorksheet('HELPER')!;
     expect(transSheet.getCell('E3').value).toBe(0);
     expect(transSheet.getCell('F3').value).toBe(70);
     expect(transSheet.getCell('E5').value).toBe(90);
     expect(transSheet.getCell('F5').value).toBe(95);
 
-    const q1 = workbook.getWorksheet('Q1')!;
+    const q1 = workbook.getWorksheet('TERM 1')!;
     // 3 fixed + 4*(1 item + 3 summary) = 19 cols => Initial Grade = col 20 (T), Quarterly Grade = col 21 (U)
     const ig = getFormulaValue(q1.getCell('T12'));
     expect(ig.formula).toContain('IFERROR(ROUND(');
     expect(ig.result).toBe(82); // 90*0.2 + 80*0.3 + 80*0.25 + 80*0.25 = 82
 
     const qg = getFormulaValue(q1.getCell('U12'));
-    expect(qg.formula).toContain('Transmutation!$E$3:$F$5');
+    expect(qg.formula).toContain('HELPER!$E$3:$F$5');
     expect(qg.result).toBe(85);
 
     // Also test points + direct transmutation mode
@@ -387,7 +385,7 @@ describe('Phase 2: DepEd .xlsx Exporter & JSON Backup/Restore', () => {
       ],
     };
     const pointsWb = await buildDepEdWorkbook(pointsExport);
-    const pointsQ1 = pointsWb.getWorksheet('Q1')!;
+    const pointsQ1 = pointsWb.getWorksheet('TERM 1')!;
     // 3 fixed + 2*(1+3) = 11 cols => Col 12 (L) Initial Grade, Col 13 (M) Quarterly Grade
     const pointsQg = getFormulaValue(pointsQ1.getCell('M12'));
     expect(pointsQg.formula).toBe('IF(L12="","",ROUND(L12,2))');
@@ -488,7 +486,7 @@ describe('Phase 2: DepEd .xlsx Exporter & JSON Backup/Restore', () => {
     expect(allClasses.map((c) => c.id)).toContain(cls2.id);
 
     // Sanity check computeStudentFinalSummary import usage
-    const finalSum = computeStudentFinalSummary(stu1.id, { 1: 90, 2: null, 3: null, 4: null }, 75);
+    const finalSum = computeStudentFinalSummary(stu1.id, { 1: 90, 2: null, 3: null }, 75);
     expect(finalSum.remark).toBe('IN PROGRESS');
   });
 });

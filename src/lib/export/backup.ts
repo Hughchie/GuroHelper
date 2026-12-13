@@ -1,5 +1,6 @@
 import { createDefaultAiSettings, createDefaultAppSettings, db } from '../../db/database';
 import { DEFAULT_GRADING_PRESETS } from '../grading/presets';
+import { saveOrShareFile } from './fileDownload';
 import type {
   AnswerKey,
   AppSettings,
@@ -223,14 +224,7 @@ export async function downloadJsonBackup(): Promise<{
   const json = JSON.stringify(backup, null, 2);
   const blob = new Blob([json], { type: 'application/json' });
 
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  await saveOrShareFile(blob, filename, 'application/json');
 
   return { filename, backup };
 }

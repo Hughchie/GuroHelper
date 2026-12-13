@@ -44,6 +44,7 @@ export interface AiConnectionTestResult {
 
 export interface VisionScanResult {
   maskedImageDataUrl: string;
+  detectedStudentNumber: number | null;
   answers: ScannedAnswerDetail[];
   totalScore: number;
   maxScore: number;

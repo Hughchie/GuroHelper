@@ -255,13 +255,13 @@ describe('computeClassInsights', () => {
 
     expect(result.totalStudents).toBe(7);
     expect(result.gradedStudents).toBe(6);
-    expect(result.criticalCount).toBe(2);
-    expect(result.watchCount).toBe(3);
+    expect(result.criticalCount).toBe(3);
+    expect(result.watchCount).toBe(2);
     expect(result.onTrackCount).toBe(1);
     expect(result.noDataCount).toBe(1);
     expect(result.totalMissingTasks).toBe(2);
-    expect(result.passingCount).toBe(5);
-    expect(result.failingCount).toBe(1);
+    expect(result.passingCount).toBe(4);
+    expect(result.failingCount).toBe(2);
 
     const byId = new Map(result.rows.map((r) => [r.student.id, r]));
 
@@ -272,15 +272,15 @@ describe('computeClassInsights', () => {
     expect(missingRow?.riskLevel).toBe('critical');
     expect(missingRow?.missingAssessments).toHaveLength(2);
 
-    expect(byId.get('s-watch-near')?.riskLevel).toBe('watch');
+    expect(byId.get('s-watch-near')?.riskLevel).toBe('critical');
     expect(byId.get('s-watch-category')?.riskLevel).toBe('watch');
     expect(byId.get('s-watch-category')?.weakestCategory?.code).toBe('WW');
 
     const dropRow = byId.get('s-watch-drop');
     expect(dropRow?.riskLevel).toBe('watch');
-    expect(dropRow?.previousQuarterDelta).toBe(-6);
-    expect(dropRow?.quarterTrend[1]).toBe(93);
-    expect(dropRow?.quarterTrend[2]).toBe(87);
+    expect(dropRow?.previousQuarterDelta).toBe(-8);
+    expect(dropRow?.quarterTrend[1]).toBe(91);
+    expect(dropRow?.quarterTrend[2]).toBe(83);
 
     expect(byId.get('s-ontrack')?.riskLevel).toBe('on_track');
     expect(byId.get('s-ontrack')?.strongestCategory).not.toBeNull();
@@ -288,10 +288,10 @@ describe('computeClassInsights', () => {
 
     const distMap = new Map(result.gradeDistribution.map((b) => [b.band, b.count]));
     expect(distMap.get('90–100')).toBe(1);
-    expect(distMap.get('85–89')).toBe(2);
+    expect(distMap.get('85–89')).toBe(1);
     expect(distMap.get('80–84')).toBe(1);
     expect(distMap.get('75–79')).toBe(1);
-    expect(distMap.get('< 75')).toBe(1);
+    expect(distMap.get('< 75')).toBe(2);
     expect(distMap.get('No Scores')).toBe(1);
 
     expect(result.categoryAverages).toHaveLength(3);

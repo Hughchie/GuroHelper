@@ -115,6 +115,7 @@ export function buildVisionScanPrompts(answerKey: AnswerKey): {
     '',
     'Return strictly a JSON object with this exact shape:',
     '{',
+    '  "studentNumber": 12 | null,',
     '  "items": [',
     '    {',
     '      "number": 1,',
@@ -128,6 +129,7 @@ export function buildVisionScanPrompts(answerKey: AnswerKey): {
     '}',
     '',
     'Rules:',
+    '- If a numeric class/student number (e.g., "No. 5", "#12", "Student #3", "CN 8") is visible on the paper, return it as a positive integer in "studentNumber"; otherwise return null. Never transcribe names or LRNs.',
     '- For MCQ, return uppercase A-D or A-E, or null if blank.',
     '- For True/False, normalize True/Yes/Check -> "T", False/No -> "F".',
     '- If multiple answers are selected or altered without a clear final mark, use status "ambiguous" or "crossed_out".',
@@ -204,6 +206,7 @@ export function parseVisionResponseToDetails(
   rawText: string,
   answerKey: AnswerKey,
 ): {
+  detectedStudentNumber: number | null;
   answers: ScannedAnswerDetail[];
   totalScore: number;
   maxScore: number;
@@ -211,12 +214,21 @@ export function parseVisionResponseToDetails(
   notes: string;
 } {
   const parsed = extractJsonObject(rawText) as {
+    studentNumber?: unknown;
     items?: RawVisionItem[];
     notes?: unknown;
   };
 
   if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) {
     throw new Error('Vision AI JSON response is missing the "items" array.');
+  }
+
+  let detectedStudentNumber: number | null = null;
+  if (parsed.studentNumber !== null && parsed.studentNumber !== undefined && parsed.studentNumber !== '') {
+    const parsedNum = Number.parseInt(String(parsed.studentNumber).replace(/[^\d]/g, ''), 10);
+    if (Number.isInteger(parsedNum) && parsedNum > 0 && parsedNum <= 999) {
+      detectedStudentNumber = parsedNum;
+    }
   }
 
   const byNumber = new Map<number, RawVisionItem>();
@@ -276,6 +288,7 @@ export function parseVisionResponseToDetails(
   const notes = typeof parsed.notes === 'string' ? parsed.notes.trim().slice(0, 280) : '';
 
   return {
+    detectedStudentNumber,
     ...graded,
     notes,
   };

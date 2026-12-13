@@ -195,31 +195,58 @@ export interface CreateStudentInput {
   notes?: string;
 }
 
-export async function addStudent(data: CreateStudentInput): Promise<Student> {
+/**
+ * Re-numbers all active students in a class 1..N alphabetically by Last Name, First Name.
+ */
+export async function renumberStudentsAlphabetically(classId: string): Promise<Student[]> {
+  const active = await db.students
+    .where('classId')
+    .equals(classId)
+    .filter((s) => s.deletedAt === null)
+    .toArray();
+
+  active.sort((a, b) => {
+    const lastCmp = a.lastName.localeCompare(b.lastName, undefined, { sensitivity: 'base' });
+    if (lastCmp !== 0) return lastCmp;
+    return a.firstName.localeCompare(b.firstName, undefined, { sensitivity: 'base' });
+  });
+
   const now = nowIso();
-  let studentNumber = data.studentNumber;
-  if (studentNumber === undefined) {
-    const existing = await db.students
-      .where('classId')
-      .equals(data.classId)
-      .filter((s) => s.deletedAt === null)
-      .toArray();
-    studentNumber = existing.reduce((max, s) => Math.max(max, s.studentNumber || 0), 0) + 1;
+  const toUpdate: Student[] = [];
+  active.forEach((student, idx) => {
+    const expectedNumber = idx + 1;
+    if (student.studentNumber !== expectedNumber) {
+      student.studentNumber = expectedNumber;
+      student.updatedAt = now;
+      toUpdate.push(student);
+    }
+  });
+
+  if (toUpdate.length > 0) {
+    await db.students.bulkPut(toUpdate);
   }
 
-  const created: Student = {
-    ...createBaseMeta(now),
-    classId: data.classId,
-    lrn: data.lrn ?? '',
-    lastName: data.lastName,
-    firstName: data.firstName,
-    middleInitial: data.middleInitial ?? '',
-    gender: data.gender,
-    studentNumber,
-    notes: data.notes ?? '',
-  };
-  await db.students.add(created);
-  return created;
+  return active;
+}
+
+export async function addStudent(data: CreateStudentInput): Promise<Student> {
+  return db.transaction('rw', db.students, async () => {
+    const now = nowIso();
+    const created: Student = {
+      ...createBaseMeta(now),
+      classId: data.classId,
+      lrn: data.lrn ?? '',
+      lastName: data.lastName,
+      firstName: data.firstName,
+      middleInitial: data.middleInitial ?? '',
+      gender: data.gender,
+      studentNumber: data.studentNumber ?? 0,
+      notes: data.notes ?? '',
+    };
+    await db.students.add(created);
+    const renumbered = await renumberStudentsAlphabetically(data.classId);
+    return renumbered.find((s) => s.id === created.id) ?? created;
+  });
 }
 
 export type BulkStudentItem = Omit<CreateStudentInput, 'classId'>;
@@ -281,7 +308,14 @@ export async function bulkAddStudents(
     });
 
     await db.students.bulkAdd(createdList);
-    return createdList;
+    const updatedById = new Map<string, Student>();
+    for (const cid of classIds) {
+      const renumbered = await renumberStudentsAlphabetically(cid);
+      for (const s of renumbered) {
+        updatedById.set(s.id, s);
+      }
+    }
+    return createdList.map((c) => updatedById.get(c.id) ?? c);
   });
 }
 
@@ -289,25 +323,34 @@ export async function updateStudent(
   id: string,
   patch: Partial<Omit<Student, keyof BaseEntity>>,
 ): Promise<Student> {
-  const existing = await db.students.get(id);
-  if (!existing) {
-    throw new Error(`Student "${id}" not found`);
-  }
+  return db.transaction('rw', db.students, async () => {
+    const existing = await db.students.get(id);
+    if (!existing) {
+      throw new Error(`Student "${id}" not found`);
+    }
 
-  const updated: Student = {
-    ...existing,
-    ...patch,
-    id: existing.id,
-    createdAt: existing.createdAt,
-    updatedAt: nowIso(),
-  };
-  await db.students.put(updated);
-  return updated;
+    const updated: Student = {
+      ...existing,
+      ...patch,
+      id: existing.id,
+      createdAt: existing.createdAt,
+      updatedAt: nowIso(),
+    };
+    await db.students.put(updated);
+    const renumbered = await renumberStudentsAlphabetically(updated.classId);
+    return renumbered.find((s) => s.id === updated.id) ?? updated;
+  });
 }
 
 export async function softDeleteStudent(id: string): Promise<void> {
-  const now = nowIso();
-  await db.students.update(id, { deletedAt: now, updatedAt: now });
+  await db.transaction('rw', db.students, async () => {
+    const existing = await db.students.get(id);
+    const now = nowIso();
+    await db.students.update(id, { deletedAt: now, updatedAt: now });
+    if (existing) {
+      await renumberStudentsAlphabetically(existing.classId);
+    }
+  });
 }
 
 // ---------------------------------------------------------------------------

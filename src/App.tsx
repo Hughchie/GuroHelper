@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './db/database';
 import { Layout } from './components/Layout';
 import { LegalAcceptanceModal } from './components/LegalAcceptanceModal';
+import { GradeLevelOnboardingModal } from './components/GradeLevelOnboardingModal';
 import { HomePage } from './pages/HomePage';
 
 const ClassesPage = lazy(() =>
@@ -78,6 +79,7 @@ export function App() {
         </Suspense>
       </Layout>
       <LegalAcceptanceModal />
+      <GradeLevelOnboardingModal />
     </>
   );
 }
