@@ -76,6 +76,22 @@ function isValidOptionalLrn(lrn: string): boolean {
   return lrn === '' || /^\d{12}$/.test(lrn);
 }
 
+function isSameStudentRecord(
+  existing: Pick<Student, 'lrn' | 'lastName' | 'firstName' | 'middleInitial'>,
+  candidate: Pick<Student, 'lrn' | 'lastName' | 'firstName' | 'middleInitial'>,
+): boolean {
+  const existingLrn = (existing.lrn ?? '').trim();
+  const candidateLrn = (candidate.lrn ?? '').trim();
+  if (existingLrn && candidateLrn && existingLrn === candidateLrn) {
+    return true;
+  }
+  return (
+    existing.lastName.trim().toLowerCase() === candidate.lastName.trim().toLowerCase() &&
+    existing.firstName.trim().toLowerCase() === candidate.firstName.trim().toLowerCase() &&
+    existing.middleInitial.trim().toLowerCase() === (candidate.middleInitial ?? '').trim().toLowerCase()
+  );
+}
+
 interface ClassFormState {
   gradeLevel: number;
   section: string;
@@ -165,6 +181,8 @@ export function ClassesPage() {
   });
   const [newStudentError, setNewStudentError] = useState<string | null>(null);
   const [savingNewStudent, setSavingNewStudent] = useState(false);
+  const [addStudentToAllSubjects, setAddStudentToAllSubjects] = useState(true);
+  const [syncingRoster, setSyncingRoster] = useState(false);
 
   // Edit Student modal
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
@@ -266,6 +284,21 @@ export function ClassesPage() {
     if (!selectedClass) return 0;
     return studentCountsByClass.get(selectedClass.id)?.total ?? 0;
   }, [selectedClass, studentCountsByClass]);
+
+  const siblingSubjectClasses = useMemo(() => {
+    if (!selectedClass) return [];
+    const normSection = selectedClass.section.trim().toLowerCase();
+    const normSy = selectedClass.schoolYear.trim().toLowerCase();
+    return activeClasses
+      .filter(
+        (cls) =>
+          cls.id !== selectedClass.id &&
+          cls.gradeLevel === selectedClass.gradeLevel &&
+          cls.section.trim().toLowerCase() === normSection &&
+          cls.schoolYear.trim().toLowerCase() === normSy,
+      )
+      .sort((a, b) => a.subject.localeCompare(b.subject));
+  }, [activeClasses, selectedClass]);
 
   const gradeSubjectOptions = useMemo(
     () => getSubjectsForGradeLevel(classForm.gradeLevel),
@@ -594,15 +627,34 @@ export function ClassesPage() {
     setNewStudentError(null);
 
     try {
-      await addStudent({
-        classId: selectedClass.id,
+      const candidate = {
         lastName,
         firstName,
         middleInitial,
         gender: newStudentForm.gender,
         lrn,
         notes: newStudentForm.notes.trim(),
+      };
+
+      await addStudent({
+        classId: selectedClass.id,
+        ...candidate,
       });
+
+      let addedSubjectCount = 1;
+      if (addStudentToAllSubjects && siblingSubjectClasses.length > 0) {
+        for (const sib of siblingSubjectClasses) {
+          const existingInSib = activeStudents.filter((s) => s.classId === sib.id);
+          if (!existingInSib.some((existing) => isSameStudentRecord(existing, candidate))) {
+            await addStudent({
+              classId: sib.id,
+              ...candidate,
+            });
+            addedSubjectCount += 1;
+          }
+        }
+      }
+
       setNewStudentForm((prev) => ({
         lastName: '',
         firstName: '',
@@ -611,11 +663,55 @@ export function ClassesPage() {
         lrn: '',
         notes: '',
       }));
-      setStatusBanner(`Added ${lastName}, ${firstName} to roster.`);
+
+      setStatusBanner(
+        addedSubjectCount > 1
+          ? `Added ${lastName}, ${firstName} to ${addedSubjectCount} subjects in Grade ${selectedClass.gradeLevel} – ${selectedClass.section}.`
+          : `Added ${lastName}, ${firstName} to roster.`,
+      );
     } catch (err) {
       setNewStudentError(err instanceof Error ? err.message : 'Failed to add student.');
     } finally {
       setSavingNewStudent(false);
+    }
+  };
+
+  const handleSyncRosterToAllSubjects = async () => {
+    if (!selectedClass || siblingSubjectClasses.length === 0 || syncingRoster) return;
+    const sourceStudents = sortStudentsDepEd(
+      activeStudents.filter((s) => s.classId === selectedClass.id),
+    );
+    if (sourceStudents.length === 0) return;
+
+    setSyncingRoster(true);
+    try {
+      let totalAdded = 0;
+      for (const sib of siblingSubjectClasses) {
+        const existingInSib = activeStudents.filter((s) => s.classId === sib.id);
+        const missing = sourceStudents
+          .filter((candidate) => !existingInSib.some((existing) => isSameStudentRecord(existing, candidate)))
+          .map((s) => ({
+            lrn: s.lrn,
+            lastName: s.lastName,
+            firstName: s.firstName,
+            middleInitial: s.middleInitial,
+            gender: s.gender,
+            studentNumber: s.studentNumber,
+            notes: s.notes,
+          }));
+        if (missing.length > 0) {
+          await bulkAddStudents(sib.id, missing);
+          totalAdded += missing.length;
+        }
+      }
+
+      setStatusBanner(
+        totalAdded > 0
+          ? `Synced ${selectedClass.subject} roster to ${siblingSubjectClasses.length} other ${siblingSubjectClasses.length === 1 ? 'subject' : 'subjects'} (${totalAdded} student ${totalAdded === 1 ? 'entry' : 'entries'} added).`
+          : `All ${siblingSubjectClasses.length} other ${siblingSubjectClasses.length === 1 ? 'subject' : 'subjects'} in Grade ${selectedClass.gradeLevel} – ${selectedClass.section} already have these students.`,
+      );
+    } finally {
+      setSyncingRoster(false);
     }
   };
 
@@ -882,6 +978,18 @@ export function ClassesPage() {
                         Bulk Paste / CSV
                       </button>
 
+                      {siblingSubjectClasses.length > 0 && totalRosterCount > 0 && (
+                        <button
+                          type="button"
+                          disabled={syncingRoster}
+                          onClick={() => void handleSyncRosterToAllSubjects()}
+                          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
+                        >
+                          <Users className="h-4 w-4" aria-hidden="true" />
+                          {syncingRoster ? 'Syncing...' : 'Sync to All Subjects'}
+                        </button>
+                      )}
+
                       <button
                         type="button"
                         onClick={() => setShowAddStudentForm((prev) => !prev)}
@@ -1033,6 +1141,26 @@ export function ClassesPage() {
                           </button>
                         </div>
                       </div>
+
+                      {siblingSubjectClasses.length > 0 && (
+                        <label className="mt-3 flex cursor-pointer items-center gap-2.5 rounded-xl border border-blue-200/80 bg-[#EFF6FF] px-3 py-2 text-xs font-medium text-[#0F2B5B] dark:border-[#38BDF8]/25 dark:bg-[#38BDF8]/10 dark:text-[#38BDF8]">
+                          <input
+                            type="checkbox"
+                            checked={addStudentToAllSubjects}
+                            onChange={(e) => setAddStudentToAllSubjects(e.target.checked)}
+                            className="h-4 w-4 rounded border-blue-300 text-[#0038A8] focus:ring-[#0038A8]"
+                          />
+                          <span>
+                            Also add to{' '}
+                            <strong>
+                              {siblingSubjectClasses.length} other{' '}
+                              {siblingSubjectClasses.length === 1 ? 'subject' : 'subjects'}
+                            </strong>{' '}
+                            in Grade {selectedClass.gradeLevel} – {selectedClass.section}{' '}
+                            (duplicates skipped automatically)
+                          </span>
+                        </label>
+                      )}
 
                       {newStudentError && (
                         <p className="mt-2.5 text-xs font-semibold text-[#CE1126] dark:text-[#F87171]">
@@ -1775,9 +1903,18 @@ export function ClassesPage() {
           isOpen={bulkModalOpen}
           classId={selectedClass.id}
           className={`Grade ${selectedClass.gradeLevel} – ${selectedClass.section} (${selectedClass.subject})`}
+          sectionLabel={`Grade ${selectedClass.gradeLevel} – ${selectedClass.section}`}
+          siblingClasses={siblingSubjectClasses.map((cls) => ({
+            id: cls.id,
+            subject: cls.subject,
+          }))}
           onClose={() => setBulkModalOpen(false)}
-          onImported={(count) =>
-            setStatusBanner(`Imported ${count} ${count === 1 ? 'student' : 'students'} into roster.`)
+          onImported={(count, syncedClassCount = 1) =>
+            setStatusBanner(
+              syncedClassCount > 1
+                ? `Imported ${count} ${count === 1 ? 'student' : 'students'} across ${syncedClassCount} subjects in Grade ${selectedClass.gradeLevel} – ${selectedClass.section}.`
+                : `Imported ${count} ${count === 1 ? 'student' : 'students'} into roster.`,
+            )
           }
         />
       )}

@@ -1,15 +1,31 @@
 import { useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, FileSpreadsheet, Upload, Users, X } from 'lucide-react';
+import { db } from '../db/database';
 import { bulkAddStudents, type BulkStudentItem } from '../db/repositories';
 import { useResetModalScroll } from '../lib/hooks/useAutoScrollIntoView';
-import type { Gender } from '../types/models';
+import type { Gender, Student } from '../types/models';
 
 export interface BulkStudentImportModalProps {
   isOpen: boolean;
   classId: string;
   className: string;
+  sectionLabel?: string;
+  siblingClasses?: Array<{ id: string; subject: string }>;
   onClose: () => void;
-  onImported?: (count: number) => void;
+  onImported?: (count: number, syncedClassCount?: number) => void;
+}
+
+function isSameStudentRecord(existing: Student, candidate: BulkStudentItem): boolean {
+  const existingLrn = (existing.lrn ?? '').trim();
+  const candidateLrn = (candidate.lrn ?? '').trim();
+  if (existingLrn && candidateLrn && existingLrn === candidateLrn) {
+    return true;
+  }
+  return (
+    existing.lastName.trim().toLowerCase() === candidate.lastName.trim().toLowerCase() &&
+    existing.firstName.trim().toLowerCase() === candidate.firstName.trim().toLowerCase() &&
+    existing.middleInitial.trim().toLowerCase() === (candidate.middleInitial ?? '').trim().toLowerCase()
+  );
 }
 
 type ImportMode = 'mixed' | 'split';
@@ -388,6 +404,8 @@ export function BulkStudentImportModal({
   isOpen,
   classId,
   className,
+  sectionLabel,
+  siblingClasses = [],
   onClose,
   onImported,
 }: BulkStudentImportModalProps) {
@@ -395,6 +413,7 @@ export function BulkStudentImportModal({
   const [mixedText, setMixedText] = useState('');
   const [maleText, setMaleText] = useState('');
   const [femaleText, setFemaleText] = useState('');
+  const [alsoAddToAllSubjects, setAlsoAddToAllSubjects] = useState(true);
   const [isImporting, setIsImporting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const bodyScrollRef = useResetModalScroll<HTMLDivElement>(isOpen, classId);
@@ -447,10 +466,29 @@ export function BulkStudentImportModal({
       }));
 
       const created = await bulkAddStudents(classId, items);
+
+      let syncedClassCount = 1;
+      if (alsoAddToAllSubjects && siblingClasses.length > 0) {
+        for (const sib of siblingClasses) {
+          const existingInSib = await db.students
+            .where('classId')
+            .equals(sib.id)
+            .filter((s) => s.deletedAt === null)
+            .toArray();
+          const missingItems = items.filter(
+            (candidate) => !existingInSib.some((existing) => isSameStudentRecord(existing, candidate)),
+          );
+          if (missingItems.length > 0) {
+            await bulkAddStudents(sib.id, missingItems);
+          }
+          syncedClassCount += 1;
+        }
+      }
+
       setMixedText('');
       setMaleText('');
       setFemaleText('');
-      onImported?.(created.length);
+      onImported?.(created.length, syncedClassCount);
       onClose();
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Failed to import students.');
@@ -752,29 +790,49 @@ export function BulkStudentImportModal({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-col-reverse gap-2 border-t border-slate-200/60 bg-[#F8FAFC] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-white/[0.06] dark:bg-white/[0.03]">
-          <p className="text-xs text-slate-500 dark:text-[#A1A1AA]">
-            Imported students will be automatically sorted alphabetically (Male, then Female).
-          </p>
-          <div className="flex items-center justify-end gap-2.5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-[44px] rounded-xl border border-slate-200/75 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={validRows.length === 0 || isImporting}
-              onClick={handleImport}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#0038A8] px-5 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0F2B5B] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#009BDE] dark:hover:bg-[#0284C7]"
-            >
-              <Upload className="h-4 w-4" aria-hidden="true" />
-              {isImporting
-                ? 'Importing...'
-                : `Import ${validRows.length > 0 ? validRows.length : ''} Students`.trim()}
-            </button>
+        <div className="space-y-3 border-t border-slate-200/60 bg-[#F8FAFC] px-5 py-4 sm:px-6 dark:border-white/[0.06] dark:bg-white/[0.03]">
+          {siblingClasses.length > 0 && (
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-blue-200/80 bg-[#EFF6FF] px-3 py-2 text-xs font-medium text-[#0F2B5B] dark:border-[#38BDF8]/25 dark:bg-[#38BDF8]/10 dark:text-[#38BDF8]">
+              <input
+                type="checkbox"
+                checked={alsoAddToAllSubjects}
+                onChange={(e) => setAlsoAddToAllSubjects(e.target.checked)}
+                className="h-4 w-4 rounded border-blue-300 text-[#0038A8] focus:ring-[#0038A8]"
+              />
+              <span>
+                Also add these students to{' '}
+                <strong>
+                  {siblingClasses.length} other{' '}
+                  {siblingClasses.length === 1 ? 'subject' : 'subjects'}
+                </strong>
+                {sectionLabel ? ` in ${sectionLabel}` : ''} (duplicates skipped automatically)
+              </span>
+            </label>
+          )}
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-slate-500 dark:text-[#A1A1AA]">
+              Imported students will be automatically sorted alphabetically (Male, then Female).
+            </p>
+            <div className="flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-[44px] rounded-xl border border-slate-200/75 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={validRows.length === 0 || isImporting}
+                onClick={handleImport}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#0038A8] px-5 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0F2B5B] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#009BDE] dark:hover:bg-[#0284C7]"
+              >
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                {isImporting
+                  ? 'Importing...'
+                  : `Import ${validRows.length > 0 ? validRows.length : ''} Students`.trim()}
+              </button>
+            </div>
           </div>
         </div>
       </div>
