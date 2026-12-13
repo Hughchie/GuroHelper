@@ -18,6 +18,8 @@ export {
   DEPED_PRESETS,
   getRecommendedPresetKey,
   getStarterAssessmentsForClass,
+  getSubjectsForGradeLevel,
+  type GradeSubjectOption,
   type StarterAssessmentTemplate,
 } from './presets';
 

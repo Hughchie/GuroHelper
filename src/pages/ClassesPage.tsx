@@ -18,6 +18,7 @@ import {
 import { db } from '../db/database';
 import {
   addStudent,
+  bulkAddStudents,
   createAssessment,
   createClass,
   softDeleteClass,
@@ -26,7 +27,11 @@ import {
   updateSettings,
   updateStudent,
 } from '../db/repositories';
-import { getRecommendedPresetKey, getStarterAssessmentsForClass } from '../lib/grading';
+import {
+  getRecommendedPresetKey,
+  getStarterAssessmentsForClass,
+  getSubjectsForGradeLevel,
+} from '../lib/grading';
 import { PageGuide, GuideToggleButton } from '../components/PageGuide';
 import { EmptyState } from '../components/EmptyState';
 import { BulkStudentImportModal } from '../components/BulkStudentImportModal';
@@ -130,6 +135,10 @@ export function ClassesPage() {
   // Class create/edit modal state
   const [classModalOpen, setClassModalOpen] = useState(false);
   const [editingClass, setEditingClass] = useState<ClassSection | null>(null);
+  const [classCreateMode, setClassCreateMode] = useState<'single' | 'all_subjects'>('single');
+  const [isCustomSubject, setIsCustomSubject] = useState(false);
+  const [selectedBulkSubjects, setSelectedBulkSubjects] = useState<string[]>([]);
+  const [copyRosterToNewClasses, setCopyRosterToNewClasses] = useState(true);
   const [classForm, setClassForm] = useState<ClassFormState>({
     gradeLevel: 7,
     section: '',
@@ -258,17 +267,73 @@ export function ClassesPage() {
     return studentCountsByClass.get(selectedClass.id)?.total ?? 0;
   }, [selectedClass, studentCountsByClass]);
 
+  const gradeSubjectOptions = useMemo(
+    () => getSubjectsForGradeLevel(classForm.gradeLevel),
+    [classForm.gradeLevel],
+  );
+
+  const existingSubjectsForSection = useMemo(() => {
+    const normSection = classForm.section.trim().toLowerCase();
+    const normSy = classForm.schoolYear.trim().toLowerCase();
+    const set = new Set<string>();
+    if (!normSection || !normSy) return set;
+
+    for (const cls of activeClasses) {
+      if (
+        cls.gradeLevel === classForm.gradeLevel &&
+        cls.section.trim().toLowerCase() === normSection &&
+        cls.schoolYear.trim().toLowerCase() === normSy
+      ) {
+        set.add(cls.subject.trim().toLowerCase());
+      }
+    }
+    return set;
+  }, [activeClasses, classForm.gradeLevel, classForm.section, classForm.schoolYear]);
+
+  const matchingSectionRoster = useMemo(() => {
+    const normSection = classForm.section.trim().toLowerCase();
+    if (!normSection) return null;
+
+    let best: { sourceClass: ClassSection; students: Student[] } | null = null;
+    for (const cls of activeClasses) {
+      if (
+        cls.gradeLevel === classForm.gradeLevel &&
+        cls.section.trim().toLowerCase() === normSection
+      ) {
+        const clsStudents = activeStudents.filter((s) => s.classId === cls.id);
+        if (clsStudents.length > 0 && (!best || clsStudents.length > best.students.length)) {
+          best = { sourceClass: cls, students: clsStudents };
+        }
+      }
+    }
+    return best;
+  }, [activeClasses, activeStudents, classForm.gradeLevel, classForm.section]);
+
+  const resolveProfileForSubject = (subjectName: string, gradeLevel: number): GradingProfile | undefined => {
+    const recKey = getRecommendedPresetKey(subjectName, gradeLevel);
+    return activeProfiles.find((p) => p.presetKey === recKey) ?? activeProfiles[0];
+  };
+
   // Class Modal handlers
   const openCreateClassModal = () => {
     setEditingClass(null);
+    setClassCreateMode('single');
+    setIsCustomSubject(false);
+    setCopyRosterToNewClasses(true);
     setClassFormError(null);
     const defaultGrade = settings?.gradeLevelConfig?.selectedGrades?.[0] ?? 7;
+    const subjectOpts = getSubjectsForGradeLevel(defaultGrade);
+    const defaultSubject = subjectOpts[0]?.name ?? 'English';
+    const recProfile = resolveProfileForSubject(defaultSubject, defaultGrade);
+    setSelectedBulkSubjects(
+      subjectOpts.filter((o) => o.defaultSelected).map((o) => o.name),
+    );
     setClassForm({
       gradeLevel: defaultGrade,
       section: '',
-      subject: '',
+      subject: defaultSubject,
       schoolYear: schoolProfile?.schoolYear?.trim() || getDefaultSchoolYear(),
-      gradingProfileId: activeProfiles[0]?.id ?? '',
+      gradingProfileId: recProfile?.id ?? '',
       currentQuarter: settings?.activeQuarter ?? 1,
     });
     setClassModalOpen(true);
@@ -276,11 +341,20 @@ export function ClassesPage() {
 
   const openEditClassModal = (cls: ClassSection) => {
     setEditingClass(cls);
+    setClassCreateMode('single');
     setClassFormError(null);
+    const subjectOpts = getSubjectsForGradeLevel(cls.gradeLevel);
+    const matchedOpt = subjectOpts.find(
+      (o) => o.name.toLowerCase() === cls.subject.trim().toLowerCase(),
+    );
+    setIsCustomSubject(!matchedOpt);
+    setSelectedBulkSubjects(
+      subjectOpts.filter((o) => o.defaultSelected).map((o) => o.name),
+    );
     setClassForm({
       gradeLevel: cls.gradeLevel,
       section: cls.section,
-      subject: cls.subject,
+      subject: matchedOpt ? matchedOpt.name : cls.subject,
       schoolYear: cls.schoolYear,
       gradingProfileId: cls.gradingProfileId || activeProfiles[0]?.id || '',
       currentQuarter: cls.currentQuarter,
@@ -288,22 +362,146 @@ export function ClassesPage() {
     setClassModalOpen(true);
   };
 
+  const handleGradeLevelChangeInForm = (nextGrade: number) => {
+    const nextOptions = getSubjectsForGradeLevel(nextGrade);
+    setSelectedBulkSubjects(
+      nextOptions.filter((o) => o.defaultSelected).map((o) => o.name),
+    );
+
+    setClassForm((prev) => {
+      if (editingClass || isCustomSubject) {
+        return { ...prev, gradeLevel: nextGrade };
+      }
+      const stillValid = nextOptions.find(
+        (o) => o.name.toLowerCase() === prev.subject.trim().toLowerCase(),
+      );
+      const nextSubject = stillValid ? stillValid.name : (nextOptions[0]?.name ?? '');
+      const recProfile = nextSubject ? resolveProfileForSubject(nextSubject, nextGrade) : undefined;
+      return {
+        ...prev,
+        gradeLevel: nextGrade,
+        subject: nextSubject,
+        gradingProfileId: recProfile?.id ?? prev.gradingProfileId,
+      };
+    });
+  };
+
+  const seedStarterAssessmentsForClass = async (
+    cls: ClassSection,
+    profile: GradingProfile | undefined,
+  ) => {
+    if (!profile) return;
+    const starterTemplates = getStarterAssessmentsForClass(cls.gradeLevel, profile);
+    const today = new Date().toISOString().slice(0, 10);
+    for (const term of [1, 2, 3] as Quarter[]) {
+      for (const tpl of starterTemplates) {
+        await createAssessment({
+          classId: cls.id,
+          quarter: term,
+          categoryId: tpl.categoryId,
+          title: tpl.title,
+          date: today,
+          totalPoints: tpl.totalPoints,
+          subWeight: tpl.subWeight,
+          orderIndex: tpl.orderIndex,
+        });
+      }
+    }
+  };
+
   const handleSaveClass = async (e: React.FormEvent) => {
     e.preventDefault();
     const section = classForm.section.trim();
-    const subject = classForm.subject.trim();
     const schoolYear = classForm.schoolYear.trim();
 
     if (!section) {
       setClassFormError('Please enter a section name (e.g. Narra).');
       return;
     }
-    if (!subject) {
-      setClassFormError('Please enter a subject (e.g. Mathematics).');
+    if (!schoolYear) {
+      setClassFormError('Please enter the school year (e.g. 2026-2027).');
       return;
     }
-    if (!schoolYear) {
-      setClassFormError('Please enter the school year (e.g. 2025-2026).');
+
+    if (!editingClass && classCreateMode === 'all_subjects') {
+      const subjectsToCreate = selectedBulkSubjects.filter(
+        (name) => !existingSubjectsForSection.has(name.trim().toLowerCase()),
+      );
+      if (subjectsToCreate.length === 0) {
+        setClassFormError('Please check at least one new subject to create for this section.');
+        return;
+      }
+
+      setSavingClass(true);
+      setClassFormError(null);
+      try {
+        const formattedName = `Grade ${classForm.gradeLevel} - ${section}`;
+        let firstCreated: ClassSection | null = null;
+        const rosterToCopy =
+          copyRosterToNewClasses && matchingSectionRoster
+            ? sortStudentsDepEd(matchingSectionRoster.students).map((s) => ({
+                lrn: s.lrn,
+                lastName: s.lastName,
+                firstName: s.firstName,
+                middleInitial: s.middleInitial,
+                gender: s.gender,
+                studentNumber: s.studentNumber,
+                notes: s.notes,
+              }))
+            : [];
+
+        for (const subjectName of subjectsToCreate) {
+          const profile = resolveProfileForSubject(subjectName, classForm.gradeLevel);
+          if (!profile) {
+            throw new Error('No grading profile is available.');
+          }
+          const created = await createClass({
+            name: formattedName,
+            gradeLevel: classForm.gradeLevel,
+            section,
+            subject: subjectName,
+            schoolYear,
+            gradingProfileId: profile.id,
+            currentQuarter: classForm.currentQuarter,
+          });
+          if (!firstCreated) {
+            firstCreated = created;
+          }
+          await seedStarterAssessmentsForClass(created, profile);
+          if (rosterToCopy.length > 0) {
+            await bulkAddStudents(created.id, rosterToCopy);
+          }
+        }
+
+        if (firstCreated) {
+          setSelectedClassId(firstCreated.id);
+          if (!settings?.activeClassId) {
+            await updateSettings({
+              activeClassId: firstCreated.id,
+              activeQuarter: firstCreated.currentQuarter,
+            });
+          }
+        }
+
+        const rosterSuffix =
+          rosterToCopy.length > 0
+            ? ` Copied ${rosterToCopy.length} students into each class.`
+            : ' Now add or import your section roster!';
+        setStatusBanner(
+          `Created ${subjectsToCreate.length} ${subjectsToCreate.length === 1 ? 'subject' : 'subjects'} for ${formattedName} with starter Term 1–3 assessments.${rosterSuffix}`,
+        );
+        setClassModalOpen(false);
+      } catch (err) {
+        setClassFormError(err instanceof Error ? err.message : 'Failed to create section subjects.');
+      } finally {
+        setSavingClass(false);
+      }
+      return;
+    }
+
+    const subject = classForm.subject.trim();
+    if (!subject) {
+      setClassFormError('Please select or enter a subject (e.g. Mathematics).');
       return;
     }
     if (!classForm.gradingProfileId) {
@@ -339,26 +537,8 @@ export function ClassesPage() {
           currentQuarter: classForm.currentQuarter,
         });
 
-        // Auto-seed age-appropriate starter assessments for Terms 1-3 based on grade level & 2026 preset
         const selectedProfile = activeProfiles.find((p) => p.id === classForm.gradingProfileId);
-        if (selectedProfile) {
-          const starterTemplates = getStarterAssessmentsForClass(created.gradeLevel, selectedProfile);
-          const today = new Date().toISOString().slice(0, 10);
-          for (const term of [1, 2, 3] as Quarter[]) {
-            for (const tpl of starterTemplates) {
-              await createAssessment({
-                classId: created.id,
-                quarter: term,
-                categoryId: tpl.categoryId,
-                title: tpl.title,
-                date: today,
-                totalPoints: tpl.totalPoints,
-                subWeight: tpl.subWeight,
-                orderIndex: tpl.orderIndex,
-              });
-            }
-          }
-        }
+        await seedStarterAssessmentsForClass(created, selectedProfile);
 
         setSelectedClassId(created.id);
         if (!settings?.activeClassId) {
@@ -954,6 +1134,39 @@ export function ClassesPage() {
             </div>
 
             <form onSubmit={handleSaveClass} className="space-y-4 p-5">
+              {!editingClass && (
+                <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-white/[0.05]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setClassCreateMode('single');
+                      setClassFormError(null);
+                    }}
+                    className={`min-h-[38px] rounded-lg px-3 text-xs font-semibold transition ${
+                      classCreateMode === 'single'
+                        ? 'bg-white text-[#0038A8] shadow-xs dark:bg-[#18181B] dark:text-[#38BDF8]'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                    }`}
+                  >
+                    Single Subject
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setClassCreateMode('all_subjects');
+                      setClassFormError(null);
+                    }}
+                    className={`min-h-[38px] rounded-lg px-3 text-xs font-semibold transition ${
+                      classCreateMode === 'all_subjects'
+                        ? 'bg-white text-[#0038A8] shadow-xs dark:bg-[#18181B] dark:text-[#38BDF8]'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                    }`}
+                  >
+                    All Subjects for Section
+                  </button>
+                </div>
+              )}
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label
@@ -965,12 +1178,7 @@ export function ClassesPage() {
                   <select
                     id="class-grade-level"
                     value={classForm.gradeLevel}
-                    onChange={(e) =>
-                      setClassForm((prev) => ({
-                        ...prev,
-                        gradeLevel: Number(e.target.value),
-                      }))
-                    }
+                    onChange={(e) => handleGradeLevelChangeInForm(Number(e.target.value))}
                     className="min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                   >
                     {GRADE_LEVELS.map((grade) => (
@@ -1002,83 +1210,252 @@ export function ClassesPage() {
                 </div>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="class-subject"
-                    className="mb-1 block text-xs font-semibold text-slate-700 dark:text-zinc-300"
-                  >
-                    Subject *
-                  </label>
-                  <input
-                    id="class-subject"
-                    type="text"
-                    required
-                    value={classForm.subject}
-                    onChange={(e) =>
-                      setClassForm((prev) => {
-                        const nextSubject = e.target.value;
-                        if (!editingClass) {
-                          const recKey = getRecommendedPresetKey(nextSubject, prev.gradeLevel);
-                          const recProfile = activeProfiles.find((p) => p.presetKey === recKey);
-                          if (recProfile) {
-                            return { ...prev, subject: nextSubject, gradingProfileId: recProfile.id };
+              {editingClass || classCreateMode === 'single' ? (
+                <>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="class-subject-select"
+                        className="mb-1 block text-xs font-semibold text-slate-700 dark:text-zinc-300"
+                      >
+                        Subject *
+                      </label>
+                      <select
+                        id="class-subject-select"
+                        value={isCustomSubject ? '__custom__' : classForm.subject}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (val === '__custom__') {
+                            setIsCustomSubject(true);
+                            setClassForm((prev) => ({
+                              ...prev,
+                              subject: gradeSubjectOptions.some(
+                                (o) => o.name.toLowerCase() === prev.subject.trim().toLowerCase(),
+                              )
+                                ? ''
+                                : prev.subject,
+                            }));
+                            return;
                           }
+                          setIsCustomSubject(false);
+                          setClassForm((prev) => {
+                            if (!editingClass) {
+                              const recProfile = resolveProfileForSubject(val, prev.gradeLevel);
+                              if (recProfile) {
+                                return { ...prev, subject: val, gradingProfileId: recProfile.id };
+                              }
+                            }
+                            return { ...prev, subject: val };
+                          });
+                        }}
+                        className="min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
+                      >
+                        {gradeSubjectOptions.map((opt) => (
+                          <option key={opt.name} value={opt.name}>
+                            {opt.name}
+                          </option>
+                        ))}
+                        <option value="__custom__">Custom Subject...</option>
+                      </select>
+
+                      {isCustomSubject && (
+                        <input
+                          id="class-subject"
+                          type="text"
+                          required
+                          value={classForm.subject}
+                          onChange={(e) =>
+                            setClassForm((prev) => {
+                              const nextSubject = e.target.value;
+                              if (!editingClass) {
+                                const recProfile = resolveProfileForSubject(
+                                  nextSubject,
+                                  prev.gradeLevel,
+                                );
+                                if (recProfile) {
+                                  return {
+                                    ...prev,
+                                    subject: nextSubject,
+                                    gradingProfileId: recProfile.id,
+                                  };
+                                }
+                              }
+                              return { ...prev, subject: nextSubject };
+                            })
+                          }
+                          placeholder="Enter custom subject (e.g. Journalism)"
+                          className="mt-2 min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
+                        />
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="class-school-year"
+                        className="mb-1 block text-xs font-semibold text-slate-700 dark:text-zinc-300"
+                      >
+                        School Year *
+                      </label>
+                      <input
+                        id="class-school-year"
+                        type="text"
+                        required
+                        value={classForm.schoolYear}
+                        onChange={(e) =>
+                          setClassForm((prev) => ({ ...prev, schoolYear: e.target.value }))
                         }
-                        return { ...prev, subject: nextSubject };
-                      })
-                    }
-                    placeholder="e.g. Mathematics"
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
-                  />
-                </div>
+                        placeholder="2026-2027"
+                        className="min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
+                      />
+                    </div>
+                  </div>
 
-                <div>
-                  <label
-                    htmlFor="class-school-year"
-                    className="mb-1 block text-xs font-semibold text-slate-700 dark:text-zinc-300"
-                  >
-                    School Year *
-                  </label>
-                  <input
-                    id="class-school-year"
-                    type="text"
-                    required
-                    value={classForm.schoolYear}
-                    onChange={(e) =>
-                      setClassForm((prev) => ({ ...prev, schoolYear: e.target.value }))
-                    }
-                    placeholder="2025-2026"
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
-                  />
-                </div>
-              </div>
+                  <div>
+                    <label
+                      htmlFor="class-grading-profile"
+                      className="mb-1 block text-xs font-semibold text-slate-700 dark:text-zinc-300"
+                    >
+                      Grading Formula Profile *
+                    </label>
+                    <select
+                      id="class-grading-profile"
+                      value={classForm.gradingProfileId}
+                      onChange={(e) =>
+                        setClassForm((prev) => ({
+                          ...prev,
+                          gradingProfileId: e.target.value,
+                        }))
+                      }
+                      className="min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
+                    >
+                      {activeProfiles.map((profile) => (
+                        <option key={profile.id} value={profile.id}>
+                          {profile.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <label
+                      htmlFor="class-school-year"
+                      className="mb-1 block text-xs font-semibold text-slate-700 dark:text-zinc-300"
+                    >
+                      School Year *
+                    </label>
+                    <input
+                      id="class-school-year"
+                      type="text"
+                      required
+                      value={classForm.schoolYear}
+                      onChange={(e) =>
+                        setClassForm((prev) => ({ ...prev, schoolYear: e.target.value }))
+                      }
+                      placeholder="2026-2027"
+                      className="min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
+                    />
+                  </div>
 
-              <div>
-                <label
-                  htmlFor="class-grading-profile"
-                  className="mb-1 block text-xs font-semibold text-slate-700 dark:text-zinc-300"
-                >
-                  Grading Formula Profile *
-                </label>
-                <select
-                  id="class-grading-profile"
-                  value={classForm.gradingProfileId}
-                  onChange={(e) =>
-                    setClassForm((prev) => ({
-                      ...prev,
-                      gradingProfileId: e.target.value,
-                    }))
-                  }
-                  className="min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
-                >
-                  {activeProfiles.map((profile) => (
-                    <option key={profile.id} value={profile.id}>
-                      {profile.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  <div className="space-y-2 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
+                        Grade {classForm.gradeLevel} Subjects (auto-assigns DO 015 weights)
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedBulkSubjects(
+                              gradeSubjectOptions
+                                .filter((o) => o.defaultSelected)
+                                .map((o) => o.name),
+                            )
+                          }
+                          className="text-xs font-semibold text-[#0038A8] hover:underline dark:text-[#38BDF8]"
+                        >
+                          Defaults
+                        </button>
+                        <span className="text-slate-300 dark:text-zinc-700">|</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedBulkSubjects(gradeSubjectOptions.map((o) => o.name))
+                          }
+                          className="text-xs font-semibold text-[#0038A8] hover:underline dark:text-[#38BDF8]"
+                        >
+                          All
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {gradeSubjectOptions.map((opt) => {
+                        const alreadyExists = existingSubjectsForSection.has(
+                          opt.name.trim().toLowerCase(),
+                        );
+                        const checked =
+                          !alreadyExists && selectedBulkSubjects.includes(opt.name);
+                        return (
+                          <label
+                            key={opt.name}
+                            className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-xs transition ${
+                              alreadyExists
+                                ? 'cursor-not-allowed border-slate-200/60 bg-slate-100/80 text-slate-400 dark:border-white/[0.05] dark:bg-white/[0.02] dark:text-zinc-500'
+                                : checked
+                                  ? 'cursor-pointer border-[#0038A8]/40 bg-blue-50/70 font-semibold text-slate-900 dark:border-[#38BDF8]/40 dark:bg-[#38BDF8]/10 dark:text-[#F4F4F5]'
+                                  : 'cursor-pointer border-slate-200/70 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111114] dark:text-zinc-300'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2">
+                              <input
+                                type="checkbox"
+                                disabled={alreadyExists}
+                                checked={checked}
+                                onChange={() =>
+                                  setSelectedBulkSubjects((prev) =>
+                                    prev.includes(opt.name)
+                                      ? prev.filter((item) => item !== opt.name)
+                                      : [...prev, opt.name],
+                                  )
+                                }
+                                className="h-4 w-4 rounded border-slate-300 text-[#0038A8] focus:ring-[#0038A8]"
+                              />
+                              <span>{opt.name}</span>
+                            </span>
+                            {alreadyExists && (
+                              <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                                Already exists
+                              </span>
+                            )}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {matchingSectionRoster && (
+                    <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3 text-xs text-emerald-900 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-200">
+                      <input
+                        type="checkbox"
+                        checked={copyRosterToNewClasses}
+                        onChange={(e) => setCopyRosterToNewClasses(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 rounded border-emerald-400 text-emerald-700 focus:ring-emerald-600"
+                      />
+                      <span>
+                        Copy <strong>{matchingSectionRoster.students.length} students</strong> from
+                        existing{' '}
+                        <strong>
+                          {matchingSectionRoster.sourceClass.name} (
+                          {matchingSectionRoster.sourceClass.subject})
+                        </strong>{' '}
+                        roster into the new classes
+                      </span>
+                    </label>
+                  )}
+                </>
+              )}
 
               <div>
                 <span className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-zinc-300">
@@ -1127,7 +1504,14 @@ export function ClassesPage() {
                     ? 'Saving...'
                     : editingClass
                       ? 'Save Changes'
-                      : 'Create Class'}
+                      : classCreateMode === 'all_subjects'
+                        ? `Create ${
+                            selectedBulkSubjects.filter(
+                              (name) =>
+                                !existingSubjectsForSection.has(name.trim().toLowerCase()),
+                            ).length
+                          } Subjects`
+                        : 'Create Class'}
                 </button>
               </div>
             </form>

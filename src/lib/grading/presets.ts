@@ -22,6 +22,85 @@ export interface StarterAssessmentTemplate {
   orderIndex: number;
 }
 
+export interface GradeSubjectOption {
+  name: string;
+  defaultSelected: boolean;
+  recommendedPresetKey: string;
+}
+
+/**
+ * Returns the official 2026 Revised K-12 (MATATAG) learning areas for a given grade level (1-10).
+ * For Grades 4-10, includes combined `MAPEH` (defaultSelected: true) plus optional split
+ * `Music and Arts` and `Physical Education and Health` (defaultSelected: false).
+ */
+export function getSubjectsForGradeLevel(gradeLevel: number): GradeSubjectOption[] {
+  const make = (name: string, defaultSelected = true): GradeSubjectOption => ({
+    name,
+    defaultSelected,
+    recommendedPresetKey: getRecommendedPresetKey(name, gradeLevel),
+  });
+
+  if (gradeLevel === 1) {
+    return [
+      make('Language'),
+      make('Reading and Literacy'),
+      make('Mathematics'),
+      make('Makabansa'),
+      make('GMRC'),
+    ];
+  }
+
+  if (gradeLevel === 2) {
+    return [
+      make('Filipino'),
+      make('English'),
+      make('Mathematics'),
+      make('Makabansa'),
+      make('GMRC'),
+    ];
+  }
+
+  if (gradeLevel === 3) {
+    return [
+      make('Filipino'),
+      make('English'),
+      make('Mathematics'),
+      make('Science'),
+      make('Makabansa'),
+      make('GMRC'),
+    ];
+  }
+
+  if (gradeLevel >= 4 && gradeLevel <= 6) {
+    return [
+      make('English'),
+      make('Filipino'),
+      make('Mathematics'),
+      make('Science'),
+      make('Araling Panlipunan'),
+      make('GMRC'),
+      make('EPP'),
+      make('MAPEH', true),
+      make('Music and Arts', false),
+      make('Physical Education and Health', false),
+    ];
+  }
+
+  // Grades 7-10 (Junior High School)
+  return [
+    make('English'),
+    make('Filipino'),
+    make('Mathematics'),
+    make('Science'),
+    make('Araling Panlipunan'),
+    make('Values Education'),
+    make('TLE'),
+    make('MAPEH', true),
+    make('Music and Arts', false),
+    make('Physical Education and Health', false),
+  ];
+}
+
 /**
  * Official 2026 Revised K-12 Trimester Grading Presets (2026_v1.0).
  */

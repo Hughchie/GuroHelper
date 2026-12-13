@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import { DEFAULT_GRADING_PRESETS } from '../lib/grading/presets';
+import { DEFAULT_GRADING_PRESETS, getRecommendedPresetKey } from '../lib/grading/presets';
 import type {
   AiSettings,
   AnswerKey,
@@ -97,11 +97,13 @@ export function createDefaultAppSettings(now = new Date().toISOString()): AppSet
   };
 }
 
-async function seedDefaultsInTransaction(): Promise<void> {
-  const existingSettings = await db.appSettings.get('singleton');
-  if (!existingSettings) {
-    await db.appSettings.put(createDefaultAppSettings());
-  }
+/**
+ * Ensures the 3 canonical 2026 Revised K-12 presets exist with up-to-date definitions,
+ * remaps any classes referencing legacy DO 8 presets, and deletes legacy preset rows.
+ * Must be called inside a Dexie transaction covering `gradingProfiles` and `classes`.
+ */
+export async function syncCanonicalPresetsAndCleanLegacy(): Promise<void> {
+  const currentPresetIds = new Set(DEFAULT_GRADING_PRESETS.map((p) => p.id));
 
   for (const preset of DEFAULT_GRADING_PRESETS) {
     const existingPreset = await db.gradingProfiles.get(preset.id);
@@ -110,16 +112,66 @@ async function seedDefaultsInTransaction(): Promise<void> {
         ...preset,
         categories: preset.categories.map((cat) => ({ ...cat })),
       });
+    } else if (
+      existingPreset.name !== preset.name ||
+      existingPreset.presetKey !== preset.presetKey ||
+      existingPreset.deletedAt !== null
+    ) {
+      await db.gradingProfiles.put({
+        ...existingPreset,
+        name: preset.name,
+        isPreset: true,
+        presetKey: preset.presetKey,
+        categories: preset.categories.map((cat) => ({ ...cat })),
+        deletedAt: null,
+        updatedAt: new Date().toISOString(),
+      });
     }
+  }
+
+  const allProfiles = await db.gradingProfiles.toArray();
+  const legacyPresets = allProfiles.filter(
+    (profile) => profile.isPreset && !currentPresetIds.has(profile.id),
+  );
+
+  if (legacyPresets.length > 0) {
+    const legacyIdSet = new Set(legacyPresets.map((p) => p.id));
+    const allClasses = await db.classes.toArray();
+    const nowIso = new Date().toISOString();
+
+    for (const cls of allClasses) {
+      if (legacyIdSet.has(cls.gradingProfileId)) {
+        const recKey = getRecommendedPresetKey(cls.subject, cls.gradeLevel);
+        const mappedId = `preset-${recKey}`;
+        const targetId = currentPresetIds.has(mappedId)
+          ? mappedId
+          : 'preset-revised-core-20-50-30';
+        await db.classes.update(cls.id, {
+          gradingProfileId: targetId,
+          updatedAt: nowIso,
+        });
+      }
+    }
+
+    await db.gradingProfiles.bulkDelete(legacyPresets.map((p) => p.id));
   }
 }
 
+async function seedDefaultsInTransaction(): Promise<void> {
+  const existingSettings = await db.appSettings.get('singleton');
+  if (!existingSettings) {
+    await db.appSettings.put(createDefaultAppSettings());
+  }
+
+  await syncCanonicalPresetsAndCleanLegacy();
+}
+
 /**
- * Seeds the 3 DepEd Grades 1–10 grading presets and the singleton AppSettings
- * record if missing. Safe to call repeatedly or concurrently.
+ * Seeds the 3 DepEd Revised K-12 grading presets, cleans up any legacy DO 8 presets,
+ * and initializes singleton AppSettings if missing. Safe to call repeatedly or concurrently.
  */
 export async function seedDefaultData(): Promise<void> {
-  await db.transaction('rw', [db.appSettings, db.gradingProfiles], async () => {
+  await db.transaction('rw', [db.appSettings, db.gradingProfiles, db.classes], async () => {
     await seedDefaultsInTransaction();
   });
 }

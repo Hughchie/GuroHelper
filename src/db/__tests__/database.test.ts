@@ -155,4 +155,44 @@ describe('GuroHelper IndexedDB & Repositories', () => {
     expect(await db.gradingProfiles.count()).toBe(3);
     expect((await getOrInitSettings()).id).toBe('singleton');
   });
+
+  it('removes legacy DO 8 presets on seedDefaultData and remaps classes to Revised K-12 presets', async () => {
+    const now = new Date().toISOString();
+    await db.gradingProfiles.put({
+      id: 'preset-deped-languages',
+      name: 'DepEd G1–10 (Languages, AP, EsP - 30/50/20)',
+      isPreset: true,
+      presetKey: 'deped-languages',
+      mode: 'weighted',
+      categories: [
+        { id: 'ww', code: 'WW', name: 'Written Works', weight: 30, color: '#0284c7' },
+        { id: 'pt', code: 'PT', name: 'Performance Tasks', weight: 50, color: '#059669' },
+        { id: 'qa', code: 'QA', name: 'Quarterly Assessment', weight: 20, color: '#d97706' },
+      ],
+      transmutationMode: 'deped',
+      passingGrade: 75,
+      createdAt: now,
+      updatedAt: now,
+      deletedAt: null,
+      syncStatus: 'local',
+    });
+
+    const legacyClass = await createClass({
+      gradeLevel: 5,
+      section: 'Rizal',
+      subject: 'EPP',
+      schoolYear: '2026-2027',
+      gradingProfileId: 'preset-deped-languages',
+      currentQuarter: 1,
+    });
+
+    await seedDefaultData();
+
+    const profiles = await db.gradingProfiles.toArray();
+    expect(profiles).toHaveLength(3);
+    expect(profiles.find((p) => p.id === 'preset-deped-languages')).toBeUndefined();
+
+    const migratedClass = await db.classes.get(legacyClass.id);
+    expect(migratedClass?.gradingProfileId).toBe('preset-revised-applied-20-60-20');
+  });
 });

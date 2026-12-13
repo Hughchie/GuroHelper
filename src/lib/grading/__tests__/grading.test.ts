@@ -7,6 +7,9 @@ import {
   DEFAULT_GRADING_PRESETS,
   DEPED_TRANSMUTATION_TABLE,
   evaluateFormulaExpression,
+  getRecommendedPresetKey,
+  getStarterAssessmentsForClass,
+  getSubjectsForGradeLevel,
   transmuteCustom,
   transmuteDepEd,
   validateFormulaExpression,
@@ -326,5 +329,59 @@ describe('Final Term 1-3 Grade Summary', () => {
     );
     expect(failed.finalGrade).toBe(74);
     expect(failed.remark).toBe('FAILED');
+  });
+});
+
+describe('DO 015, s. 2026 Grade-Level Subjects, Starter Caps, & Zero-Based Mode', () => {
+  it('returns grade-appropriate MATATAG learning areas with MAPEH default and split Music/PE optional', () => {
+    const g1 = getSubjectsForGradeLevel(1);
+    expect(g1.map((s) => s.name)).toEqual([
+      'Language',
+      'Reading and Literacy',
+      'Mathematics',
+      'Makabansa',
+      'GMRC',
+    ]);
+    expect(g1.every((s) => s.defaultSelected)).toBe(true);
+
+    const g3 = getSubjectsForGradeLevel(3);
+    expect(g3.map((s) => s.name)).toContain('Science');
+    expect(g3.map((s) => s.name)).toContain('Makabansa');
+
+    const g5 = getSubjectsForGradeLevel(5);
+    expect(g5.find((s) => s.name === 'EPP')?.recommendedPresetKey).toBe('revised-applied-20-60-20');
+    expect(g5.find((s) => s.name === 'GMRC')?.recommendedPresetKey).toBe('revised-gmrc-20-50-30');
+    expect(g5.find((s) => s.name === 'MAPEH')?.defaultSelected).toBe(true);
+    expect(g5.find((s) => s.name === 'Music and Arts')?.defaultSelected).toBe(false);
+    expect(g5.find((s) => s.name === 'Physical Education and Health')?.defaultSelected).toBe(false);
+
+    const g8 = getSubjectsForGradeLevel(8);
+    expect(g8.find((s) => s.name === 'TLE')?.recommendedPresetKey).toBe('revised-applied-20-60-20');
+    expect(g8.find((s) => s.name === 'Values Education')?.recommendedPresetKey).toBe(
+      'revised-gmrc-20-50-30',
+    );
+    expect(getRecommendedPresetKey('Makabansa', 2)).toBe('revised-core-20-50-30');
+  });
+
+  it('caps starter ST item counts at <= half of TE and supports zero_based mode (floor 60)', () => {
+    const g5Starters = getStarterAssessmentsForClass(5, DEFAULT_GRADING_PRESETS[0]);
+    const g5St1 = g5Starters.find((t) => t.title.includes('ST1'));
+    const g5Te = g5Starters.find((t) => t.title.includes('(TE)'));
+    expect(g5St1?.totalPoints).toBe(20);
+    expect(g5Te?.totalPoints).toBe(40);
+    expect((g5St1?.totalPoints ?? 0) <= (g5Te?.totalPoints ?? 0) / 2).toBe(true);
+
+    const g8Starters = getStarterAssessmentsForClass(8, DEFAULT_GRADING_PRESETS[0]);
+    const g8St1 = g8Starters.find((t) => t.title.includes('ST1'));
+    const g8Te = g8Starters.find((t) => t.title.includes('(TE)'));
+    expect(g8St1?.totalPoints).toBe(25);
+    expect(g8Te?.totalPoints).toBe(50);
+
+    const zeroBasedProfile: GradingProfile = {
+      ...DEFAULT_GRADING_PRESETS[0],
+      transmutationMode: 'zero_based',
+    };
+    expect(applyTransmutation(83.6, zeroBasedProfile)).toBe(84);
+    expect(applyTransmutation(45.2, zeroBasedProfile)).toBe(60);
   });
 });

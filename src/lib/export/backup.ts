@@ -1,5 +1,9 @@
-import { createDefaultAiSettings, createDefaultAppSettings, db } from '../../db/database';
-import { DEFAULT_GRADING_PRESETS } from '../grading/presets';
+import {
+  createDefaultAiSettings,
+  createDefaultAppSettings,
+  db,
+  syncCanonicalPresetsAndCleanLegacy,
+} from '../../db/database';
 import { saveOrShareFile, type SaveOrShareStatus } from './fileDownload';
 import type {
   AnswerKey,
@@ -600,16 +604,8 @@ export async function restoreBackup(
         }
       }
 
-      // Ensure the 3 canonical DepEd presets are always present
-      for (const preset of DEFAULT_GRADING_PRESETS) {
-        const existingPreset = await db.gradingProfiles.get(preset.id);
-        if (!existingPreset) {
-          await db.gradingProfiles.put({
-            ...preset,
-            categories: preset.categories.map((c) => ({ ...c })),
-          });
-        }
-      }
+      // Ensure the 3 canonical DepEd Revised K-12 presets are present and clean up legacy DO 8 presets
+      await syncCanonicalPresetsAndCleanLegacy();
 
       const [
         schoolProfiles,
