@@ -960,7 +960,7 @@ export function SmartScanPage() {
   // Capture state
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const [cameraEnabled, setCameraEnabled] = useState(true);
+  const [cameraEnabled, setCameraEnabled] = useState(false);
   const [cameraState, setCameraState] = useState<'idle' | 'starting' | 'active' | 'error'>('idle');
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [snapping, setSnapping] = useState(false);
@@ -1471,7 +1471,30 @@ export function SmartScanPage() {
     }
   };
 
-  // Sync single paper to Class Record (guarded when unresolved 2-shaded/cross-out errors exist)
+  const duplicateScanInfo = useMemo(() => {
+    const groups = new Map<string, string[]>();
+    for (const item of classQueueItems) {
+      const effectiveAssessmentId = item.assessmentId ?? (targetAssessmentId || null);
+      if (!item.studentId || !effectiveAssessmentId) continue;
+      const key = `${item.studentId}::${effectiveAssessmentId}`;
+      const list = groups.get(key);
+      if (list) list.push(item.id);
+      else groups.set(key, [item.id]);
+    }
+    const ids = new Set<string>();
+    const countByItemId = new Map<string, number>();
+    for (const list of groups.values()) {
+      if (list.length >= 2) {
+        for (const id of list) {
+          ids.add(id);
+          countByItemId.set(id, list.length);
+        }
+      }
+    }
+    return { ids, countByItemId };
+  }, [classQueueItems, targetAssessmentId]);
+
+  // Sync single paper to Class Record (guarded when duplicate or unresolved mark errors exist)
   const handleSyncSingle = async (
     queueItem: ScanQueueItem,
     forceInvalidUnresolved = false,
@@ -1481,6 +1504,15 @@ export function SmartScanPage() {
 
     if (!studentId || !assessmentId) {
       showToast('Select both a student and target assessment before syncing.', 'warning');
+      return;
+    }
+
+    const dupCount = duplicateScanInfo.countByItemId.get(queueItem.id) ?? 0;
+    if (dupCount >= 2) {
+      showToast(
+        `Duplicate paper error: ${dupCount} papers are assigned to this student for this assessment. Remove or reassign one before syncing.`,
+        'error',
+      );
       return;
     }
 
@@ -1559,10 +1591,11 @@ export function SmartScanPage() {
     () =>
       classQueueItems.filter((item) => {
         if (item.status !== 'graded' || hasUnresolvedMarkErrors(item)) return false;
+        if (duplicateScanInfo.ids.has(item.id)) return false;
         const effectiveAssessmentId = item.assessmentId ?? (targetAssessmentId || null);
         return Boolean(item.studentId && effectiveAssessmentId);
       }),
-    [classQueueItems, targetAssessmentId],
+    [classQueueItems, targetAssessmentId, duplicateScanInfo],
   );
 
   const errorBlockedSyncCandidates = useMemo(
@@ -1579,10 +1612,19 @@ export function SmartScanPage() {
     () =>
       classQueueItems.filter((item) => {
         if (item.status !== 'needs_review' || hasUnresolvedMarkErrors(item)) return false;
+        if (duplicateScanInfo.ids.has(item.id)) return false;
         const effectiveAssessmentId = item.assessmentId ?? (targetAssessmentId || null);
         return Boolean(item.studentId && effectiveAssessmentId);
       }),
-    [classQueueItems, targetAssessmentId],
+    [classQueueItems, targetAssessmentId, duplicateScanInfo],
+  );
+
+  const duplicateBlockedSyncCount = useMemo(
+    () =>
+      classQueueItems.filter(
+        (item) => item.status !== 'synced' && duplicateScanInfo.ids.has(item.id),
+      ).length,
+    [classQueueItems, duplicateScanInfo],
   );
 
   const runBatchSync = async (itemsToSync: ScanQueueItem[]) => {
@@ -1595,14 +1637,24 @@ export function SmartScanPage() {
     try {
       for (const item of itemsToSync) {
         if (hasUnresolvedMarkErrors(item)) continue;
+        if (duplicateScanInfo.ids.has(item.id)) continue;
         const effectiveAssessmentId = item.assessmentId ?? (targetAssessmentId || null);
         if (!item.studentId || !effectiveAssessmentId) continue;
         await syncScanItemToClassRecord(item.id, item.studentId, effectiveAssessmentId);
         successCount += 1;
       }
 
-      if (errorBlockedSyncCandidates.length > 0) {
-        const msg = `Synced ${successCount} ready paper(s). Skipped ${errorBlockedSyncCandidates.length} paper(s) with unresolved 2-shaded/crossed-out errors.`;
+      if (duplicateBlockedSyncCount > 0 || errorBlockedSyncCandidates.length > 0) {
+        const parts = [`Synced ${successCount} ready paper(s).`];
+        if (duplicateBlockedSyncCount > 0) {
+          parts.push(`Skipped ${duplicateBlockedSyncCount} duplicate paper(s).`);
+        }
+        if (errorBlockedSyncCandidates.length > 0) {
+          parts.push(
+            `Skipped ${errorBlockedSyncCandidates.length} paper(s) with unresolved 2-shaded/crossed-out errors.`,
+          );
+        }
+        const msg = parts.join(' ');
         setBatchBanner({ tone: 'warning', message: msg });
         setBatchBannerNonce((n) => n + 1);
         showToast(msg, 'warning');
@@ -1628,7 +1680,8 @@ export function SmartScanPage() {
     if (
       readySyncCandidates.length === 0 &&
       needsReviewSyncCandidates.length === 0 &&
-      errorBlockedSyncCandidates.length === 0
+      errorBlockedSyncCandidates.length === 0 &&
+      duplicateBlockedSyncCount === 0
     ) {
       const msg =
         'Assign a student and assessment to un-synced papers before batch syncing.';
@@ -1639,7 +1692,10 @@ export function SmartScanPage() {
     }
 
     if (readySyncCandidates.length === 0 && needsReviewSyncCandidates.length === 0) {
-      const msg = `Cannot batch sync: ${errorBlockedSyncCandidates.length} paper(s) have unresolved 2-shaded or crossed-out errors. Review each item to decide what to do.`;
+      const msg =
+        duplicateBlockedSyncCount > 0
+          ? `Cannot batch sync: ${duplicateBlockedSyncCount} duplicate paper(s) assigned to the same student & assessment. Remove or reassign duplicates first.`
+          : `Cannot batch sync: ${errorBlockedSyncCandidates.length} paper(s) have unresolved 2-shaded or crossed-out errors. Review each item to decide what to do.`;
       setBatchBanner({ tone: 'error', message: msg });
       setBatchBannerNonce((n) => n + 1);
       showToast(msg, 'warning');
@@ -3495,6 +3551,8 @@ export function SmartScanPage() {
                         const isSelected = selectedQueueItem?.id === item.id;
                         const statusMeta = getStatusBadgeMeta(item.status);
                         const itemKey = answerKeyMap.get(item.answerKeyId);
+                        const dupCount = duplicateScanInfo.countByItemId.get(item.id) ?? 0;
+                        const isDuplicate = dupCount >= 2;
 
                         return (
                           <div
@@ -3517,9 +3575,13 @@ export function SmartScanPage() {
                               }
                             }}
                             className={`cursor-pointer rounded-2xl border p-3.5 transition-all ${
-                              isSelected
-                                ? 'border-[#0038A8] bg-white ring-2 ring-[#0038A8]/15 shadow-sm dark:border-[#38BDF8]/70 dark:bg-[#18181B] dark:ring-[#38BDF8]/20'
-                                : 'border-slate-200/65 bg-white hover:border-slate-300 dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:hover:border-white/[0.15]'
+                              isDuplicate
+                                ? isSelected
+                                  ? 'border-[#CE1126] bg-white ring-2 ring-[#CE1126]/25 shadow-sm dark:border-red-500 dark:bg-[#18181B] dark:ring-red-500/30'
+                                  : 'border-[#CE1126]/65 bg-red-50/40 hover:border-[#CE1126] dark:border-red-500/55 dark:bg-red-500/[0.06] dark:hover:border-red-400'
+                                : isSelected
+                                  ? 'border-[#0038A8] bg-white ring-2 ring-[#0038A8]/15 shadow-sm dark:border-[#38BDF8]/70 dark:bg-[#18181B] dark:ring-[#38BDF8]/20'
+                                  : 'border-slate-200/65 bg-white hover:border-slate-300 dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:hover:border-white/[0.15]'
                             }`}
                           >
                             <div className="flex items-start gap-3">
@@ -3551,6 +3613,12 @@ export function SmartScanPage() {
                                     >
                                       {statusMeta.label}
                                     </span>
+                                    {isDuplicate && (
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-[#CE1126] dark:bg-red-500/20 dark:text-[#F87171]">
+                                        <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                                        Duplicate
+                                      </span>
+                                    )}
                                     {item.flaggedCount > 0 && (
                                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-100/80 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#B45309] dark:bg-amber-500/15 dark:text-[#F59E0B]">
                                         <Flag className="h-3 w-3" aria-hidden="true" />
@@ -3596,6 +3664,12 @@ export function SmartScanPage() {
                                       </option>
                                     ))}
                                   </select>
+                                  {isDuplicate && (
+                                    <p className="mt-1.5 text-[11px] font-semibold text-[#CE1126] dark:text-[#F87171]">
+                                      Duplicate: {dupCount} papers assigned to this student for this
+                                      assessment. Remove or reassign one before syncing.
+                                    </p>
+                                  )}
                                 </div>
 
                                 {/* Key subtitle */}
