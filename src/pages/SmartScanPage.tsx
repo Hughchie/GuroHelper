@@ -50,7 +50,6 @@ import {
   buildEmptyManualAnswers,
   computeItemRowCropRect,
   computeOmrLayout,
-  generateSampleOmrImageDataUrl,
   getQuestionOptions,
   gradeScannedAnswers,
   parseManualAnswerString,
@@ -123,15 +122,6 @@ function formatStudentLabel(student: Student): string {
 
 function getTodayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
-}
-
-function loadImageElement(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('Could not decode OMR image.'));
-    img.src = src;
-  });
 }
 
 function getStatusBadgeMeta(status: ScanItemStatus): {
@@ -934,7 +924,6 @@ export function SmartScanPage() {
   const [cameraState, setCameraState] = useState<'idle' | 'starting' | 'active' | 'error'>('idle');
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [snapping, setSnapping] = useState(false);
-  const [sampleGenerating, setSampleGenerating] = useState(false);
   const [batchProgress, setBatchProgress] = useState<{ done: number; total: number } | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
@@ -1171,7 +1160,7 @@ export function SmartScanPage() {
     if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
       setCameraState('error');
       setCameraError(
-        'Live camera preview is unavailable in this browser context. Use Upload Photos or Try Sample OMR Sheet below.',
+        'Live camera preview is unavailable in this browser context. Use Upload Photos below.',
       );
       return;
     }
@@ -1359,102 +1348,6 @@ export function SmartScanPage() {
       if (flaggedPapers > 0) parts.push(`${flaggedPapers} need review`);
       if (failedCount > 0) parts.push(`${failedCount} failed`);
       showToast(parts.join(' · '), flaggedPapers > 0 || failedCount > 0 ? 'warning' : 'success');
-    }
-  };
-
-  // Try Sample OMR Sheet
-  const handleTrySampleSheet = async () => {
-    if (!selectedAnswerKey) return;
-    setSampleGenerating(true);
-    try {
-      const sortedItems = [...selectedAnswerKey.items].sort((a, b) => a.number - b.number);
-      const filledAnswers: Record<number, string | string[] | null> = {};
-      const crossedOutMarks: Record<number, string | string[]> = {};
-      const faintItems: number[] = [];
-
-      // Choose a realistic student number (prefer an existing student in roster)
-      const sampleStudent =
-        classStudents.length > 0
-          ? classStudents[classQueueItems.length % classStudents.length]
-          : null;
-      const sampleStudentNumber = sampleStudent?.studentNumber ?? 1;
-
-      const mcqIndices = sortedItems
-        .map((item, idx) => (item.type === 'mcq4' || item.type === 'mcq5' ? idx : -1))
-        .filter((idx) => idx >= 0);
-      const multiMcqIdx = mcqIndices[0] ?? -1;
-      const crossOutMcqIdx = mcqIndices[1] ?? -1;
-
-      const lastNonShortIndex = [...sortedItems]
-        .reverse()
-        .findIndex((item) => item.type !== 'short');
-      const blankIndex =
-        lastNonShortIndex >= 0 &&
-        sortedItems.length - 1 - lastNonShortIndex !== multiMcqIdx &&
-        sortedItems.length - 1 - lastNonShortIndex !== crossOutMcqIdx
-          ? sortedItems.length - 1 - lastNonShortIndex
-          : -1;
-
-      sortedItems.forEach((item, idx) => {
-        if (item.type === 'short') {
-          filledAnswers[item.number] = null;
-          return;
-        }
-        if (idx === multiMcqIdx) {
-          // Showcase "2 shaded (A, B)" flagging
-          filledAnswers[item.number] = ['A', 'B'];
-        } else if (idx === crossOutMcqIdx) {
-          // Showcase "Crossed out X -> final choice" flagging
-          const wrongChoice = item.correctAnswer.toUpperCase() === 'A' ? 'B' : 'A';
-          filledAnswers[item.number] = [wrongChoice, item.correctAnswer];
-          crossedOutMarks[item.number] = wrongChoice;
-        } else if (idx === blankIndex && sortedItems.length >= 3) {
-          // Showcase blank-mark flagging
-          filledAnswers[item.number] = null;
-        } else if (
-          idx === sortedItems.length - 2 &&
-          sortedItems.length >= 6 &&
-          idx !== multiMcqIdx &&
-          idx !== crossOutMcqIdx &&
-          idx !== blankIndex
-        ) {
-          // One wrong answer so score is realistic
-          filledAnswers[item.number] =
-            item.type === 'tf'
-              ? item.correctAnswer.toUpperCase() === 'T'
-                ? 'F'
-                : 'T'
-              : item.correctAnswer.toUpperCase() === 'A'
-                ? 'C'
-                : 'A';
-        } else {
-          filledAnswers[item.number] = item.correctAnswer;
-        }
-      });
-
-      const dataUrl = generateSampleOmrImageDataUrl(selectedAnswerKey, {
-        studentNumber: sampleStudentNumber,
-        tiltDeg: 1.5,
-        filledAnswers,
-        crossedOutMarks,
-        faintItems,
-      });
-
-      const img = await loadImageElement(dataUrl);
-      const item = await enqueueAnalyzedScan(img, selectedAnswerKey);
-      const flagSuffix =
-        item.flaggedCount > 0 ? `${item.flaggedCount} flagged` : 'Ready';
-      showToast(
-        `Sample queued (#${String(sampleStudentNumber).padStart(2, '0')}) · ${item.totalScore}/${item.maxScore} · ${flagSuffix}`,
-        item.flaggedCount > 0 ? 'warning' : 'success',
-      );
-    } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : 'Unable to generate sample OMR sheet.',
-        'error',
-      );
-    } finally {
-      setSampleGenerating(false);
     }
   };
 
@@ -2505,26 +2398,6 @@ export function SmartScanPage() {
                           />
                         </label>
                       </div>
-
-                      {/* Try Sample OMR Sheet */}
-                      <button
-                        type="button"
-                        onClick={() => void handleTrySampleSheet()}
-                        disabled={sampleGenerating}
-                        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl border border-amber-300/75 bg-amber-50 px-4 py-3 text-sm font-semibold text-[#B45309] transition-colors hover:bg-amber-100/80 disabled:opacity-60 dark:border-amber-500/30 dark:bg-amber-500/12 dark:text-[#F59E0B] dark:hover:bg-amber-500/20"
-                      >
-                        {sampleGenerating ? (
-                          <>
-                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                            <span>Generating Sample Sheet...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Sparkles className="h-4 w-4" aria-hidden="true" />
-                            <span>Try Sample OMR Sheet</span>
-                          </>
-                        )}
-                      </button>
 
                       <div className={`${INNER_WELL_CLASS} p-3.5 text-xs text-slate-600 dark:text-zinc-300`}>
                         <p className="font-semibold text-slate-800 dark:text-[#F4F4F5]">

@@ -19,7 +19,6 @@ import { db } from '../db/database';
 import {
   addStudent,
   bulkAddStudents,
-  createAssessment,
   createClass,
   softDeleteClass,
   softDeleteStudent,
@@ -29,7 +28,6 @@ import {
 } from '../db/repositories';
 import {
   getRecommendedPresetKey,
-  getStarterAssessmentsForClass,
   getSubjectsForGradeLevel,
 } from '../lib/grading';
 import { PageGuide, GuideToggleButton } from '../components/PageGuide';
@@ -419,29 +417,6 @@ export function ClassesPage() {
     });
   };
 
-  const seedStarterAssessmentsForClass = async (
-    cls: ClassSection,
-    profile: GradingProfile | undefined,
-  ) => {
-    if (!profile) return;
-    const starterTemplates = getStarterAssessmentsForClass(cls.gradeLevel, profile);
-    const today = new Date().toISOString().slice(0, 10);
-    for (const term of [1, 2, 3] as Quarter[]) {
-      for (const tpl of starterTemplates) {
-        await createAssessment({
-          classId: cls.id,
-          quarter: term,
-          categoryId: tpl.categoryId,
-          title: tpl.title,
-          date: today,
-          totalPoints: tpl.totalPoints,
-          subWeight: tpl.subWeight,
-          orderIndex: tpl.orderIndex,
-        });
-      }
-    }
-  };
-
   const handleSaveClass = async (e: React.FormEvent) => {
     e.preventDefault();
     const section = classForm.section.trim();
@@ -500,7 +475,6 @@ export function ClassesPage() {
           if (!firstCreated) {
             firstCreated = created;
           }
-          await seedStarterAssessmentsForClass(created, profile);
           if (rosterToCopy.length > 0) {
             await bulkAddStudents(created.id, rosterToCopy);
           }
@@ -521,7 +495,7 @@ export function ClassesPage() {
             ? ` Copied ${rosterToCopy.length} students into each class.`
             : ' Now add or import your section roster!';
         setStatusBanner(
-          `Created ${subjectsToCreate.length} ${subjectsToCreate.length === 1 ? 'subject' : 'subjects'} for ${formattedName} with starter Term 1–3 assessments.${rosterSuffix}`,
+          `Created ${subjectsToCreate.length} ${subjectsToCreate.length === 1 ? 'subject' : 'subjects'} for ${formattedName}.${rosterSuffix}`,
         );
         setClassModalOpen(false);
       } catch (err) {
@@ -570,9 +544,6 @@ export function ClassesPage() {
           currentQuarter: classForm.currentQuarter,
         });
 
-        const selectedProfile = activeProfiles.find((p) => p.id === classForm.gradingProfileId);
-        await seedStarterAssessmentsForClass(created, selectedProfile);
-
         setSelectedClassId(created.id);
         if (!settings?.activeClassId) {
           await updateSettings({
@@ -581,7 +552,7 @@ export function ClassesPage() {
           });
         }
         setStatusBanner(
-          `Created ${formattedName} (${subject}) with starter Term 1–3 assessments. Now add your students below!`,
+          `Created ${formattedName} (${subject}). Now add your students below!`,
         );
       }
       setClassModalOpen(false);

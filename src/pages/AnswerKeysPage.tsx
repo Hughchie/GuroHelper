@@ -17,7 +17,6 @@ import {
   Plus,
   Printer,
   Sparkles,
-  Tag,
   Trash2,
   X,
 } from 'lucide-react';
@@ -1304,24 +1303,12 @@ export function AnswerKeysPage() {
                   </div>
 
                   <div>
-                    <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <label
-                        htmlFor="ak-assessment-select"
-                        className="block text-sm font-medium text-slate-700 dark:text-zinc-200"
-                      >
-                        Link to Class Record Assessment
-                      </label>
-                      {activeProfile && activeProfile.categories.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => setShowQuickAssessmentModal(true)}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0038A8] hover:underline dark:text-[#38BDF8]"
-                        >
-                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                          Create Assessment &amp; Link
-                        </button>
-                      )}
-                    </div>
+                    <label
+                      htmlFor="ak-assessment-select"
+                      className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-200"
+                    >
+                      Link to Class Record Assessment
+                    </label>
                     <div className="flex flex-col gap-2 sm:flex-row">
                       <select
                         id="ak-assessment-select"
@@ -1590,7 +1577,6 @@ export function AnswerKeysPage() {
                   <div className="text-xs text-slate-600 tabular-nums dark:text-[#A1A1AA]">
                     {editorStats.mcqCount} MCQ · {editorStats.tfCount} T/F ·{' '}
                     {editorStats.shortCount} Short
-                    {editorStats.melcCount > 0 ? ` · ${editorStats.melcCount} MELC tagged` : ''}
                   </div>
                 </div>
 
@@ -1734,26 +1720,6 @@ export function AnswerKeysPage() {
                             </span>
                           </div>
 
-                          <div className="relative flex-1 sm:flex-initial">
-                            <Tag
-                              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-zinc-500"
-                              aria-hidden="true"
-                            />
-                            <input
-                              type="text"
-                              list="melc-competency-options"
-                              value={item.competencyCode ?? ''}
-                              onChange={(e) =>
-                                handleUpdateItem(item.number, {
-                                  competencyCode: e.target.value,
-                                })
-                              }
-                              placeholder="MELC code"
-                              aria-label={`MELC competency code for item ${item.number}`}
-                              className="min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 sm:w-40 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
-                            />
-                          </div>
-
                           {editor.items.length > 1 && (
                             <button
                               type="button"
@@ -1836,9 +1802,6 @@ export function AnswerKeysPage() {
                   ? assessmentById.get(key.assessmentId)
                   : undefined;
                 const linkedCat = linked ? categoryById.get(linked.categoryId) : undefined;
-                const melcCount = key.items.filter(
-                  (i) => i.competencyCode && i.competencyCode.trim().length > 0,
-                ).length;
                 const isDownloading = downloadingKeyId === key.id;
                 const isConfirmingDelete = confirmDeleteId === key.id;
 
@@ -1871,12 +1834,6 @@ export function AnswerKeysPage() {
                         <span className="inline-flex items-center rounded-lg bg-emerald-50 px-2.5 py-1 font-semibold tabular-nums text-[#15803D] dark:bg-emerald-950/45 dark:text-[#10B981]">
                           {formatPoints(key.totalPoints)} pts
                         </span>
-                        {melcCount > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 font-semibold tabular-nums text-[#D97706] dark:bg-[#F59E0B]/15 dark:text-[#F59E0B]">
-                            <Tag className="h-3 w-3" aria-hidden="true" />
-                            {melcCount} MELC
-                          </span>
-                        )}
                       </div>
 
                       {/* Linked Assessment Well */}

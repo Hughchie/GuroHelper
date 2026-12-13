@@ -218,7 +218,7 @@ textarea {
 }
 
 .animate-page-fade-slide {
-  animation: pageFadeSlide 200ms ease-out both;
+  animation: pageFadeSlide 200ms ease-out backwards;
 }
 
 .animate-active-bar {

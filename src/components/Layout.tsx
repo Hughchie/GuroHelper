@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  BookOpen,
   Camera,
   ChevronLeft,
   ChevronRight,
@@ -48,7 +47,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: '/answer-keys', label: 'Answer Keys', icon: FileCheck2 },
       { to: '/smart-scan', label: 'Smart Scan', icon: Camera },
-      { to: '/curriculum', label: 'Curriculum & Lessons', icon: BookOpen },
+      // Hidden from navigation for the teacher demo; route & code remain intact at /curriculum
     ],
   },
   {

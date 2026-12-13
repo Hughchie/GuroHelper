@@ -22,7 +22,6 @@ import {
   Sparkles,
   Square,
   Star,
-  Target,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
@@ -607,7 +606,7 @@ export function InsightsPage() {
             Student Insights
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-[#A1A1AA]">
-            Free offline early-warning alerts, item analysis, MELCs mastery, and SF9 remarks.
+            Free offline early-warning alerts, item analysis, and SF9 remarks.
           </p>
         </div>
         <GuideToggleButton pageId="insights" />
@@ -618,7 +617,7 @@ export function InsightsPage() {
         title="How Student Insights works"
         steps={[
           'Spot learners trending below your passing grade or missing tasks early using your offline Class Record.',
-          'Review Smart Scan item difficulty and MELCs competency mastery to pinpoint topics for remediation.',
+          'Review Smart Scan item difficulty to pinpoint questions learners missed most.',
           'Generate and copy clean English or Filipino SF9 report card remarks in one click.',
         ]}
       />
@@ -692,16 +691,16 @@ export function InsightsPage() {
             </div>
           </section>
 
-          {/* Top 4 KPI Cards */}
+          {/* Top 3 KPI Cards (MELCs / Competency Mastery card hidden for teacher demo) */}
           <section
             aria-label="Key class insight metrics"
-            className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            className="grid gap-4 sm:grid-cols-3"
           >
             <div className={`${CARD_SURFACE_CLASS} p-5`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A1A1AA]">
-                    Class Average (Q{activeQuarter})
+                    Class Average (T{activeQuarter})
                   </p>
                   <p className="mt-2 text-3xl font-bold tracking-tight text-[#0F2B5B] tabular-nums dark:text-[#F4F4F5]">
                     {classInsights?.classAverage !== null && classInsights?.classAverage !== undefined
@@ -757,28 +756,9 @@ export function InsightsPage() {
                 {(classInsights?.totalMissingTasks ?? 0) === 1 ? '' : 's'}
               </p>
             </div>
-
-            <div className={`${CARD_SURFACE_CLASS} p-5`}>
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A1A1AA]">
-                    Needs Remediation
-                  </p>
-                  <p className="mt-2 text-3xl font-bold tracking-tight text-[#0F2B5B] tabular-nums dark:text-[#F4F4F5]">
-                    {competencyMastery.needsRemediationCount}
-                  </p>
-                </div>
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
-                  <Target className="h-5 w-5" aria-hidden="true" />
-                </div>
-              </div>
-              <p className="mt-2 text-xs text-slate-600 tabular-nums dark:text-[#A1A1AA]">
-                {competencyMastery.assessedCount} assessed MELCs (&lt;50% mastery)
-              </p>
-            </div>
           </section>
 
-          {/* 4-Tab Navigation */}
+          {/* 3-Tab Navigation (Competency Mastery tab hidden for teacher demo) */}
           <div
             role="tablist"
             aria-label="Student insights views"
@@ -792,7 +772,6 @@ export function InsightsPage() {
                   icon: AlertTriangle,
                 },
                 { id: 'items', label: 'Item Analysis', icon: BarChart3 },
-                { id: 'competencies', label: 'Competency Mastery', icon: Target },
                 {
                   id: 'remarks',
                   label: 'Report Card Remarks',
@@ -1275,11 +1254,6 @@ export function InsightsPage() {
                                     </span>
                                   )}
                                 </div>
-                                {item.competencyCode && (
-                                  <p className="mt-2 inline-block rounded-md bg-white/80 px-2 py-0.5 text-[11px] font-semibold text-[#0038A8] dark:bg-[#111114] dark:text-[#38BDF8]">
-                                    MELC: {item.competencyCode}
-                                  </p>
-                                )}
                               </div>
                             ))}
                           </div>
@@ -1330,11 +1304,6 @@ export function InsightsPage() {
                                     >
                                       {item.difficulty}
                                     </span>
-                                    {item.competencyCode && (
-                                      <span className="rounded-md border border-blue-200/80 bg-[#EFF6FF] px-2 py-0.5 text-xs font-semibold text-[#0038A8] dark:border-[#38BDF8]/30 dark:bg-[#38BDF8]/10 dark:text-[#38BDF8]">
-                                        {item.competencyCode}
-                                      </span>
-                                    )}
                                   </div>
 
                                   <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 tabular-nums dark:text-[#A1A1AA]">
