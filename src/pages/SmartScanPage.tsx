@@ -652,7 +652,10 @@ export function SmartScanPage() {
 
   // Vision AI state
   const visionErrorRef = useRef<HTMLDivElement | null>(null);
-  const [visionPhotos, setVisionPhotos] = useState<Array<{ name: string; dataUrl: string }>>([]);
+  const [visionPhotos, setVisionPhotos] = useState<
+    Array<{ name: string; dataUrl: string; maskPercent: number }>
+  >([]);
+  const [visionActiveIndex, setVisionActiveIndex] = useState<number>(0);
   const [visionMaskPercent, setVisionMaskPercent] = useState<number>(14);
   const [visionMaskedPreviewUrl, setVisionMaskedPreviewUrl] = useState<string>('');
   const [visionStudentId, setVisionStudentId] = useState<string>('');
@@ -748,7 +751,11 @@ export function SmartScanPage() {
     const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
     setVisionError(null);
-    setVisionPhotos((prev) => [...prev, { name: `camera-${stamp}.jpg`, dataUrl }]);
+    setVisionPhotos((prev) => {
+      const next = [...prev, { name: `camera-${stamp}.jpg`, dataUrl, maskPercent: visionMaskPercent }];
+      setVisionActiveIndex(next.length - 1);
+      return next;
+    });
     setVisionCameraOpen(false);
     showToast('Photo captured! Review the masked preview, then click Scan with Vision AI.', 'success');
   };
@@ -761,23 +768,55 @@ export function SmartScanPage() {
       ? 'Vision AI Paper Scanner is disabled in Grading & Settings > Optional AI.'
       : null;
 
+  const safeVisionIndex =
+    visionPhotos.length === 0 ? 0 : Math.min(visionActiveIndex, visionPhotos.length - 1);
+  const activeVisionPhoto = visionPhotos[safeVisionIndex] ?? null;
+  const activeVisionMaskPercent = activeVisionPhoto?.maskPercent ?? visionMaskPercent;
+
   useEffect(() => {
     let cancelled = false;
-    if (visionPhotos.length === 0) {
+    if (!activeVisionPhoto) {
       setVisionMaskedPreviewUrl('');
       return;
     }
-    void maskImageHeaderDataUrl(visionPhotos[0].dataUrl, visionMaskPercent)
+    void maskImageHeaderDataUrl(activeVisionPhoto.dataUrl, activeVisionPhoto.maskPercent)
       .then((masked) => {
         if (!cancelled) setVisionMaskedPreviewUrl(masked);
       })
       .catch(() => {
-        if (!cancelled) setVisionMaskedPreviewUrl(visionPhotos[0].dataUrl);
+        if (!cancelled) setVisionMaskedPreviewUrl(activeVisionPhoto.dataUrl);
       });
     return () => {
       cancelled = true;
     };
-  }, [visionPhotos, visionMaskPercent]);
+  }, [activeVisionPhoto]);
+
+  const handleSetActiveVisionMask = (nextPercent: number) => {
+    setVisionMaskPercent(nextPercent);
+    setVisionPhotos((prev) => {
+      if (prev.length === 0) return prev;
+      const idx = Math.min(visionActiveIndex, prev.length - 1);
+      return prev.map((photo, i) => (i === idx ? { ...photo, maskPercent: nextPercent } : photo));
+    });
+  };
+
+  const handleApplyMaskToAllPhotos = () => {
+    setVisionPhotos((prev) => prev.map((photo) => ({ ...photo, maskPercent: activeVisionMaskPercent })));
+    showToast(`Applied ${activeVisionMaskPercent}% privacy header mask to all ${visionPhotos.length} photos.`, 'success');
+  };
+
+  const handleRemoveVisionPhoto = (indexToRemove: number) => {
+    setVisionPhotos((prev) => {
+      const next = prev.filter((_, i) => i !== indexToRemove);
+      setVisionActiveIndex((curr) => {
+        if (next.length === 0) return 0;
+        if (curr >= next.length) return next.length - 1;
+        if (indexToRemove < curr) return curr - 1;
+        return curr;
+      });
+      return next;
+    });
+  };
 
   const handleVisionFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileList = e.target.files;
@@ -786,7 +825,7 @@ export function SmartScanPage() {
     e.target.value = '';
     setVisionError(null);
 
-    const loaded: Array<{ name: string; dataUrl: string }> = [];
+    const loaded: Array<{ name: string; dataUrl: string; maskPercent: number }> = [];
     for (const file of files) {
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
@@ -795,7 +834,7 @@ export function SmartScanPage() {
         reader.readAsDataURL(file);
       }).catch(() => '');
       if (dataUrl) {
-        loaded.push({ name: file.name, dataUrl });
+        loaded.push({ name: file.name, dataUrl, maskPercent: visionMaskPercent });
       }
     }
 
@@ -843,7 +882,7 @@ export function SmartScanPage() {
             imageDataUrl: visionPhotos[i].dataUrl,
             answerKey: selectedAnswerKey,
             aiSettings: settings.ai,
-            maskTopPercent: visionMaskPercent,
+            maskTopPercent: visionPhotos[i].maskPercent,
           });
 
           const autoMatchedStudent =
@@ -886,6 +925,7 @@ export function SmartScanPage() {
 
       if (queued > 0) {
         setVisionPhotos([]);
+        setVisionActiveIndex(0);
         setVisionStudentId('');
         showToast(
           `Vision AI queued ${queued} paper(s)${
@@ -2667,18 +2707,32 @@ export function SmartScanPage() {
                       </div>
                     )}
 
-                    {/* Privacy Header Mask Slider */}
+                    {/* Privacy Header Mask Slider (per photo) */}
                     <div className={`${INNER_WELL_CLASS} p-4 space-y-2.5`}>
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <label
                           htmlFor="vision-mask-slider"
                           className="text-xs font-semibold text-slate-700 dark:text-zinc-200"
                         >
-                          Privacy Header Mask Height (covers Name &amp; LRN at top of page)
+                          Privacy Header Mask Height
+                          {activeVisionPhoto && visionPhotos.length > 1
+                            ? ` — Photo #${safeVisionIndex + 1} of ${visionPhotos.length}`
+                            : ' (covers Name & LRN at top of page)'}
                         </label>
-                        <span className="rounded-lg bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-[#0038A8] ring-1 ring-slate-200/70 dark:bg-[#18181B] dark:text-[#38BDF8] dark:ring-white/[0.08]">
-                          {visionMaskPercent}%
-                        </span>
+                        <div className="flex items-center gap-2">
+                          {visionPhotos.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={handleApplyMaskToAllPhotos}
+                              className="rounded-lg border border-slate-200/80 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0038A8] transition-colors hover:bg-blue-50 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-[#38BDF8] dark:hover:bg-[#38BDF8]/10"
+                            >
+                              Apply to all
+                            </button>
+                          )}
+                          <span className="rounded-lg bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-[#0038A8] ring-1 ring-slate-200/70 dark:bg-[#18181B] dark:text-[#38BDF8] dark:ring-white/[0.08]">
+                            {activeVisionMaskPercent}%
+                          </span>
+                        </div>
                       </div>
                       <input
                         id="vision-mask-slider"
@@ -2686,37 +2740,118 @@ export function SmartScanPage() {
                         min={0}
                         max={30}
                         step={2}
-                        value={visionMaskPercent}
-                        onChange={(e) => setVisionMaskPercent(Number(e.target.value))}
+                        value={activeVisionMaskPercent}
+                        onChange={(e) => handleSetActiveVisionMask(Number(e.target.value))}
                         className="w-full accent-[#0038A8] dark:accent-[#38BDF8]"
                       />
                       <p className="text-[11px] text-slate-500 dark:text-zinc-400">
-                        Recommended 12%–18%. Preview below shows the exact header-masked image that will be sent to Vision AI.
+                        Recommended 12%–18%.
+                        {visionPhotos.length > 1
+                          ? ' Select any photo below to customize its mask height individually.'
+                          : ' Preview below shows the exact header-masked image that will be sent to Vision AI.'}
                       </p>
                     </div>
 
-                    {/* Preview of First Selected Masked Image */}
-                    {visionPhotos.length > 0 && (
+                    {/* Preview & Per-Photo Selector */}
+                    {visionPhotos.length > 0 && activeVisionPhoto && (
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                           <span className="font-semibold text-slate-700 dark:text-zinc-200">
-                            {visionPhotos.length} photo{visionPhotos.length === 1 ? '' : 's'} ready (showing masked preview of #1)
+                            {visionPhotos.length} photo{visionPhotos.length === 1 ? '' : 's'} ready ·{' '}
+                            <span className="text-slate-500 dark:text-zinc-400">
+                              #{safeVisionIndex + 1}: {activeVisionPhoto.name}
+                            </span>
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => setVisionPhotos([])}
-                            className="font-semibold text-[#CE1126] hover:underline dark:text-[#F87171]"
-                          >
-                            Clear Selected
-                          </button>
+                          <div className="flex items-center gap-3">
+                            {visionPhotos.length > 1 && (
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={safeVisionIndex === 0}
+                                  onClick={() => setVisionActiveIndex((i) => Math.max(0, i - 1))}
+                                  className="rounded-lg border border-slate-200/80 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-200"
+                                >
+                                  ← Prev
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={safeVisionIndex >= visionPhotos.length - 1}
+                                  onClick={() =>
+                                    setVisionActiveIndex((i) =>
+                                      Math.min(visionPhotos.length - 1, i + 1),
+                                    )
+                                  }
+                                  className="rounded-lg border border-slate-200/80 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-200"
+                                >
+                                  Next →
+                                </button>
+                              </div>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setVisionPhotos([]);
+                                setVisionActiveIndex(0);
+                              }}
+                              className="font-semibold text-[#CE1126] hover:underline dark:text-[#F87171]"
+                            >
+                              Clear All
+                            </button>
+                          </div>
                         </div>
+
                         <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-slate-100 dark:border-white/[0.08] dark:bg-[#111114]">
                           <img
-                            src={visionMaskedPreviewUrl || visionPhotos[0].dataUrl}
-                            alt="Header-masked preview before Vision AI upload"
+                            src={visionMaskedPreviewUrl || activeVisionPhoto.dataUrl}
+                            alt={`Header-masked preview of photo #${safeVisionIndex + 1} before Vision AI upload`}
                             className="max-h-80 w-full object-contain"
                           />
                         </div>
+
+                        {visionPhotos.length > 1 && (
+                          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+                            {visionPhotos.map((photo, idx) => {
+                              const isSelected = idx === safeVisionIndex;
+                              return (
+                                <div
+                                  key={`${photo.name}-${idx}`}
+                                  className={`relative shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                                    isSelected
+                                      ? 'border-[#0038A8] ring-2 ring-[#0038A8]/25 dark:border-[#38BDF8] dark:ring-[#38BDF8]/30'
+                                      : 'border-slate-200/80 opacity-80 hover:opacity-100 dark:border-white/[0.1]'
+                                  }`}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => setVisionActiveIndex(idx)}
+                                    className="block h-16 w-16 bg-slate-200 dark:bg-[#111114]"
+                                    aria-label={`Select photo ${idx + 1}: ${photo.name}`}
+                                  >
+                                    <img
+                                      src={photo.dataUrl}
+                                      alt={photo.name}
+                                      className="h-full w-full object-cover"
+                                    />
+                                  </button>
+                                  <span className="pointer-events-none absolute top-0.5 left-0.5 rounded bg-slate-950/75 px-1 text-[10px] font-bold text-white tabular-nums">
+                                    #{idx + 1}
+                                  </span>
+                                  <span className="pointer-events-none absolute bottom-0.5 left-0.5 rounded bg-amber-500/90 px-1 text-[10px] font-bold text-slate-950 tabular-nums">
+                                    {photo.maskPercent}%
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveVisionPhoto(idx)}
+                                    aria-label={`Remove photo ${idx + 1}`}
+                                    className="absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-slate-950/80 text-[10px] font-bold text-white hover:bg-[#CE1126]"
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
                     )}
                   </section>
