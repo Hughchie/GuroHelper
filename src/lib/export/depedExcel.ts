@@ -256,6 +256,88 @@ export async function loadClassExportData(classId: string): Promise<DepEdExportD
   };
 }
 
+export function applyGradeConditionalFormatting(
+  sheet: ExcelJS.Worksheet,
+  startColLetter: string,
+  endColLetter: string,
+  firstRow: number,
+  lastRow: number,
+  passingGrade: number,
+): void {
+  const topLeft = `${startColLetter}${firstRow}`;
+  sheet.addConditionalFormatting({
+    ref: `${startColLetter}${firstRow}:${endColLetter}${lastRow}`,
+    rules: [
+      {
+        type: 'expression',
+        priority: 1,
+        formulae: [`AND(ISNUMBER(${topLeft}),${topLeft}<${passingGrade})`],
+        style: {
+          fill: {
+            type: 'pattern',
+            pattern: 'solid',
+            bgColor: { argb: COLORS.redBg },
+          },
+          font: { color: { argb: COLORS.redText }, bold: true },
+        },
+      },
+      {
+        type: 'expression',
+        priority: 2,
+        formulae: [`AND(ISNUMBER(${topLeft}),${topLeft}>=${passingGrade})`],
+        style: {
+          fill: {
+            type: 'pattern',
+            pattern: 'solid',
+            bgColor: { argb: COLORS.greenBg },
+          },
+          font: { color: { argb: COLORS.greenText }, bold: true },
+        },
+      },
+    ],
+  });
+}
+
+export function applyRemarksConditionalFormatting(
+  sheet: ExcelJS.Worksheet,
+  colLetter: string,
+  firstRow: number,
+  lastRow: number,
+): void {
+  const topCell = `${colLetter}${firstRow}`;
+  sheet.addConditionalFormatting({
+    ref: `${colLetter}${firstRow}:${colLetter}${lastRow}`,
+    rules: [
+      {
+        type: 'expression',
+        priority: 1,
+        formulae: [`${topCell}="FAILED"`],
+        style: {
+          fill: {
+            type: 'pattern',
+            pattern: 'solid',
+            bgColor: { argb: COLORS.redBg },
+          },
+          font: { color: { argb: COLORS.redText }, bold: true },
+        },
+      },
+      {
+        type: 'expression',
+        priority: 2,
+        formulae: [`${topCell}="PASSED"`],
+        style: {
+          fill: {
+            type: 'pattern',
+            pattern: 'solid',
+            bgColor: { argb: COLORS.greenBg },
+          },
+          font: { color: { argb: COLORS.greenText }, bold: true },
+        },
+      },
+    ],
+  });
+}
+
 export function applyHeaderBlock(
   sheet: ExcelJS.Worksheet,
   totalCols: number,
@@ -961,38 +1043,22 @@ export function buildQuarterSheet(
       qgCell.numFmt = qgNumFmt;
       qgCell.alignment = { vertical: 'middle', horizontal: 'center' };
       qgCell.border = THIN_BORDER;
-
-      if (gradeRes.isPassing === false) {
-        qgCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.redBg } };
-        qgCell.font = { bold: true, size: 11, color: { argb: COLORS.redText } };
-      } else if (gradeRes.isPassing === true) {
-        qgCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.greenBg } };
-        qgCell.font = { bold: true, size: 11, color: { argb: COLORS.greenText } };
-      } else {
-        qgCell.font = { bold: true, size: 11, color: { argb: COLORS.textMuted } };
-      }
+      qgCell.font = { bold: true, size: 11, color: { argb: COLORS.textDark } };
 
       currentRow++;
     });
   }
 
-  // Conditional formatting for live Excel edits below passing grade
+  // Conditional formatting for live Excel edits (green >= passing, red < passing, neutral when blank)
   if (firstStudentRow !== null && lastStudentRow !== null) {
-    sheet.addConditionalFormatting({
-      ref: `${quarterlyGradeColLetter}${firstStudentRow}:${quarterlyGradeColLetter}${lastStudentRow}`,
-      rules: [
-        {
-          type: 'cellIs',
-          operator: 'lessThan',
-          priority: 1,
-          formulae: [gradingProfile.passingGrade],
-          style: {
-            fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: COLORS.redBg } },
-            font: { color: { argb: COLORS.redText }, bold: true },
-          },
-        },
-      ],
-    });
+    applyGradeConditionalFormatting(
+      sheet,
+      quarterlyGradeColLetter,
+      quarterlyGradeColLetter,
+      firstStudentRow,
+      lastStudentRow,
+      gradingProfile.passingGrade,
+    );
   }
 
   // Disclaimer footer
@@ -1155,12 +1221,7 @@ function buildSummarySheet(
         qCell.numFmt = '0';
         qCell.alignment = { vertical: 'middle', horizontal: 'center' };
         qCell.border = THIN_BORDER;
-
-        const val = summary.quarterGrades[q];
-        if (val !== null && val < gradingProfile.passingGrade) {
-          qCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.redBg } };
-          qCell.font = { bold: true, color: { argb: COLORS.redText } };
-        }
+        qCell.font = { bold: true, size: 10, color: { argb: COLORS.textDark } };
       });
 
       const finalCell = sheet.getCell(r, 7);
@@ -1171,16 +1232,7 @@ function buildSummarySheet(
       finalCell.numFmt = '0';
       finalCell.alignment = { vertical: 'middle', horizontal: 'center' };
       finalCell.border = THIN_BORDER;
-
-      if (summary.finalGrade !== null && summary.finalGrade < gradingProfile.passingGrade) {
-        finalCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.redBg } };
-        finalCell.font = { bold: true, size: 11, color: { argb: COLORS.redText } };
-      } else if (summary.finalGrade !== null) {
-        finalCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.greenBg } };
-        finalCell.font = { bold: true, size: 11, color: { argb: COLORS.greenText } };
-      } else {
-        finalCell.font = { bold: true, size: 11, color: { argb: COLORS.textMuted } };
-      }
+      finalCell.font = { bold: true, size: 11, color: { argb: COLORS.textDark } };
 
       const descriptorCell = sheet.getCell(r, 8);
       descriptorCell.value = {
@@ -1198,37 +1250,27 @@ function buildSummarySheet(
       };
       remarksCell.alignment = { vertical: 'middle', horizontal: 'center' };
       remarksCell.border = THIN_BORDER;
-
-      if (summary.remark === 'FAILED') {
-        remarksCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.redBg } };
-        remarksCell.font = { bold: true, size: 10, color: { argb: COLORS.redText } };
-      } else if (summary.remark === 'PASSED') {
-        remarksCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.greenBg } };
-        remarksCell.font = { bold: true, size: 10, color: { argb: COLORS.greenText } };
-      } else {
-        remarksCell.font = { size: 9, color: { argb: COLORS.textMuted } };
-      }
+      remarksCell.font = { bold: true, size: 10, color: { argb: COLORS.textMuted } };
 
       currentRow++;
     });
   }
 
   if (firstStudentRow !== null && lastStudentRow !== null) {
-    sheet.addConditionalFormatting({
-      ref: `D${firstStudentRow}:H${lastStudentRow}`,
-      rules: [
-        {
-          type: 'cellIs',
-          operator: 'lessThan',
-          priority: 1,
-          formulae: [gradingProfile.passingGrade],
-          style: {
-            fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: COLORS.redBg } },
-            font: { color: { argb: COLORS.redText }, bold: true },
-          },
-        },
-      ],
-    });
+    applyGradeConditionalFormatting(
+      sheet,
+      'D',
+      'G',
+      firstStudentRow,
+      lastStudentRow,
+      gradingProfile.passingGrade,
+    );
+    applyRemarksConditionalFormatting(
+      sheet,
+      'I',
+      firstStudentRow,
+      lastStudentRow,
+    );
   }
 
   const footerRow = currentRow + 1;

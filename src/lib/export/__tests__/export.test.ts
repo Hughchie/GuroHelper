@@ -591,6 +591,14 @@ describe('Phase 2: DepEd .xlsx Exporter & JSON Backup/Restore', () => {
     ]);
     expect(t1Wb.getWorksheet('HELPER')!.state).toBe('veryHidden');
 
+    // Dynamic conditional formatting on subject Term Grade & summary sheets (no static red/green fill)
+    const filSheet = t1Wb.getWorksheet('FILIPINO')!;
+    const qgCell = filSheet.getCell('Q12');
+    expect(qgCell.fill).toBeUndefined();
+    const filCf = (filSheet as unknown as { conditionalFormattings?: Array<{ rules: Array<{ type: string }> }> }).conditionalFormattings;
+    expect(filCf?.length).toBeGreaterThanOrEqual(1);
+    expect(filCf?.[0].rules).toHaveLength(2);
+
     const termSummary = t1Wb.getWorksheet('SUMMARY OF TERM GRADES')!;
     expect(getFormulaValue(termSummary.getCell('D9')).formula).toContain("'FILIPINO'!");
     expect(getFormulaValue(termSummary.getCell('E9')).formula).toContain("'GMRC'!");

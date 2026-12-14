@@ -9,7 +9,9 @@ import {
   getGradeDescriptor,
 } from '../grading';
 import {
+  applyGradeConditionalFormatting,
   applyHeaderBlock,
+  applyRemarksConditionalFormatting,
   buildQuarterSheet,
   buildTransmutationSheet,
   colIndexToLetter,
@@ -162,7 +164,11 @@ export async function loadSectionExportData(
         c.section.trim().toLowerCase() === normSection &&
         c.schoolYear.trim().toLowerCase() === normSy,
     )
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    .sort(
+      (a, b) =>
+        a.createdAt.localeCompare(b.createdAt) ||
+        a.subject.localeCompare(b.subject),
+    );
 
   const targetClasses = sectionClasses.length > 0 ? sectionClasses : [anchorClass];
   const classIds = targetClasses.map((c) => c.id);
@@ -528,8 +534,11 @@ export async function buildSectionTermWorkbook(
   const firstSubjColLetter = colIndexToLetter(firstSubjCol);
   const lastSubjColLetter = colIndexToLetter(lastSubjCol);
   const avgColLetter = colIndexToLetter(avgCol);
+  const remColLetter = colIndexToLetter(remCol);
 
   let currentRow = 8;
+  let termSummaryFirstRow: number | null = null;
+  let termSummaryLastRow: number | null = null;
   const groups = [
     { label: 'MALE', list: maleMaster },
     { label: 'FEMALE', list: femaleMaster },
@@ -556,6 +565,8 @@ export async function buildSectionTermWorkbook(
 
     group.list.forEach((masterStu, idx) => {
       const r = currentRow;
+      if (termSummaryFirstRow === null) termSummaryFirstRow = r;
+      termSummaryLastRow = r;
       summarySheet.getRow(r).height = 20;
       const stuKey = getStudentIdentityKey(masterStu);
 
@@ -617,18 +628,7 @@ export async function buildSectionTermWorkbook(
         sCell.numFmt = '0';
         sCell.alignment = { vertical: 'middle', horizontal: 'center' };
         sCell.border = THIN_BORDER;
-
-        if (
-          roundedTerm !== null &&
-          roundedTerm < entry.subject.gradingProfile.passingGrade
-        ) {
-          sCell.fill = {
-            type: 'pattern',
-            pattern: 'solid',
-            fgColor: { argb: COLORS.redBg },
-          };
-          sCell.font = { bold: true, color: { argb: COLORS.redText } };
-        }
+        sCell.font = { bold: true, size: 10, color: { argb: COLORS.textDark } };
       });
 
       const genAvg =
@@ -641,21 +641,7 @@ export async function buildSectionTermWorkbook(
       avgCell.numFmt = '0';
       avgCell.alignment = { vertical: 'middle', horizontal: 'center' };
       avgCell.border = THIN_BORDER;
-      if (genAvg !== null && genAvg < 75) {
-        avgCell.fill = {
-          type: 'pattern',
-          pattern: 'solid',
-          fgColor: { argb: COLORS.redBg },
-        };
-        avgCell.font = { bold: true, size: 11, color: { argb: COLORS.redText } };
-      } else if (genAvg !== null) {
-        avgCell.fill = {
-          type: 'pattern',
-          pattern: 'solid',
-          fgColor: { argb: COLORS.greenBg },
-        };
-        avgCell.font = { bold: true, size: 11, color: { argb: COLORS.greenText } };
-      }
+      avgCell.font = { bold: true, size: 11, color: { argb: COLORS.textDark } };
 
       const dCell = summarySheet.getCell(r, descCol);
       dCell.value = {
@@ -675,26 +661,27 @@ export async function buildSectionTermWorkbook(
       };
       rCell.alignment = { vertical: 'middle', horizontal: 'center' };
       rCell.border = THIN_BORDER;
-      if (remark === 'FAILED') {
-        rCell.fill = {
-          type: 'pattern',
-          pattern: 'solid',
-          fgColor: { argb: COLORS.redBg },
-        };
-        rCell.font = { bold: true, size: 10, color: { argb: COLORS.redText } };
-      } else if (remark === 'PASSED') {
-        rCell.fill = {
-          type: 'pattern',
-          pattern: 'solid',
-          fgColor: { argb: COLORS.greenBg },
-        };
-        rCell.font = { bold: true, size: 10, color: { argb: COLORS.greenText } };
-      } else {
-        rCell.font = { size: 9, color: { argb: COLORS.textMuted } };
-      }
+      rCell.font = { bold: true, size: 10, color: { argb: COLORS.textMuted } };
 
       currentRow++;
     });
+  }
+
+  if (termSummaryFirstRow !== null && termSummaryLastRow !== null) {
+    applyGradeConditionalFormatting(
+      summarySheet,
+      firstSubjColLetter,
+      avgColLetter,
+      termSummaryFirstRow,
+      termSummaryLastRow,
+      75,
+    );
+    applyRemarksConditionalFormatting(
+      summarySheet,
+      remColLetter,
+      termSummaryFirstRow,
+      termSummaryLastRow,
+    );
   }
 
   const footerRow = currentRow + 1;
@@ -854,6 +841,8 @@ export async function buildSectionFinalSummaryWorkbook(
 
     const rowByKey = new Map<string, number>();
     let r = 8;
+    let subjFirstRow: number | null = null;
+    let subjLastRow: number | null = null;
     const groups = [
       { label: 'MALE', list: maleMaster },
       { label: 'FEMALE', list: femaleMaster },
@@ -884,6 +873,8 @@ export async function buildSectionFinalSummaryWorkbook(
           data.subjectStudentIdMap.get(`${subject.classSection.id}:${stuKey}`) ??
           masterStu.id;
         rowByKey.set(stuKey, r);
+        if (subjFirstRow === null) subjFirstRow = r;
+        subjLastRow = r;
         sheet.getRow(r).height = 20;
 
         const qGrades: Record<Quarter, number | null> = { 1: null, 2: null, 3: null };
@@ -925,14 +916,7 @@ export async function buildSectionFinalSummaryWorkbook(
           qCell.numFmt = '0';
           qCell.alignment = { vertical: 'middle', horizontal: 'center' };
           qCell.border = THIN_BORDER;
-          if (val !== null && val < subject.gradingProfile.passingGrade) {
-            qCell.fill = {
-              type: 'pattern',
-              pattern: 'solid',
-              fgColor: { argb: COLORS.redBg },
-            };
-            qCell.font = { bold: true, color: { argb: COLORS.redText } };
-          }
+          qCell.font = { bold: true, size: 10, color: { argb: COLORS.textDark } };
         });
 
         const finalCell = sheet.getCell(r, 7);
@@ -943,24 +927,7 @@ export async function buildSectionFinalSummaryWorkbook(
         finalCell.numFmt = '0';
         finalCell.alignment = { vertical: 'middle', horizontal: 'center' };
         finalCell.border = THIN_BORDER;
-        if (
-          summary.finalGrade !== null &&
-          summary.finalGrade < subject.gradingProfile.passingGrade
-        ) {
-          finalCell.fill = {
-            type: 'pattern',
-            pattern: 'solid',
-            fgColor: { argb: COLORS.redBg },
-          };
-          finalCell.font = { bold: true, size: 11, color: { argb: COLORS.redText } };
-        } else if (summary.finalGrade !== null) {
-          finalCell.fill = {
-            type: 'pattern',
-            pattern: 'solid',
-            fgColor: { argb: COLORS.greenBg },
-          };
-          finalCell.font = { bold: true, size: 11, color: { argb: COLORS.greenText } };
-        }
+        finalCell.font = { bold: true, size: 11, color: { argb: COLORS.textDark } };
 
         const dCell = sheet.getCell(r, 8);
         dCell.value = {
@@ -979,26 +946,22 @@ export async function buildSectionFinalSummaryWorkbook(
         };
         rCell.alignment = { vertical: 'middle', horizontal: 'center' };
         rCell.border = THIN_BORDER;
-        if (summary.remark === 'FAILED') {
-          rCell.fill = {
-            type: 'pattern',
-            pattern: 'solid',
-            fgColor: { argb: COLORS.redBg },
-          };
-          rCell.font = { bold: true, size: 10, color: { argb: COLORS.redText } };
-        } else if (summary.remark === 'PASSED') {
-          rCell.fill = {
-            type: 'pattern',
-            pattern: 'solid',
-            fgColor: { argb: COLORS.greenBg },
-          };
-          rCell.font = { bold: true, size: 10, color: { argb: COLORS.greenText } };
-        } else {
-          rCell.font = { size: 9, color: { argb: COLORS.textMuted } };
-        }
+        rCell.font = { bold: true, size: 10, color: { argb: COLORS.textMuted } };
 
         r++;
       });
+    }
+
+    if (subjFirstRow !== null && subjLastRow !== null) {
+      applyGradeConditionalFormatting(
+        sheet,
+        'D',
+        'G',
+        subjFirstRow,
+        subjLastRow,
+        subject.gradingProfile.passingGrade,
+      );
+      applyRemarksConditionalFormatting(sheet, 'I', subjFirstRow, subjLastRow);
     }
 
     subjectStudentRowMap.set(subject.classSection.id, rowByKey);
@@ -1008,8 +971,11 @@ export async function buildSectionFinalSummaryWorkbook(
   const firstSubjColLetter = colIndexToLetter(firstSubjCol);
   const lastSubjColLetter = colIndexToLetter(lastSubjCol);
   const avgColLetter = colIndexToLetter(avgCol);
+  const remColLetter = colIndexToLetter(remCol);
 
   let overallRow = 8;
+  let overallFirstRow: number | null = null;
+  let overallLastRow: number | null = null;
   const groups = [
     { label: 'MALE', list: maleMaster },
     { label: 'FEMALE', list: femaleMaster },
@@ -1036,6 +1002,8 @@ export async function buildSectionFinalSummaryWorkbook(
 
     group.list.forEach((masterStu, idx) => {
       const r = overallRow;
+      if (overallFirstRow === null) overallFirstRow = r;
+      overallLastRow = r;
       overallSheet.getRow(r).height = 20;
       const stuKey = getStudentIdentityKey(masterStu);
 
@@ -1103,17 +1071,7 @@ export async function buildSectionFinalSummaryWorkbook(
         sCell.numFmt = '0';
         sCell.alignment = { vertical: 'middle', horizontal: 'center' };
         sCell.border = THIN_BORDER;
-        if (
-          summary.finalGrade !== null &&
-          summary.finalGrade < subject.gradingProfile.passingGrade
-        ) {
-          sCell.fill = {
-            type: 'pattern',
-            pattern: 'solid',
-            fgColor: { argb: COLORS.redBg },
-          };
-          sCell.font = { bold: true, color: { argb: COLORS.redText } };
-        }
+        sCell.font = { bold: true, size: 10, color: { argb: COLORS.textDark } };
       });
 
       const genAvg =
@@ -1129,21 +1087,7 @@ export async function buildSectionFinalSummaryWorkbook(
       avgCell.numFmt = '0';
       avgCell.alignment = { vertical: 'middle', horizontal: 'center' };
       avgCell.border = THIN_BORDER;
-      if (genAvg !== null && genAvg < 75) {
-        avgCell.fill = {
-          type: 'pattern',
-          pattern: 'solid',
-          fgColor: { argb: COLORS.redBg },
-        };
-        avgCell.font = { bold: true, size: 11, color: { argb: COLORS.redText } };
-      } else if (genAvg !== null) {
-        avgCell.fill = {
-          type: 'pattern',
-          pattern: 'solid',
-          fgColor: { argb: COLORS.greenBg },
-        };
-        avgCell.font = { bold: true, size: 11, color: { argb: COLORS.greenText } };
-      }
+      avgCell.font = { bold: true, size: 11, color: { argb: COLORS.textDark } };
 
       const dCell = overallSheet.getCell(r, descCol);
       dCell.value = {
@@ -1163,26 +1107,27 @@ export async function buildSectionFinalSummaryWorkbook(
       };
       rCell.alignment = { vertical: 'middle', horizontal: 'center' };
       rCell.border = THIN_BORDER;
-      if (remark === 'FAILED') {
-        rCell.fill = {
-          type: 'pattern',
-          pattern: 'solid',
-          fgColor: { argb: COLORS.redBg },
-        };
-        rCell.font = { bold: true, size: 10, color: { argb: COLORS.redText } };
-      } else if (remark === 'PASSED') {
-        rCell.fill = {
-          type: 'pattern',
-          pattern: 'solid',
-          fgColor: { argb: COLORS.greenBg },
-        };
-        rCell.font = { bold: true, size: 10, color: { argb: COLORS.greenText } };
-      } else {
-        rCell.font = { size: 9, color: { argb: COLORS.textMuted } };
-      }
+      rCell.font = { bold: true, size: 10, color: { argb: COLORS.textMuted } };
 
       overallRow++;
     });
+  }
+
+  if (overallFirstRow !== null && overallLastRow !== null) {
+    applyGradeConditionalFormatting(
+      overallSheet,
+      firstSubjColLetter,
+      avgColLetter,
+      overallFirstRow,
+      overallLastRow,
+      75,
+    );
+    applyRemarksConditionalFormatting(
+      overallSheet,
+      remColLetter,
+      overallFirstRow,
+      overallLastRow,
+    );
   }
 
   const footerRow = overallRow + 1;
