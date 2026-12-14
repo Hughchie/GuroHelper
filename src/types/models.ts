@@ -101,6 +101,14 @@ export interface Student extends BaseEntity {
   notes: string;
 }
 
+export type GmrcDomainGroupType = 'ww' | 'pt';
+export type GmrcDomainCategoryId =
+  | 'ww_cog'
+  | 'ww_aff'
+  | 'pt_cog'
+  | 'pt_aff'
+  | 'pt_beh';
+
 export interface Assessment extends BaseEntity {
   classId: string;
   quarter: Quarter;
@@ -110,6 +118,8 @@ export interface Assessment extends BaseEntity {
   totalPoints: number;
   subWeight?: number;
   orderIndex: number;
+  domainGroupId?: string;
+  domainGroupType?: GmrcDomainGroupType;
 }
 
 export interface Submission extends BaseEntity {
@@ -128,11 +138,13 @@ export interface AnswerKeyItem {
   correctAnswer: string;
   points: number;
   competencyCode?: string;
+  domainCategoryId?: GmrcDomainCategoryId;
 }
 
 export interface AnswerKey extends BaseEntity {
   classId: string;
   assessmentId: string | null;
+  domainGroupId?: string | null;
   quarter: Quarter;
   title: string;
   choiceCount: 4 | 5;

@@ -45,14 +45,14 @@ interface CategoryColumnLayout {
   hasRealAssessments: boolean;
 }
 
-interface QuarterSheetMeta {
+export interface QuarterSheetMeta {
   quarterlyGradeColLetter: string;
   studentRowMap: Map<string, number>;
 }
 
 const QUARTERS: Quarter[] = [1, 2, 3];
 
-const COLORS = {
+export const COLORS = {
   navy: 'FF0F2B5B',
   royalBlue: 'FF0038A8',
   iceBlue: 'FFEFF6FF',
@@ -72,7 +72,7 @@ const COLORS = {
   textMuted: 'FF475569',
 };
 
-const THIN_BORDER: Partial<ExcelJS.Borders> = {
+export const THIN_BORDER: Partial<ExcelJS.Borders> = {
   top: { style: 'thin', color: { argb: COLORS.border } },
   left: { style: 'thin', color: { argb: COLORS.border } },
   bottom: { style: 'thin', color: { argb: COLORS.border } },
@@ -160,7 +160,7 @@ export function convertFormulaExpressionToExcel(
   return out;
 }
 
-function sanitizeFilenamePart(value: string): string {
+export function sanitizeFilenamePart(value: string): string {
   return value
     .trim()
     .replace(/[<>:"/\\|?*]+/g, '')
@@ -181,7 +181,7 @@ export function buildExportFilename(classSection: ClassSection): string {
   return `GuroHelper_${gradeSection}_${subject}_${sy}.xlsx`;
 }
 
-function sortStudentsAlphabetically(list: Student[]): Student[] {
+export function sortStudentsAlphabetically(list: Student[]): Student[] {
   return [...list].sort((a, b) => {
     const lastCmp = a.lastName.localeCompare(b.lastName, undefined, {
       sensitivity: 'base',
@@ -193,14 +193,14 @@ function sortStudentsAlphabetically(list: Student[]): Student[] {
   });
 }
 
-function formatStudentDisplayName(student: Student): string {
+export function formatStudentDisplayName(student: Student): string {
   const mi = student.middleInitial.trim()
     ? ` ${student.middleInitial.trim().replace(/\.$/, '')}.`
     : '';
   return `${student.lastName}, ${student.firstName}${mi}`;
 }
 
-async function getExcelJS(): Promise<typeof ExcelJS> {
+export async function getExcelJS(): Promise<typeof ExcelJS> {
   const mod = await import('exceljs');
   const resolved = (mod as unknown as { default?: typeof ExcelJS }).default ?? mod;
   return resolved;
@@ -256,7 +256,7 @@ export async function loadClassExportData(classId: string): Promise<DepEdExportD
   };
 }
 
-function applyHeaderBlock(
+export function applyHeaderBlock(
   sheet: ExcelJS.Worksheet,
   totalCols: number,
   title: string,
@@ -366,7 +366,7 @@ function applyHeaderBlock(
   sheet.getRow(6).height = 8;
 }
 
-function buildTransmutationSheet(
+export function buildTransmutationSheet(
   workbook: ExcelJS.Workbook,
   gradingProfile: GradingProfile,
 ): { customLastRow: number } {
@@ -466,7 +466,7 @@ function buildTransmutationSheet(
   return { customLastRow };
 }
 
-function buildQuarterSheet(
+export function buildQuarterSheet(
   workbook: ExcelJS.Workbook,
   quarter: Quarter,
   data: DepEdExportData,
@@ -474,8 +474,9 @@ function buildQuarterSheet(
   femaleStudents: Student[],
   submissionLookup: Map<string, Submission>,
   customLastRow: number,
+  sheetName?: string,
 ): QuarterSheetMeta {
-  const sheet = workbook.addWorksheet(`TERM ${quarter}`);
+  const sheet = workbook.addWorksheet(sheetName ?? `TERM ${quarter}`);
   const { gradingProfile, assessments, submissions } = data;
 
   const quarterAssessments = assessments
@@ -487,7 +488,9 @@ function buildQuarterSheet(
   let currentCol = 4; // Col 1=No., Col 2=Name, Col 3=LRN
 
   for (const cat of gradingProfile.categories) {
-    const catAssessments = quarterAssessments.filter((a) => a.categoryId === cat.id);
+    const catAssessments = quarterAssessments.filter(
+      (a) => a.categoryId === cat.id && !(a.domainGroupId && a.totalPoints <= 0),
+    );
     const itemCount = Math.max(1, catAssessments.length);
     const startCol = currentCol;
     const endCol = startCol + itemCount - 1;
@@ -1142,14 +1145,14 @@ function buildSummarySheet(
 
         if (qRow !== undefined) {
           qCell.value = {
-            formula: `IF('TERM ${q}'!${qCol}${qRow}="","",'TERM ${q}'!${qCol}${qRow})`,
+            formula: `IF('TERM ${q}'!${qCol}${qRow}="","",ROUND('TERM ${q}'!${qCol}${qRow},0))`,
             result: summary.quarterGrades[q] ?? '',
           };
         } else {
           qCell.value = '';
         }
 
-        qCell.numFmt = gradingProfile.transmutationMode === 'none' ? '0.00' : '0';
+        qCell.numFmt = '0';
         qCell.alignment = { vertical: 'middle', horizontal: 'center' };
         qCell.border = THIN_BORDER;
 
@@ -1162,7 +1165,7 @@ function buildSummarySheet(
 
       const finalCell = sheet.getCell(r, 7);
       finalCell.value = {
-        formula: `IF(COUNT(D${r}:F${r})=3,ROUND(AVERAGE(D${r}:F${r}),0),"")`,
+        formula: `IF(COUNT(D${r}:F${r})=3,ROUND((ROUND(D${r},0)+ROUND(E${r},0)+ROUND(F${r},0))/3,0),"")`,
         result: summary.finalGrade ?? '',
       };
       finalCell.numFmt = '0';

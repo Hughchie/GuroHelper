@@ -193,14 +193,20 @@ export function computeStudentFinalSummary(
   quarterGrades: Record<Quarter, number | null>,
   passingGrade: number,
 ): FinalGradeSummary {
-  const q1 = quarterGrades[1];
-  const q2 = quarterGrades[2];
-  const q3 = quarterGrades[3];
+  const roundedQuarters: Record<Quarter, number | null> = {
+    1: quarterGrades[1] === null ? null : Math.round(quarterGrades[1]),
+    2: quarterGrades[2] === null ? null : Math.round(quarterGrades[2]),
+    3: quarterGrades[3] === null ? null : Math.round(quarterGrades[3]),
+  };
+
+  const q1 = roundedQuarters[1];
+  const q2 = roundedQuarters[2];
+  const q3 = roundedQuarters[3];
 
   if (q1 === null || q2 === null || q3 === null) {
     return {
       studentId,
-      quarterGrades,
+      quarterGrades: roundedQuarters,
       finalGrade: null,
       remark: 'IN PROGRESS',
     };
@@ -209,7 +215,7 @@ export function computeStudentFinalSummary(
   const finalGrade = Math.round((q1 + q2 + q3) / 3);
   return {
     studentId,
-    quarterGrades,
+    quarterGrades: roundedQuarters,
     finalGrade,
     remark: finalGrade >= passingGrade ? 'PASSED' : 'FAILED',
   };

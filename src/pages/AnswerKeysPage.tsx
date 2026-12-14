@@ -30,6 +30,13 @@ import {
   updateSettings,
 } from '../db/repositories';
 import { downloadOmrSheetPdf, getQuestionOptions } from '../lib/omr';
+import {
+  computeDomainPointsFromItems,
+  GMRC_DOMAIN_GROUPS,
+  getDomainGroupTypeFromCategoryId,
+  isGmrcProfile,
+  resolveDomainCategoryId,
+} from '../lib/grading';
 import { PageGuide, GuideToggleButton } from '../components/PageGuide';
 import { EmptyState } from '../components/EmptyState';
 import { useAutoScrollIntoView } from '../lib/hooks/useAutoScrollIntoView';
@@ -38,6 +45,8 @@ import type {
   AnswerKeyItem,
   Assessment,
   Competency,
+  GmrcDomainCategoryId,
+  GmrcDomainGroupType,
   GradingCategory,
   GradingProfile,
   Quarter,
@@ -187,6 +196,7 @@ function parseBulkAnswerString(
 
 interface QuickAssessmentModalProps {
   categories: GradingCategory[];
+  isGmrc: boolean;
   initialTitle: string;
   initialTotalPoints: number;
   onSave: (data: {
@@ -194,18 +204,22 @@ interface QuickAssessmentModalProps {
     title: string;
     date: string;
     totalPoints: number;
+    gmrcGroupType?: GmrcDomainGroupType;
   }) => Promise<void>;
   onClose: () => void;
 }
 
 function QuickAssessmentModal({
   categories,
+  isGmrc,
   initialTitle,
   initialTotalPoints,
   onSave,
   onClose,
 }: QuickAssessmentModalProps) {
-  const [categoryId, setCategoryId] = useState(categories[0]?.id ?? '');
+  const [categoryId, setCategoryId] = useState(
+    isGmrc ? 'group:ww' : (categories[0]?.id ?? ''),
+  );
   const [title, setTitle] = useState(initialTitle);
   const [date, setDate] = useState(getTodayIsoDate());
   const [totalPoints, setTotalPoints] = useState(
@@ -246,13 +260,21 @@ function QuickAssessmentModal({
       return;
     }
 
+    const gmrcGroupType: GmrcDomainGroupType | undefined =
+      categoryId === 'group:ww'
+        ? 'ww'
+        : categoryId === 'group:pt'
+          ? 'pt'
+          : undefined;
+
     setSaving(true);
     try {
       await onSave({
-        categoryId,
+        categoryId: gmrcGroupType ? GMRC_DOMAIN_GROUPS[gmrcGroupType][0].id : categoryId,
         title: trimmedTitle,
         date: date || getTodayIsoDate(),
         totalPoints: hps,
+        gmrcGroupType,
       });
     } catch (err) {
       setValidationError(err instanceof Error ? err.message : 'Unable to create assessment.');
@@ -315,11 +337,29 @@ function QuickAssessmentModal({
               onChange={(e) => setCategoryId(e.target.value)}
               className="min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
             >
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.code} — {cat.name} ({cat.weight}%)
-                </option>
-              ))}
+              {isGmrc ? (
+                <>
+                  <option value="group:ww">
+                    WW — Written Work (Cognitive &amp; Affective, 20%)
+                  </option>
+                  <option value="group:pt">
+                    PT — Performance Task (Cog, Aff &amp; Beh, 50%)
+                  </option>
+                  {categories
+                    .filter((c) => c.id === 'ex')
+                    .map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.code} — {cat.name} ({cat.weight}%)
+                      </option>
+                    ))}
+                </>
+              ) : (
+                categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.code} — {cat.name} ({cat.weight}%)
+                  </option>
+                ))
+              )}
             </select>
           </div>
 
@@ -408,6 +448,8 @@ interface EditorDraft {
   id: string | null;
   title: string;
   assessmentId: string | null;
+  domainGroupId: string | null;
+  gmrcGroupType: GmrcDomainGroupType;
   choiceCount: 4 | 5;
   items: AnswerKeyItem[];
 }
@@ -501,6 +543,65 @@ export function AnswerKeysPage() {
     }
     return map;
   }, [activeProfile]);
+
+  const isGmrc = isGmrcProfile(activeProfile);
+
+  const assessmentsByDomainGroup = useMemo(() => {
+    const map = new Map<string, Assessment[]>();
+    for (const a of quarterAssessments ?? []) {
+      if (a.domainGroupId) {
+        const list = map.get(a.domainGroupId) ?? [];
+        list.push(a);
+        map.set(a.domainGroupId, list);
+      }
+    }
+    return map;
+  }, [quarterAssessments]);
+
+  const groupedAssessmentOptions = useMemo(() => {
+    const options: Array<{
+      value: string;
+      label: string;
+      domainGroupId: string | null;
+      assessmentId: string;
+      groupType: GmrcDomainGroupType | null;
+      totalPoints: number;
+    }> = [];
+    const seenGroups = new Set<string>();
+
+    for (const a of quarterAssessments ?? []) {
+      if (a.domainGroupId) {
+        if (seenGroups.has(a.domainGroupId)) continue;
+        seenGroups.add(a.domainGroupId);
+        const siblings = assessmentsByDomainGroup.get(a.domainGroupId) ?? [a];
+        const total = siblings.reduce((s, item) => s + item.totalPoints, 0);
+        const gType =
+          a.domainGroupType ??
+          getDomainGroupTypeFromCategoryId(a.categoryId) ??
+          'ww';
+        const codes = GMRC_DOMAIN_GROUPS[gType].map((d) => d.code).join(' / ');
+        options.push({
+          value: `group:${a.domainGroupId}`,
+          label: `${gType.toUpperCase()} · ${a.title} (${codes} · ${total} pts)`,
+          domainGroupId: a.domainGroupId,
+          assessmentId: siblings.find((s) => s.totalPoints > 0)?.id ?? a.id,
+          groupType: gType,
+          totalPoints: total,
+        });
+      } else {
+        const cat = categoryById.get(a.categoryId);
+        options.push({
+          value: a.id,
+          label: `${cat ? `${cat.code} · ` : ''}${a.title} (${a.totalPoints} pts)`,
+          domainGroupId: null,
+          assessmentId: a.id,
+          groupType: getDomainGroupTypeFromCategoryId(a.categoryId),
+          totalPoints: a.totalPoints,
+        });
+      }
+    }
+    return options;
+  }, [quarterAssessments, assessmentsByDomainGroup, categoryById]);
 
   // UI State
   const [editor, setEditor] = useState<EditorDraft | null>(null);
@@ -613,6 +714,8 @@ export function AnswerKeysPage() {
       id: null,
       title: '',
       assessmentId: null,
+      domainGroupId: null,
+      gmrcGroupType: 'ww',
       choiceCount: 4,
       items: createDefaultItems(20, 4),
     });
@@ -627,10 +730,21 @@ export function AnswerKeysPage() {
     setShowBulkHelper(false);
     const sorted = [...key.items].sort((a, b) => a.number - b.number);
     setCustomCountInput(String(sorted.length));
+    const linkedGroupId =
+      key.domainGroupId ??
+      (key.assessmentId ? assessmentById.get(key.assessmentId)?.domainGroupId ?? null : null);
+    const groupSiblings = linkedGroupId ? assessmentsByDomainGroup.get(linkedGroupId) : undefined;
+    const inferredFromGroup = groupSiblings?.[0]?.domainGroupType;
+    const inferredFromItems = sorted.some((i) => i.domainCategoryId?.startsWith('pt_'))
+      ? 'pt'
+      : 'ww';
+    const gmrcGroupType: GmrcDomainGroupType = inferredFromGroup ?? inferredFromItems;
     setEditor({
       id: key.id,
       title: key.title,
       assessmentId: key.assessmentId,
+      domainGroupId: linkedGroupId,
+      gmrcGroupType,
       choiceCount: key.choiceCount,
       items: sorted.map((item) => ({
         number: item.number,
@@ -638,6 +752,7 @@ export function AnswerKeysPage() {
         correctAnswer: item.correctAnswer,
         points: item.points,
         competencyCode: item.competencyCode ?? '',
+        ...(item.domainCategoryId ? { domainCategoryId: item.domainCategoryId } : {}),
       })),
     });
   };
@@ -649,6 +764,7 @@ export function AnswerKeysPage() {
         classId: key.classId,
         quarter: key.quarter,
         assessmentId: key.assessmentId,
+        domainGroupId: key.domainGroupId ?? null,
         title: `${key.title} (Copy)`,
         choiceCount: key.choiceCount,
         items: key.items.map((item) => ({ ...item })),
@@ -943,8 +1059,49 @@ export function AnswerKeysPage() {
     title: string;
     date: string;
     totalPoints: number;
+    gmrcGroupType?: GmrcDomainGroupType;
   }) => {
     if (!activeClassId) return;
+    if (data.gmrcGroupType && editor) {
+      const groupId = crypto.randomUUID();
+      const domainTotals = computeDomainPointsFromItems(
+        editor.items,
+        data.gmrcGroupType,
+      );
+      let primaryId: string | null = null;
+      for (const domain of GMRC_DOMAIN_GROUPS[data.gmrcGroupType]) {
+        const pts = domainTotals[domain.id] ?? 0;
+        const created = await createAssessment({
+          classId: activeClassId,
+          quarter: activeQuarter,
+          categoryId: domain.id,
+          title: data.title,
+          date: data.date,
+          totalPoints: pts,
+          domainGroupId: groupId,
+          domainGroupType: data.gmrcGroupType,
+        });
+        if (!primaryId && pts > 0) primaryId = created.id;
+        if (!primaryId) primaryId = created.id;
+      }
+      setEditor((prev) =>
+        prev
+          ? {
+              ...prev,
+              assessmentId: primaryId,
+              domainGroupId: groupId,
+              gmrcGroupType: data.gmrcGroupType!,
+            }
+          : prev,
+      );
+      setShowQuickAssessmentModal(false);
+      setFeedback({
+        type: 'success',
+        message: `Created GMRC ${data.gmrcGroupType.toUpperCase()} assessment "${data.title}" with domain split and linked it.`,
+      });
+      return;
+    }
+
     const created = await createAssessment({
       classId: activeClassId,
       quarter: activeQuarter,
@@ -953,7 +1110,9 @@ export function AnswerKeysPage() {
       date: data.date,
       totalPoints: data.totalPoints,
     });
-    setEditor((prev) => (prev ? { ...prev, assessmentId: created.id } : prev));
+    setEditor((prev) =>
+      prev ? { ...prev, assessmentId: created.id, domainGroupId: null } : prev,
+    );
     setShowQuickAssessmentModal(false);
     setFeedback({
       type: 'success',
@@ -962,7 +1121,27 @@ export function AnswerKeysPage() {
   };
 
   const handleSyncLinkedAssessmentHps = async () => {
-    if (!editor?.assessmentId) return;
+    if (!editor) return;
+    if (editor.domainGroupId) {
+      const siblings = assessmentsByDomainGroup.get(editor.domainGroupId) ?? [];
+      const domainTotals = computeDomainPointsFromItems(
+        editor.items,
+        editor.gmrcGroupType,
+      );
+      for (const sibling of siblings) {
+        await updateAssessment(sibling.id, {
+          totalPoints: domainTotals[sibling.categoryId as GmrcDomainCategoryId] ?? 0,
+        });
+      }
+      setFeedback({
+        type: 'success',
+        message: `Updated GMRC domain HPS breakdown (${GMRC_DOMAIN_GROUPS[editor.gmrcGroupType]
+          .map((d) => `${d.code}: ${domainTotals[d.id]}`)
+          .join(', ')}).`,
+      });
+      return;
+    }
+    if (!editor.assessmentId) return;
     const linked = assessmentById.get(editor.assessmentId);
     if (!linked || liveTotalPoints <= 0) return;
     await updateAssessment(linked.id, { totalPoints: liveTotalPoints });
@@ -1019,6 +1198,13 @@ export function AnswerKeysPage() {
       return null;
     }
 
+    const linkedSingle = editor.assessmentId
+      ? assessmentById.get(editor.assessmentId)
+      : undefined;
+    const isLinkedToEx =
+      !editor.domainGroupId && linkedSingle?.categoryId === 'ex';
+    const shouldTagDomains = isGmrc && !isLinkedToEx;
+
     const cleanItems: AnswerKeyItem[] = renumberItems(editor.items).map((item) => ({
       number: item.number,
       type: item.type,
@@ -1026,6 +1212,14 @@ export function AnswerKeysPage() {
       points: Math.round(Number(item.points) * 100) / 100,
       ...(item.competencyCode?.trim()
         ? { competencyCode: item.competencyCode.trim() }
+        : {}),
+      ...(shouldTagDomains
+        ? {
+            domainCategoryId: resolveDomainCategoryId(
+              item.domainCategoryId,
+              editor.gmrcGroupType,
+            ),
+          }
         : {}),
     }));
 
@@ -1041,6 +1235,7 @@ export function AnswerKeysPage() {
         saved = await updateAnswerKey(editor.id, {
           title: trimmedTitle,
           assessmentId: editor.assessmentId,
+          domainGroupId: editor.domainGroupId,
           choiceCount: effectiveChoiceCount,
           items: cleanItems,
           totalPoints,
@@ -1050,11 +1245,27 @@ export function AnswerKeysPage() {
           classId: activeClassId,
           quarter: activeQuarter,
           assessmentId: editor.assessmentId,
+          domainGroupId: editor.domainGroupId,
           title: trimmedTitle,
           choiceCount: effectiveChoiceCount,
           items: cleanItems,
           totalPoints,
         });
+      }
+
+      if (editor.domainGroupId) {
+        const siblings = assessmentsByDomainGroup.get(editor.domainGroupId) ?? [];
+        const domainTotals = computeDomainPointsFromItems(
+          cleanItems,
+          editor.gmrcGroupType,
+        );
+        for (const sibling of siblings) {
+          const nextPts =
+            domainTotals[sibling.categoryId as GmrcDomainCategoryId] ?? 0;
+          if (sibling.totalPoints !== nextPts) {
+            await updateAssessment(sibling.id, { totalPoints: nextPts });
+          }
+        }
       }
       return saved;
     } catch (err) {
@@ -1082,6 +1293,21 @@ export function AnswerKeysPage() {
 
   const linkedEditorAssessment =
     editor?.assessmentId ? assessmentById.get(editor.assessmentId) : undefined;
+  const linkedEditorGroupSiblings =
+    editor?.domainGroupId ? assessmentsByDomainGroup.get(editor.domainGroupId) ?? [] : [];
+  const linkedEditorTotalPoints = editor?.domainGroupId
+    ? linkedEditorGroupSiblings.reduce((s, a) => s + a.totalPoints, 0)
+    : linkedEditorAssessment?.totalPoints;
+  const editorShowsGmrcDomains =
+    isGmrc &&
+    !(
+      !editor?.domainGroupId &&
+      linkedEditorAssessment?.categoryId === 'ex'
+    );
+  const editorDomainTotals = useMemo(() => {
+    if (!editor || !editorShowsGmrcDomains) return null;
+    return computeDomainPointsFromItems(editor.items, editor.gmrcGroupType);
+  }, [editor, editorShowsGmrcDomains]);
 
   return (
     <div className="space-y-6">
@@ -1312,26 +1538,45 @@ export function AnswerKeysPage() {
                     <div className="flex flex-col gap-2 sm:flex-row">
                       <select
                         id="ak-assessment-select"
-                        value={editor.assessmentId ?? ''}
-                        onChange={(e) =>
-                          setEditor((prev) =>
-                            prev
-                              ? { ...prev, assessmentId: e.target.value || null }
-                              : prev,
-                          )
+                        value={
+                          editor.domainGroupId
+                            ? `group:${editor.domainGroupId}`
+                            : (editor.assessmentId ?? '')
                         }
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (!val) {
+                            setEditor((prev) =>
+                              prev
+                                ? { ...prev, assessmentId: null, domainGroupId: null }
+                                : prev,
+                            );
+                            return;
+                          }
+                          const opt = groupedAssessmentOptions.find(
+                            (o) => o.value === val,
+                          );
+                          if (opt) {
+                            setEditor((prev) =>
+                              prev
+                                ? {
+                                    ...prev,
+                                    assessmentId: opt.assessmentId,
+                                    domainGroupId: opt.domainGroupId,
+                                    gmrcGroupType: opt.groupType ?? prev.gmrcGroupType,
+                                  }
+                                : prev,
+                            );
+                          }
+                        }}
                         className="min-h-[44px] flex-1 rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                       >
                         <option value="">Unlinked (link later)</option>
-                        {(quarterAssessments ?? []).map((a) => {
-                          const cat = categoryById.get(a.categoryId);
-                          return (
-                            <option key={a.id} value={a.id}>
-                              {cat ? `${cat.code} · ` : ''}
-                              {a.title} ({a.totalPoints} pts)
-                            </option>
-                          );
-                        })}
+                        {groupedAssessmentOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
                       </select>
 
                       {activeProfile && activeProfile.categories.length > 0 && (
@@ -1346,14 +1591,15 @@ export function AnswerKeysPage() {
                       )}
                     </div>
 
-                    {linkedEditorAssessment &&
-                      linkedEditorAssessment.totalPoints !== liveTotalPoints &&
+                    {(linkedEditorAssessment || editor.domainGroupId) &&
+                      linkedEditorTotalPoints !== undefined &&
+                      linkedEditorTotalPoints !== liveTotalPoints &&
                       liveTotalPoints > 0 && (
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-xs text-amber-900 dark:border-[#F59E0B]/25 dark:bg-[#F59E0B]/10 dark:text-[#F59E0B]">
                           <span>
                             Linked assessment HPS is{' '}
                             <strong className="tabular-nums">
-                              {linkedEditorAssessment.totalPoints} pts
+                              {linkedEditorTotalPoints} pts
                             </strong>
                             , while this key totals{' '}
                             <strong className="tabular-nums">
@@ -1549,8 +1795,9 @@ export function AnswerKeysPage() {
               {/* Live Summary Strip */}
               <section
                 aria-label="Answer key summary"
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/65 bg-white px-5 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
+                className="flex flex-col gap-3 rounded-2xl border border-slate-200/65 bg-white px-5 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
               >
+                <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
                   <div>
                     <span className="text-slate-500 dark:text-[#A1A1AA]">Items: </span>
@@ -1599,6 +1846,64 @@ export function AnswerKeysPage() {
                     Total: {formatPoints(liveTotalPoints)} pts
                   </div>
                 </div>
+                </div>
+
+                {editorShowsGmrcDomains && editorDomainTotals && (
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200/60 pt-2.5 text-xs dark:border-white/[0.06]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-slate-600 dark:text-zinc-300">
+                        GMRC Domain Split:
+                      </span>
+                      {!editor.domainGroupId && (
+                        <div className="inline-flex rounded-lg border border-slate-200/75 bg-slate-50 p-0.5 dark:border-white/[0.08] dark:bg-[#111114]">
+                          {(['ww', 'pt'] as const).map((gType) => (
+                            <button
+                              key={gType}
+                              type="button"
+                              onClick={() =>
+                                setEditor((prev) =>
+                                  prev
+                                    ? {
+                                        ...prev,
+                                        gmrcGroupType: gType,
+                                        items: prev.items.map((it) => ({
+                                          ...it,
+                                          domainCategoryId: resolveDomainCategoryId(
+                                            it.domainCategoryId,
+                                            gType,
+                                          ),
+                                        })),
+                                      }
+                                    : prev,
+                                )
+                              }
+                              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                                editor.gmrcGroupType === gType
+                                  ? 'bg-[#0038A8] text-white dark:bg-[#009BDE]'
+                                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400'
+                              }`}
+                            >
+                              {gType === 'ww'
+                                ? 'WW (Cog / Aff)'
+                                : 'PT (Cog / Aff / Beh)'}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {GMRC_DOMAIN_GROUPS[editor.gmrcGroupType].map((d) => (
+                        <span
+                          key={d.id}
+                          className="rounded-lg border border-slate-200/70 bg-slate-50 px-2.5 py-1 font-semibold tabular-nums text-slate-700 dark:border-white/[0.08] dark:bg-[#111114] dark:text-zinc-200"
+                        >
+                          {d.code} ({d.label}):{' '}
+                          {formatPoints(editorDomainTotals[d.id] ?? 0)} pts
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </section>
 
               {/* Per-Item Answer Builder Rows */}
@@ -1680,8 +1985,33 @@ export function AnswerKeysPage() {
                           )}
                         </div>
 
-                        {/* Right: Question Type, Points, MELC Tag, Remove */}
+                        {/* Right: Domain (GMRC), Question Type, Points, Remove */}
                         <div className="flex flex-wrap items-center gap-2.5">
+                          {editorShowsGmrcDomains && (
+                            <select
+                              value={resolveDomainCategoryId(
+                                item.domainCategoryId,
+                                editor.gmrcGroupType,
+                              )}
+                              onChange={(e) =>
+                                handleUpdateItem(item.number, {
+                                  domainCategoryId: e.target
+                                    .value as GmrcDomainCategoryId,
+                                })
+                              }
+                              aria-label={`Domain for item ${item.number}`}
+                              className="min-h-[44px] rounded-xl border border-blue-200/80 bg-[#EFF6FF]/60 px-2.5 text-xs font-semibold text-[#0F2B5B] focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-[#38BDF8]/30 dark:bg-[#38BDF8]/10 dark:text-[#38BDF8]"
+                            >
+                              {GMRC_DOMAIN_GROUPS[editor.gmrcGroupType].map(
+                                (domain) => (
+                                  <option key={domain.id} value={domain.id}>
+                                    {domain.label} ({domain.code})
+                                  </option>
+                                ),
+                              )}
+                            </select>
+                          )}
+
                           <select
                             value={item.type}
                             onChange={(e) =>
@@ -1801,6 +2131,15 @@ export function AnswerKeysPage() {
                 const linked = key.assessmentId
                   ? assessmentById.get(key.assessmentId)
                   : undefined;
+                const linkedGroupId =
+                  key.domainGroupId ?? linked?.domainGroupId ?? null;
+                const linkedGroupSiblings = linkedGroupId
+                  ? assessmentsByDomainGroup.get(linkedGroupId) ?? []
+                  : [];
+                const linkedGroupTotal = linkedGroupSiblings.reduce(
+                  (sum, a) => sum + a.totalPoints,
+                  0,
+                );
                 const linkedCat = linked ? categoryById.get(linked.categoryId) : undefined;
                 const isDownloading = downloadingKeyId === key.id;
                 const isConfirmingDelete = confirmDeleteId === key.id;
@@ -1838,7 +2177,23 @@ export function AnswerKeysPage() {
 
                       {/* Linked Assessment Well */}
                       <div className="mt-3.5 rounded-xl border border-slate-200/60 bg-slate-50/75 px-3 py-2.5 text-xs dark:border-white/[0.06] dark:bg-[#111114]/90">
-                        {linked ? (
+                        {linkedGroupSiblings.length > 0 ? (
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="flex items-center gap-1.5 truncate font-medium text-slate-700 dark:text-zinc-200">
+                              <Link2
+                                className="h-3.5 w-3.5 shrink-0 text-[#15803D] dark:text-[#10B981]"
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">
+                                {(linkedGroupSiblings[0].domainGroupType ?? 'ww').toUpperCase()} ·{' '}
+                                {linkedGroupSiblings[0].title}
+                              </span>
+                            </span>
+                            <span className="shrink-0 font-semibold tabular-nums text-slate-500 dark:text-[#A1A1AA]">
+                              HPS {linkedGroupTotal}
+                            </span>
+                          </div>
+                        ) : linked ? (
                           <div className="flex items-center justify-between gap-2">
                             <span className="flex items-center gap-1.5 truncate font-medium text-slate-700 dark:text-zinc-200">
                               <Link2
@@ -1969,6 +2324,7 @@ export function AnswerKeysPage() {
       {showQuickAssessmentModal && activeProfile && editor && (
         <QuickAssessmentModal
           categories={activeProfile.categories}
+          isGmrc={isGmrc}
           initialTitle={editor.title.trim()}
           initialTotalPoints={liveTotalPoints || editor.items.length}
           onSave={handleCreateAndLinkAssessment}

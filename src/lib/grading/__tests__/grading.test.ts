@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Assessment, GradingProfile, Submission } from '../../../types/models';
 import {
   applyTransmutation,
+  computeDomainPointsFromItems,
+  computeDomainScoresFromScan,
   computeStudentFinalSummary,
   computeStudentQuarterGrade,
   DEFAULT_GRADING_PRESETS,
@@ -10,6 +12,7 @@ import {
   getRecommendedPresetKey,
   getStarterAssessmentsForClass,
   getSubjectsForGradeLevel,
+  isGmrcProfile,
   transmuteCustom,
   transmuteDepEd,
   validateFormulaExpression,
@@ -383,5 +386,49 @@ describe('DO 015, s. 2026 Grade-Level Subjects, Starter Caps, & Zero-Based Mode'
     };
     expect(applyTransmutation(83.6, zeroBasedProfile)).toBe(84);
     expect(applyTransmutation(45.2, zeroBasedProfile)).toBe(60);
+  });
+
+  it('rounds each term grade to a whole number before computing the Final Grade mean', () => {
+    // 84.4 -> 84, 84.4 -> 84, 84.7 -> 85 => mean (84+84+85)/3 = 84.33 => 84
+    // (Whereas unrounded mean would be (84.4+84.4+84.7)/3 = 84.5 => 85)
+    const summary = computeStudentFinalSummary(
+      'stu-round',
+      { 1: 84.4, 2: 84.4, 3: 84.7 },
+      75,
+    );
+    expect(summary.quarterGrades).toEqual({ 1: 84, 2: 84, 3: 85 });
+    expect(summary.finalGrade).toBe(84);
+    expect(summary.remark).toBe('PASSED');
+  });
+
+  it('computes GMRC domain max points and scan scores from per-item domain tags', () => {
+    expect(isGmrcProfile(DEFAULT_GRADING_PRESETS[2])).toBe(true);
+    expect(isGmrcProfile(DEFAULT_GRADING_PRESETS[0])).toBe(false);
+
+    const items = [
+      { number: 1, type: 'mcq4' as const, correctAnswer: 'A', points: 2, domainCategoryId: 'ww_cog' as const },
+      { number: 2, type: 'mcq4' as const, correctAnswer: 'B', points: 3, domainCategoryId: 'ww_aff' as const },
+      { number: 3, type: 'tf' as const, correctAnswer: 'T', points: 1 }, // defaults to ww_cog
+    ];
+    expect(computeDomainPointsFromItems(items, 'ww')).toEqual({
+      ww_cog: 3,
+      ww_aff: 3,
+      pt_cog: 0,
+      pt_aff: 0,
+      pt_beh: 0,
+    });
+
+    const scanResults = [
+      { itemNumber: 1, pointsEarned: 2 },
+      { itemNumber: 2, pointsEarned: 0 },
+      { itemNumber: 3, pointsEarned: 1 },
+    ];
+    expect(computeDomainScoresFromScan(items, scanResults, 'ww')).toEqual({
+      ww_cog: 3,
+      ww_aff: 0,
+      pt_cog: 0,
+      pt_aff: 0,
+      pt_beh: 0,
+    });
   });
 });

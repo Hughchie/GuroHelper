@@ -14,14 +14,22 @@ import {
 } from '../../../db/repositories';
 import { computeStudentFinalSummary, computeStudentQuarterGrade } from '../../grading';
 import { DEFAULT_GRADING_PRESETS } from '../../grading/presets';
+import JSZip from 'jszip';
 import {
   buildDepEdWorkbook,
   buildExportFilename,
+  buildSectionAllZipFilename,
+  buildSectionFinalSummaryFilename,
+  buildSectionFinalSummaryWorkbook,
+  buildSectionTermFilename,
+  buildSectionTermWorkbook,
   colIndexToLetter,
   convertFormulaExpressionToExcel,
   createBackupPayload,
   generateDepEdXlsxBuffer,
+  generateSectionAllGradesZipBlob,
   loadClassExportData,
+  loadSectionExportData,
   parseAndValidateBackup,
   restoreBackup,
 } from '../index';
@@ -242,14 +250,16 @@ describe('Phase 2: DepEd .xlsx Exporter & JSON Backup/Restore', () => {
     const summarySheet = workbook.getWorksheet('FINAL GRADES')!;
     expect(summarySheet.getCell('B12').value).toBe('Bautista, Elena C.');
     expect(getFormulaValue(summarySheet.getCell('D12')).formula).toBe(
-      `IF('TERM 1'!R15="","",'TERM 1'!R15)`,
+      `IF('TERM 1'!R15="","",ROUND('TERM 1'!R15,0))`,
     );
     expect(getFormulaValue(summarySheet.getCell('E12')).formula).toBe(
-      `IF('TERM 2'!Q15="","",'TERM 2'!Q15)`,
+      `IF('TERM 2'!Q15="","",ROUND('TERM 2'!Q15,0))`,
     );
 
     const finalCell = getFormulaValue(summarySheet.getCell('G12'));
-    expect(finalCell.formula).toBe('IF(COUNT(D12:F12)=3,ROUND(AVERAGE(D12:F12),0),"")');
+    expect(finalCell.formula).toBe(
+      'IF(COUNT(D12:F12)=3,ROUND((ROUND(D12,0)+ROUND(E12,0)+ROUND(F12,0))/3,0),"")',
+    );
 
     const remarksCell = getFormulaValue(summarySheet.getCell('I12'));
     expect(remarksCell.formula).toBe('IF(G12="","IN PROGRESS",IF(G12>=75,"PASSED","FAILED"))');
@@ -488,5 +498,126 @@ describe('Phase 2: DepEd .xlsx Exporter & JSON Backup/Restore', () => {
     // Sanity check computeStudentFinalSummary import usage
     const finalSum = computeStudentFinalSummary(stu1.id, { 1: 90, 2: null, 3: null }, 75);
     expect(finalSum.remark).toBe('IN PROGRESS');
+  });
+
+  it('builds per-term multi-subject section workbooks, final summary workbook, and ZIP bundle', async () => {
+    await saveSchoolProfile({
+      region: 'Region V',
+      division: 'Camarines Sur',
+      schoolName: 'Pili Central School',
+      schoolId: '112233',
+      schoolYear: '2026-2027',
+      teacherName: 'Juan Dela Cruz',
+    });
+
+    const corePreset = DEFAULT_GRADING_PRESETS[0];
+    const gmrcPreset = DEFAULT_GRADING_PRESETS[2];
+
+    const clsFil = await createClass({
+      gradeLevel: 2,
+      section: 'Hawk',
+      subject: 'Filipino',
+      schoolYear: '2026-2027',
+      gradingProfileId: corePreset.id,
+      currentQuarter: 1,
+    });
+    const clsGmrc = await createClass({
+      gradeLevel: 2,
+      section: 'Hawk',
+      subject: 'GMRC',
+      schoolYear: '2026-2027',
+      gradingProfileId: gmrcPreset.id,
+      currentQuarter: 1,
+    });
+
+    const stuFil = await addStudent({
+      classId: clsFil.id,
+      lastName: 'Santos',
+      firstName: 'Ana',
+      gender: 'F',
+      lrn: '123456789012',
+    });
+    const stuGmrc = await addStudent({
+      classId: clsGmrc.id,
+      lastName: 'Santos',
+      firstName: 'Ana',
+      gender: 'F',
+      lrn: '123456789012',
+    });
+
+    for (const q of [1, 2, 3] as Quarter[]) {
+      const aFil = await createAssessment({
+        classId: clsFil.id,
+        quarter: q,
+        categoryId: 'ww',
+        title: `WW${q}`,
+        date: '2026-07-10',
+        totalPoints: 20,
+      });
+      await upsertSubmission({
+        assessmentId: aFil.id,
+        studentId: stuFil.id,
+        score: 18,
+        status: 'graded',
+      });
+
+      const aGmrc = await createAssessment({
+        classId: clsGmrc.id,
+        quarter: q,
+        categoryId: 'ww_cog',
+        title: `WW${q}`,
+        date: '2026-07-10',
+        totalPoints: 10,
+      });
+      await upsertSubmission({
+        assessmentId: aGmrc.id,
+        studentId: stuGmrc.id,
+        score: 9,
+        status: 'graded',
+      });
+    }
+
+    const sectionData = await loadSectionExportData(clsFil.id);
+    expect(sectionData.subjects).toHaveLength(2);
+    expect(sectionData.masterStudents).toHaveLength(1);
+
+    const t1Wb = await buildSectionTermWorkbook(sectionData, 1);
+    expect(t1Wb.worksheets.map((s) => s.name)).toEqual([
+      'INPUT DATA',
+      'FILIPINO',
+      'GMRC',
+      'SUMMARY OF TERM GRADES',
+      'HELPER',
+    ]);
+    expect(t1Wb.getWorksheet('HELPER')!.state).toBe('veryHidden');
+
+    const termSummary = t1Wb.getWorksheet('SUMMARY OF TERM GRADES')!;
+    expect(getFormulaValue(termSummary.getCell('D9')).formula).toContain("'FILIPINO'!");
+    expect(getFormulaValue(termSummary.getCell('E9')).formula).toContain("'GMRC'!");
+    expect(getFormulaValue(termSummary.getCell('F9')).formula).toContain('ROUND(AVERAGE(D9:E9),0)');
+
+    const finalWb = await buildSectionFinalSummaryWorkbook(sectionData);
+    expect(finalWb.worksheets.map((s) => s.name)).toEqual([
+      'FINAL SUMMARY',
+      'FILIPINO',
+      'GMRC',
+    ]);
+    const filFinalSheet = finalWb.getWorksheet('FILIPINO')!;
+    expect(getFormulaValue(filFinalSheet.getCell('G9')).formula).toBe(
+      'IF(COUNT(D9:F9)=3,ROUND((ROUND(D9,0)+ROUND(E9,0)+ROUND(F9,0))/3,0),"")',
+    );
+
+    const zipBlob = await generateSectionAllGradesZipBlob(sectionData);
+    const loadedZip = await JSZip.loadAsync(await zipBlob.arrayBuffer());
+    const fileNames = Object.keys(loadedZip.files).sort();
+    expect(fileNames).toEqual([
+      buildSectionFinalSummaryFilename(sectionData),
+      buildSectionTermFilename(sectionData, 1),
+      buildSectionTermFilename(sectionData, 2),
+      buildSectionTermFilename(sectionData, 3),
+    ].sort());
+    expect(buildSectionAllZipFilename(sectionData)).toBe(
+      'GuroHelper_Grade2-Hawk_All_Grades_2026-2027.zip',
+    );
   });
 });

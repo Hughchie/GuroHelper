@@ -30,3 +30,13 @@ export {
   type QuarterGradeResult,
   type FinalGradeSummary,
 } from './calculator';
+
+export {
+  GMRC_DOMAIN_GROUPS,
+  isGmrcProfile,
+  getDomainGroupTypeFromCategoryId,
+  resolveDomainCategoryId,
+  computeDomainPointsFromItems,
+  computeDomainScoresFromScan,
+  type GmrcDomainMeta,
+} from './gmrc';

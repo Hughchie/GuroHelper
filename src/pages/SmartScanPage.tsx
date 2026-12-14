@@ -39,6 +39,7 @@ import {
   createAssessment,
   enqueueScanItem,
   softDeleteScanItem,
+  syncGmrcDomainScanItemToClassRecord,
   syncScanItemToClassRecord,
   updateScanItem,
   updateSettings,
@@ -1471,12 +1472,26 @@ export function SmartScanPage() {
     }
   };
 
+  const resolveDomainGroupId = (
+    key: AnswerKey | undefined,
+    assessmentId: string | null,
+  ): string | null => {
+    if (key?.domainGroupId) return key.domainGroupId;
+    if (assessmentId) {
+      return quarterAssessments.find((a) => a.id === assessmentId)?.domainGroupId ?? null;
+    }
+    return null;
+  };
+
   const duplicateScanInfo = useMemo(() => {
     const groups = new Map<string, string[]>();
     for (const item of classQueueItems) {
       const effectiveAssessmentId = item.assessmentId ?? (targetAssessmentId || null);
-      if (!item.studentId || !effectiveAssessmentId) continue;
-      const key = `${item.studentId}::${effectiveAssessmentId}`;
+      const itemKey = answerKeyMap.get(item.answerKeyId);
+      const domainGroupId = resolveDomainGroupId(itemKey, effectiveAssessmentId);
+      const targetKey = domainGroupId ? `group:${domainGroupId}` : effectiveAssessmentId;
+      if (!item.studentId || !targetKey) continue;
+      const key = `${item.studentId}::${targetKey}`;
       const list = groups.get(key);
       if (list) list.push(item.id);
       else groups.set(key, [item.id]);
@@ -1492,7 +1507,7 @@ export function SmartScanPage() {
       }
     }
     return { ids, countByItemId };
-  }, [classQueueItems, targetAssessmentId]);
+  }, [classQueueItems, targetAssessmentId, answerKeyMap, quarterAssessments]);
 
   // Sync single paper to Class Record (guarded when duplicate or unresolved mark errors exist)
   const handleSyncSingle = async (
@@ -1555,7 +1570,13 @@ export function SmartScanPage() {
         maxToSync = graded.maxScore;
       }
 
-      await syncScanItemToClassRecord(queueItem.id, studentId, assessmentId);
+      const itemKey = answerKeyMap.get(queueItem.answerKeyId) ?? selectedAnswerKey ?? undefined;
+      const domainGroupId = resolveDomainGroupId(itemKey, assessmentId);
+      if (domainGroupId) {
+        await syncGmrcDomainScanItemToClassRecord(queueItem.id, studentId, domainGroupId);
+      } else {
+        await syncScanItemToClassRecord(queueItem.id, studentId, assessmentId);
+      }
       showToast(
         `Synced ${scoreToSync}/${maxToSync} to Class Record.`,
         'success',
@@ -1640,7 +1661,13 @@ export function SmartScanPage() {
         if (duplicateScanInfo.ids.has(item.id)) continue;
         const effectiveAssessmentId = item.assessmentId ?? (targetAssessmentId || null);
         if (!item.studentId || !effectiveAssessmentId) continue;
-        await syncScanItemToClassRecord(item.id, item.studentId, effectiveAssessmentId);
+        const itemKey = answerKeyMap.get(item.answerKeyId);
+        const domainGroupId = resolveDomainGroupId(itemKey, effectiveAssessmentId);
+        if (domainGroupId) {
+          await syncGmrcDomainScanItemToClassRecord(item.id, item.studentId, domainGroupId);
+        } else {
+          await syncScanItemToClassRecord(item.id, item.studentId, effectiveAssessmentId);
+        }
         successCount += 1;
       }
 
@@ -1906,7 +1933,12 @@ export function SmartScanPage() {
         return;
       }
 
-      await syncScanItemToClassRecord(created.id, manualStudentId, targetAssessmentId);
+      const manualDomainGroupId = resolveDomainGroupId(selectedAnswerKey, targetAssessmentId);
+      if (manualDomainGroupId) {
+        await syncGmrcDomainScanItemToClassRecord(created.id, manualStudentId, manualDomainGroupId);
+      } else {
+        await syncScanItemToClassRecord(created.id, manualStudentId, targetAssessmentId);
+      }
 
       if (mode === 'next') {
         const nextStudent = findNextUngradedStudent(manualStudentId);

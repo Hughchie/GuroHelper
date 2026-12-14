@@ -383,6 +383,9 @@ export async function createAssessment(
     title: data.title,
     date: data.date,
     totalPoints: data.totalPoints,
+    ...(data.subWeight !== undefined ? { subWeight: data.subWeight } : {}),
+    ...(data.domainGroupId !== undefined ? { domainGroupId: data.domainGroupId } : {}),
+    ...(data.domainGroupType !== undefined ? { domainGroupType: data.domainGroupType } : {}),
     orderIndex,
   };
   await db.assessments.add(created);
@@ -521,9 +524,10 @@ export async function softDeleteGradingProfile(id: string): Promise<void> {
 
 export type CreateAnswerKeyInput = Omit<
   AnswerKey,
-  keyof BaseEntity | 'assessmentId' | 'choiceCount' | 'totalPoints'
+  keyof BaseEntity | 'assessmentId' | 'domainGroupId' | 'choiceCount' | 'totalPoints'
 > & {
   assessmentId?: string | null;
+  domainGroupId?: string | null;
   choiceCount?: 4 | 5;
   totalPoints?: number;
 };
@@ -539,6 +543,7 @@ export async function createAnswerKey(data: CreateAnswerKeyInput): Promise<Answe
     ...createBaseMeta(now),
     classId: data.classId,
     assessmentId: data.assessmentId ?? null,
+    ...(data.domainGroupId !== undefined ? { domainGroupId: data.domainGroupId } : {}),
     quarter: data.quarter,
     title: data.title,
     choiceCount,
@@ -719,6 +724,109 @@ export async function syncScanItemToClassRecord(
 
     return { scanItem: updatedScanItem, submission };
   });
+}
+
+export async function syncGmrcDomainScanItemToClassRecord(
+  scanItemId: string,
+  studentId: string,
+  domainGroupId: string,
+): Promise<{ scanItem: ScanQueueItem; submissions: Submission[] }> {
+  const { computeDomainScoresFromScan } = await import('../lib/grading/gmrc');
+  return db.transaction(
+    'rw',
+    [db.scanQueue, db.submissions, db.assessments, db.answerKeys],
+    async () => {
+      const now = nowIso();
+      const scanItem = await db.scanQueue.get(scanItemId);
+      if (!scanItem || scanItem.deletedAt !== null) {
+        throw new Error(`ScanQueueItem "${scanItemId}" not found`);
+      }
+
+      const answerKey = await db.answerKeys.get(scanItem.answerKeyId);
+      if (!answerKey || answerKey.deletedAt !== null) {
+        throw new Error(`AnswerKey "${scanItem.answerKeyId}" not found`);
+      }
+
+      const groupAssessments = await db.assessments
+        .where('classId')
+        .equals(scanItem.classId)
+        .filter(
+          (a) => a.deletedAt === null && a.domainGroupId === domainGroupId,
+        )
+        .toArray();
+
+      if (groupAssessments.length === 0) {
+        throw new Error(`No domain assessments found for group "${domainGroupId}"`);
+      }
+
+      const groupType = groupAssessments[0].domainGroupType ?? 'ww';
+      const domainScores = computeDomainScoresFromScan(
+        answerKey.items,
+        scanItem.answers,
+        groupType,
+      );
+
+      const scanMethod: Submission['scanMethod'] =
+        scanItem.entryMode === 'manual'
+          ? 'manual'
+          : scanItem.entryMode === 'vision_ai'
+            ? 'ai'
+            : 'omr';
+
+      const submissions: Submission[] = [];
+      let primaryAssessmentId = scanItem.assessmentId;
+
+      for (const assessment of groupAssessments) {
+        if (assessment.totalPoints <= 0) continue;
+        if (!primaryAssessmentId) {
+          primaryAssessmentId = assessment.id;
+        }
+        const domainScore =
+          domainScores[assessment.categoryId as keyof typeof domainScores] ?? 0;
+
+        const existingSub = await db.submissions
+          .where('[assessmentId+studentId]')
+          .equals([assessment.id, studentId])
+          .filter((s) => s.deletedAt === null)
+          .first();
+
+        let submission: Submission;
+        if (existingSub) {
+          submission = {
+            ...existingSub,
+            score: domainScore,
+            status: 'graded',
+            scanMethod,
+            updatedAt: now,
+          };
+          await db.submissions.put(submission);
+        } else {
+          submission = {
+            ...createBaseMeta(now),
+            assessmentId: assessment.id,
+            studentId,
+            score: domainScore,
+            status: 'graded',
+            scanMethod,
+          };
+          await db.submissions.add(submission);
+        }
+        submissions.push(submission);
+      }
+
+      const updatedScanItem: ScanQueueItem = {
+        ...scanItem,
+        studentId,
+        assessmentId: primaryAssessmentId ?? groupAssessments[0].id,
+        status: 'synced',
+        syncedAt: now,
+        updatedAt: now,
+      };
+      await db.scanQueue.put(updatedScanItem);
+
+      return { scanItem: updatedScanItem, submissions };
+    },
+  );
 }
 
 // ---------------------------------------------------------------------------

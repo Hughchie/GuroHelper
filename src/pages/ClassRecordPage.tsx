@@ -1,11 +1,14 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AlertCircle,
+  Archive,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
+  Download,
   Edit3,
   FileSpreadsheet,
   Plus,
@@ -25,13 +28,21 @@ import {
 import {
   computeStudentFinalSummary,
   computeStudentQuarterGrade,
+  GMRC_DOMAIN_GROUPS,
+  getDomainGroupTypeFromCategoryId,
+  isGmrcProfile,
 } from '../lib/grading';
-import { exportClassToXlsx } from '../lib/export';
+import {
+  exportClassToXlsx,
+  exportSectionAllTermsZip,
+  exportSectionTermToXlsx,
+} from '../lib/export';
 import { GuideToggleButton, PageGuide } from '../components/PageGuide';
 import { EmptyState } from '../components/EmptyState';
 import { useResetModalScroll } from '../lib/hooks/useAutoScrollIntoView';
 import type {
   Assessment,
+  GmrcDomainGroupType,
   GradingCategory,
   GradingProfile,
   Quarter,
@@ -249,13 +260,19 @@ const ScoreCell: React.FC<ScoreCellProps> = ({
 
 interface AssessmentModalProps {
   categories: GradingCategory[];
+  isGmrc: boolean;
   editingAssessment: Assessment | null;
+  editingGroupAssessments?: Assessment[];
   defaultCategoryId: string;
   onSave: (data: {
     categoryId: string;
     title: string;
     date: string;
     totalPoints: number;
+    gmrcGroup?: {
+      groupType: GmrcDomainGroupType;
+      domainPoints: Record<string, number>;
+    };
   }) => Promise<void>;
   onDelete?: (assessment: Assessment) => Promise<void>;
   onClose: () => void;
@@ -263,15 +280,35 @@ interface AssessmentModalProps {
 
 const AssessmentModal: React.FC<AssessmentModalProps> = ({
   categories,
+  isGmrc,
   editingAssessment,
+  editingGroupAssessments = [],
   defaultCategoryId,
   onSave,
   onDelete,
   onClose,
 }) => {
-  const [categoryId, setCategoryId] = useState(
-    editingAssessment?.categoryId ?? defaultCategoryId
-  );
+  const initialGmrcType: GmrcDomainGroupType | null = useMemo(() => {
+    if (!isGmrc) return null;
+    if (editingAssessment) {
+      return (
+        editingAssessment.domainGroupType ??
+        getDomainGroupTypeFromCategoryId(editingAssessment.categoryId)
+      );
+    }
+    return getDomainGroupTypeFromCategoryId(defaultCategoryId);
+  }, [isGmrc, editingAssessment, defaultCategoryId]);
+
+  const initialSelection = isGmrc
+    ? initialGmrcType === 'ww'
+      ? 'group:ww'
+      : initialGmrcType === 'pt'
+        ? 'group:pt'
+        : editingAssessment?.categoryId ??
+          (defaultCategoryId === 'ex' ? 'ex' : 'group:ww')
+    : editingAssessment?.categoryId ?? defaultCategoryId;
+
+  const [categorySelection, setCategorySelection] = useState(initialSelection);
   const [title, setTitle] = useState(editingAssessment?.title ?? '');
   const [date, setDate] = useState(
     editingAssessment?.date ?? getTodayIsoDate()
@@ -279,6 +316,23 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
   const [totalPoints, setTotalPoints] = useState<string>(
     editingAssessment ? String(editingAssessment.totalPoints) : '20'
   );
+  const [domainPoints, setDomainPoints] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {
+      ww_cog: '10',
+      ww_aff: '10',
+      pt_cog: '10',
+      pt_aff: '10',
+      pt_beh: '10',
+    };
+    if (editingGroupAssessments.length > 0) {
+      for (const a of editingGroupAssessments) {
+        initial[a.categoryId] = String(a.totalPoints);
+      }
+    } else if (editingAssessment) {
+      initial[editingAssessment.categoryId] = String(editingAssessment.totalPoints);
+    }
+    return initial;
+  });
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -287,13 +341,19 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
     editingAssessment?.id ?? 'new',
   );
 
+  const activeGroupType: GmrcDomainGroupType | null =
+    categorySelection === 'group:ww'
+      ? 'ww'
+      : categorySelection === 'group:pt'
+        ? 'pt'
+        : null;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     const trimmedTitle = title.trim();
-    const hps = Number(totalPoints);
 
-    if (!categoryId) {
+    if (!categorySelection) {
       setError('Please choose a grading category.');
       return;
     }
@@ -301,6 +361,49 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
       setError('Please enter an assessment title (e.g., WW #1: Fractions Quiz).');
       return;
     }
+
+    if (activeGroupType) {
+      const domains = GMRC_DOMAIN_GROUPS[activeGroupType];
+      const parsedMap: Record<string, number> = {};
+      let sum = 0;
+      for (const d of domains) {
+        const raw = domainPoints[d.id] ?? '0';
+        const val = Number(raw === '' ? '0' : raw);
+        if (!Number.isFinite(val) || val < 0) {
+          setError(`${d.label} (${d.code}) points cannot be negative.`);
+          return;
+        }
+        parsedMap[d.id] = val;
+        sum += val;
+      }
+      if (sum <= 0) {
+        setError('Total points across domains must be greater than 0.');
+        return;
+      }
+
+      setSaving(true);
+      try {
+        await onSave({
+          categoryId: domains[0].id,
+          title: trimmedTitle,
+          date: date || getTodayIsoDate(),
+          totalPoints: sum,
+          gmrcGroup: {
+            groupType: activeGroupType,
+            domainPoints: parsedMap,
+          },
+        });
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : 'Unable to save assessment.'
+        );
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
+
+    const hps = Number(totalPoints);
     if (!Number.isFinite(hps) || hps <= 0) {
       setError('Highest Possible Score (HPS) must be greater than 0.');
       return;
@@ -309,7 +412,7 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
     setSaving(true);
     try {
       await onSave({
-        categoryId,
+        categoryId: categorySelection,
         title: trimmedTitle,
         date: date || getTodayIsoDate(),
         totalPoints: hps,
@@ -356,15 +459,34 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
               Component / Category
             </label>
             <select
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
+              value={categorySelection}
+              onChange={(e) => setCategorySelection(e.target.value)}
+              disabled={Boolean(editingAssessment?.domainGroupId)}
+              className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 disabled:opacity-60 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
             >
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.code} — {cat.name}
-                </option>
-              ))}
+              {isGmrc ? (
+                <>
+                  <option value="group:ww">
+                    WW — Written Work (Cognitive & Affective)
+                  </option>
+                  <option value="group:pt">
+                    PT — Performance Task (Cognitive, Affective & Behavioral)
+                  </option>
+                  {categories
+                    .filter((c) => c.id === 'ex')
+                    .map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.code} — {cat.name}
+                      </option>
+                    ))}
+                </>
+              ) : (
+                categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.code} — {cat.name}
+                  </option>
+                ))
+              )}
             </select>
           </div>
 
@@ -376,13 +498,15 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., WW #1: Fractions Quiz"
+              placeholder={
+                isGmrc ? 'e.g., WW #1: Respect & Honesty' : 'e.g., WW #1: Fractions Quiz'
+              }
               autoFocus
               className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className={activeGroupType ? 'space-y-3' : 'grid grid-cols-2 gap-3'}>
             <div>
               <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300">
                 Date
@@ -395,19 +519,57 @@ const AssessmentModal: React.FC<AssessmentModalProps> = ({
               />
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300">
-                HPS (Total Points)
-              </label>
-              <input
-                type="number"
-                min={1}
-                step="any"
-                value={totalPoints}
-                onChange={(e) => setTotalPoints(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
-              />
-            </div>
+            {activeGroupType ? (
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
+                <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                  Points per Domain (auto-splits into{' '}
+                  {GMRC_DOMAIN_GROUPS[activeGroupType].map((d) => d.code).join(' | ')})
+                </p>
+                <div
+                  className={`grid gap-2 ${
+                    activeGroupType === 'pt' ? 'grid-cols-3' : 'grid-cols-2'
+                  }`}
+                >
+                  {GMRC_DOMAIN_GROUPS[activeGroupType].map((domain) => (
+                    <div key={domain.id}>
+                      <label className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+                        {domain.label} ({domain.code})
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        step="any"
+                        value={domainPoints[domain.id] ?? '0'}
+                        onChange={(e) =>
+                          setDomainPoints((prev) => ({
+                            ...prev,
+                            [domain.id]: e.target.value,
+                          }))
+                        }
+                        className="min-h-[40px] w-full rounded-lg border border-slate-300/75 bg-white px-2.5 py-1.5 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5]"
+                      />
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-1.5 text-[11px] text-slate-500 dark:text-zinc-400">
+                  Any domain can be 0 (or auto-filled when linked to an Answer Key).
+                </p>
+              </div>
+            ) : (
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300">
+                  HPS (Total Points)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  step="any"
+                  value={totalPoints}
+                  onChange={(e) => setTotalPoints(e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
+                />
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/60 pt-4 dark:border-white/[0.06]">
@@ -494,10 +656,26 @@ export function ClassRecordPage() {
   }>({ open: false, editing: null, defaultCategoryId: '' });
 
   const [exporting, setExporting] = useState(false);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const exportMenuRef = useRef<HTMLDivElement | null>(null);
   const [exportFeedback, setExportFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (!exportMenuOpen) return;
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        exportMenuRef.current &&
+        !exportMenuRef.current.contains(event.target as Node)
+      ) {
+        setExportMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [exportMenuOpen]);
 
   const settings = useLiveQuery(() => db.appSettings.get('singleton'), []);
   const classes = useLiveQuery(
@@ -598,12 +776,17 @@ export function ClassRecordPage() {
       .sort((a, b) => a.orderIndex - b.orderIndex);
   }, [allClassAssessments, activeQuarter]);
 
+  const isGmrc = isGmrcProfile(activeProfile);
+
   const assessmentsByCategory = useMemo(() => {
     const map = new Map<string, Assessment[]>();
     for (const cat of activeProfile?.categories ?? []) {
       map.set(cat.id, []);
     }
     for (const a of quarterAssessments) {
+      if (a.domainGroupId && a.totalPoints <= 0) {
+        continue;
+      }
       const list = map.get(a.categoryId);
       if (list) {
         list.push(a);
@@ -713,15 +896,74 @@ export function ClassRecordPage() {
     title: string;
     date: string;
     totalPoints: number;
+    gmrcGroup?: {
+      groupType: GmrcDomainGroupType;
+      domainPoints: Record<string, number>;
+    };
   }) => {
     if (!activeClassId) return;
     if (assessmentModal.editing) {
-      await updateAssessment(assessmentModal.editing.id, {
-        categoryId: data.categoryId,
-        title: data.title,
-        date: data.date,
-        totalPoints: data.totalPoints,
-      });
+      const editing = assessmentModal.editing;
+      if (editing.domainGroupId && data.gmrcGroup) {
+        const siblings = quarterAssessments.filter(
+          (a) => a.domainGroupId === editing.domainGroupId,
+        );
+        const siblingByCat = new Map(siblings.map((s) => [s.categoryId, s]));
+        for (const domain of GMRC_DOMAIN_GROUPS[data.gmrcGroup.groupType]) {
+          const pts = data.gmrcGroup.domainPoints[domain.id] ?? 0;
+          const existing = siblingByCat.get(domain.id);
+          if (existing) {
+            await updateAssessment(existing.id, {
+              title: data.title,
+              date: data.date,
+              totalPoints: pts,
+            });
+          } else {
+            await createAssessment({
+              classId: activeClassId,
+              quarter: activeQuarter,
+              categoryId: domain.id,
+              title: data.title,
+              date: data.date,
+              totalPoints: pts,
+              domainGroupId: editing.domainGroupId,
+              domainGroupType: data.gmrcGroup.groupType,
+            });
+          }
+        }
+      } else {
+        await updateAssessment(editing.id, {
+          categoryId: data.categoryId,
+          title: data.title,
+          date: data.date,
+          totalPoints: data.totalPoints,
+        });
+      }
+    } else if (data.gmrcGroup) {
+      const groupId = crypto.randomUUID();
+      let firstCreated: Assessment | null = null;
+      for (const domain of GMRC_DOMAIN_GROUPS[data.gmrcGroup.groupType]) {
+        const pts = data.gmrcGroup.domainPoints[domain.id] ?? 0;
+        const created = await createAssessment({
+          classId: activeClassId,
+          quarter: activeQuarter,
+          categoryId: domain.id,
+          title: data.title,
+          date: data.date,
+          totalPoints: pts,
+          domainGroupId: groupId,
+          domainGroupType: data.gmrcGroup.groupType,
+        });
+        if (!firstCreated && pts > 0) {
+          firstCreated = created;
+        }
+      }
+      if (firstCreated) {
+        setSelectedMobileAssessmentByCat((prev) => ({
+          ...prev,
+          [firstCreated.categoryId]: firstCreated.id,
+        }));
+      }
     } else {
       const created = await createAssessment({
         classId: activeClassId,
@@ -740,12 +982,74 @@ export function ClassRecordPage() {
   };
 
   const handleDeleteAssessment = async (assessment: Assessment) => {
-    await softDeleteAssessment(assessment.id);
+    if (assessment.domainGroupId) {
+      const siblings = (allClassAssessments ?? []).filter(
+        (a) => a.domainGroupId === assessment.domainGroupId,
+      );
+      for (const sibling of siblings) {
+        await softDeleteAssessment(sibling.id);
+      }
+    } else {
+      await softDeleteAssessment(assessment.id);
+    }
     setAssessmentModal({ open: false, editing: null, defaultCategoryId: '' });
+  };
+
+  const handleExportSectionTerm = async (term: Quarter) => {
+    if (!activeClassId || exporting) return;
+    setExportMenuOpen(false);
+    setExporting(true);
+    setExportFeedback(null);
+    try {
+      const { filename, status } = await exportSectionTermToXlsx(activeClassId, term);
+      if (status === 'cancelled') return;
+      setExportFeedback({
+        type: 'success',
+        message: `Downloaded ${filename} (All section subjects + Input Data & Summary for Term ${term}).`,
+      });
+      setTimeout(() => setExportFeedback(null), 5000);
+    } catch (err) {
+      setExportFeedback({
+        type: 'error',
+        message:
+          err instanceof Error
+            ? err.message
+            : `Unable to generate Term ${term} .xlsx workbook.`,
+      });
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleExportAllGradesZip = async () => {
+    if (!activeClassId || exporting) return;
+    setExportMenuOpen(false);
+    setExporting(true);
+    setExportFeedback(null);
+    try {
+      const { filename, status } = await exportSectionAllTermsZip(activeClassId);
+      if (status === 'cancelled') return;
+      setExportFeedback({
+        type: 'success',
+        message: `Downloaded ${filename} (Term 1, Term 2, Term 3 & Final Summary T1–T3 workbooks).`,
+      });
+      setTimeout(() => setExportFeedback(null), 5000);
+    } catch (err) {
+      setExportFeedback({
+        type: 'error',
+        message:
+          err instanceof Error
+            ? err.message
+            : 'Unable to generate All Grades .zip bundle.',
+      });
+    } finally {
+      setExporting(false);
+    }
   };
 
   const handleExportXlsx = async () => {
     if (!activeClassId || exporting) return;
+    setExportMenuOpen(false);
     setExporting(true);
     setExportFeedback(null);
     try {
@@ -753,7 +1057,7 @@ export function ClassRecordPage() {
       if (status === 'cancelled') return;
       setExportFeedback({
         type: 'success',
-        message: `Downloaded ${filename} (Term 1–3, Final Grades & Helper sheets with live formulas).`,
+        message: `Downloaded ${filename} (Current subject: Term 1–3, Final Grades & Helper sheets).`,
       });
       setTimeout(() => setExportFeedback(null), 5000);
     } catch (err) {
@@ -1022,15 +1326,64 @@ export function ClassRecordPage() {
                 </button>
               )}
 
-              <button
-                type="button"
-                disabled={exporting || !activeClass || !activeProfile}
-                onClick={() => void handleExportXlsx()}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-[#15803D] transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981] dark:hover:bg-emerald-500/20"
-              >
-                <FileSpreadsheet className="h-4 w-4 text-[#15803D] dark:text-[#10B981]" />
-                {exporting ? 'Exporting...' : 'Export DepEd .xlsx'}
-              </button>
+              <div className="relative" ref={exportMenuRef}>
+                <button
+                  type="button"
+                  disabled={exporting || !activeClass || !activeProfile}
+                  onClick={() => setExportMenuOpen((prev) => !prev)}
+                  aria-expanded={exportMenuOpen}
+                  aria-haspopup="menu"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-[#15803D] transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981] dark:hover:bg-emerald-500/20"
+                >
+                  <FileSpreadsheet className="h-4 w-4 text-[#15803D] dark:text-[#10B981]" />
+                  {exporting ? 'Exporting...' : 'Download Grades'}
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </button>
+
+                {exportMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 z-40 mt-2 w-64 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-xl dark:border-white/[0.1] dark:bg-[#18181B]"
+                  >
+                    <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                      Section Export (All Subjects)
+                    </div>
+                    {QUARTERS.map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => void handleExportSectionTerm(q)}
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-emerald-50 hover:text-[#15803D] dark:text-zinc-200 dark:hover:bg-emerald-500/10 dark:hover:text-[#10B981]"
+                      >
+                        <Download className="h-3.5 w-3.5 shrink-0" />
+                        <span>Download Term {q} Grade (.xlsx)</span>
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => void handleExportAllGradesZip()}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[#0038A8] transition hover:bg-[#EFF6FF] dark:text-[#38BDF8] dark:hover:bg-[#38BDF8]/10"
+                    >
+                      <Archive className="h-3.5 w-3.5 shrink-0" />
+                      <span>Download All Grades (.zip)</span>
+                    </button>
+
+                    <div className="my-1 border-t border-slate-200/70 dark:border-white/[0.08]" />
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => void handleExportXlsx()}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-200"
+                    >
+                      <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
+                      <span>Current Subject Only (.xlsx)</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -1765,7 +2118,16 @@ export function ClassRecordPage() {
       {assessmentModal.open && activeProfile && (
         <AssessmentModal
           categories={activeProfile.categories}
+          isGmrc={isGmrc}
           editingAssessment={assessmentModal.editing}
+          editingGroupAssessments={
+            assessmentModal.editing?.domainGroupId
+              ? quarterAssessments.filter(
+                  (a) =>
+                    a.domainGroupId === assessmentModal.editing?.domainGroupId,
+                )
+              : []
+          }
           defaultCategoryId={assessmentModal.defaultCategoryId}
           onSave={handleSaveAssessment}
           onDelete={
