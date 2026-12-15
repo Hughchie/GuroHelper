@@ -23,8 +23,8 @@ export default defineConfig({
         short_name: 'GuroHelper',
         description:
           'Local-first teacher productivity PWA for answer keys, smart paper scanning, and DepEd-compatible class records.',
-        theme_color: '#0F2B5B',
-        background_color: '#F8FAFC',
+        theme_color: '#09090B',
+        background_color: '#09090B',
         display: 'standalone',
         orientation: 'any',
         scope: '/',
@@ -58,7 +58,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),

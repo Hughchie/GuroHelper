@@ -816,10 +816,10 @@ export function ClassesPage() {
           onAction={openCreateClassModal}
         />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left/Top Class List */}
-          <aside className="lg:col-span-4">
-            <div className="rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+          <aside className="min-w-0 lg:col-span-4">
+            <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-sm font-bold uppercase tracking-wide text-slate-600 dark:text-zinc-300">
                   Class Sections ({sortedClasses.length})
@@ -847,19 +847,19 @@ export function ClassesPage() {
                   return (
                     <div
                       key={cls.id}
-                      className={`rounded-xl border p-3 transition-colors ${
+                      className={`min-w-0 rounded-xl border p-3 transition-colors ${
                         isSelected
                           ? 'border-[#0038A8] bg-[#EFF6FF]/60 ring-1 ring-[#0038A8]/20 dark:border-[#38BDF8]/50 dark:bg-[#38BDF8]/[0.08] dark:ring-[#38BDF8]/20'
                           : 'border-slate-200/60 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-white/[0.06] dark:bg-white/[0.03] dark:hover:border-white/[0.12] dark:hover:bg-white/[0.06]'
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-2">
+                      <div className="flex min-w-0 items-start justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => setSelectedClassId(cls.id)}
                           className="min-w-0 flex-1 text-left"
                         >
-                          <div className="flex items-center gap-2">
+                          <div className="flex min-w-0 items-center gap-2">
                             <span className="truncate text-sm font-bold text-[#0F2B5B] dark:text-[#F4F4F5]">
                               Grade {cls.gradeLevel} – {cls.section}
                             </span>
@@ -909,13 +909,13 @@ export function ClassesPage() {
           </aside>
 
           {/* Right/Main Student Roster */}
-          <section className="space-y-4 lg:col-span-8">
+          <section className="min-w-0 space-y-4 lg:col-span-8">
             {selectedClass && (
               <>
                 {/* Selected Class Banner */}
-                <div className="rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
+                <div className="min-w-0 rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+                  <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-xl font-bold text-[#0F2B5B] dark:text-[#F4F4F5]">
                           Grade {selectedClass.gradeLevel} – {selectedClass.section}

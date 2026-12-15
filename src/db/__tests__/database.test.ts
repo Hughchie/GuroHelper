@@ -33,18 +33,18 @@ describe('GuroHelper IndexedDB & Repositories', () => {
     expect(settings.acceptedLegalAt).toBeNull();
     expect(settings.activeQuarter).toBe(1);
     expect(settings.largeText).toBe(false);
-    expect(settings.theme).toBe('light');
+    expect(settings.theme).toBe('dark');
   });
 
-  it('defaults theme to light and updates theme to dark via updateSettings', async () => {
+  it('defaults theme to dark and updates theme to light via updateSettings', async () => {
     const initial = await getOrInitSettings();
-    expect(initial.theme).toBe('light');
+    expect(initial.theme).toBe('dark');
 
-    const updated = await updateSettings({ theme: 'dark' });
-    expect(updated.theme).toBe('dark');
+    const updated = await updateSettings({ theme: 'light' });
+    expect(updated.theme).toBe('light');
 
     const reloaded = await getOrInitSettings();
-    expect(reloaded.theme).toBe('dark');
+    expect(reloaded.theme).toBe('light');
   });
 
   it('creates classes, students, assessments, submissions, and clears local data cleanly', async () => {

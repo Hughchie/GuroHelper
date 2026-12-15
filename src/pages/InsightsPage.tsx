@@ -638,7 +638,7 @@ export function InsightsPage() {
             className={`${CARD_SURFACE_CLASS} p-4 sm:p-5`}
           >
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+              <div className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <label
                   htmlFor="insights-class-select"
                   className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A1A1AA]"
@@ -649,7 +649,7 @@ export function InsightsPage() {
                   id="insights-class-select"
                   value={activeClass?.id ?? ''}
                   onChange={(e) => handleClassChange(e.target.value)}
-                  className="min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-900 shadow-2xs transition-colors focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.08] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8] dark:focus:ring-[#38BDF8]/30"
+                  className="min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-900 shadow-2xs transition-colors focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 sm:w-auto sm:max-w-md dark:border-white/[0.08] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8] dark:focus:ring-[#38BDF8]/30"
                 >
                   {sortedClasses.map((cls) => (
                     <option key={cls.id} value={cls.id}>
@@ -694,9 +694,9 @@ export function InsightsPage() {
           {/* Top 3 KPI Cards (MELCs / Competency Mastery card hidden for teacher demo) */}
           <section
             aria-label="Key class insight metrics"
-            className="grid gap-4 sm:grid-cols-3"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-3"
           >
-            <div className={`${CARD_SURFACE_CLASS} p-5`}>
+            <div className={`${CARD_SURFACE_CLASS} min-w-0 p-5`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A1A1AA]">
@@ -718,7 +718,7 @@ export function InsightsPage() {
               </p>
             </div>
 
-            <div className={`${CARD_SURFACE_CLASS} p-5`}>
+            <div className={`${CARD_SURFACE_CLASS} min-w-0 p-5`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A1A1AA]">
@@ -737,7 +737,7 @@ export function InsightsPage() {
               </p>
             </div>
 
-            <div className={`${CARD_SURFACE_CLASS} p-5`}>
+            <div className={`${CARD_SURFACE_CLASS} min-w-0 p-5`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A1A1AA]">
@@ -815,8 +815,8 @@ export function InsightsPage() {
               ) : (
                 <>
                   {/* Grade Distribution + Category Performance */}
-                  <div className="grid gap-6 lg:grid-cols-2">
-                    <section className={`${CARD_SURFACE_CLASS} p-5`}>
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    <section className={`${CARD_SURFACE_CLASS} min-w-0 p-5`}>
                       <div className="flex items-center justify-between gap-2">
                         <div>
                           <h2 className="text-base font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
@@ -859,7 +859,7 @@ export function InsightsPage() {
                       </div>
                     </section>
 
-                    <section className={`${CARD_SURFACE_CLASS} p-5`}>
+                    <section className={`${CARD_SURFACE_CLASS} min-w-0 p-5`}>
                       <div>
                         <h2 className="text-base font-semibold text-[#0F2B5B] dark:text-[#F4F4F5]">
                           Category Performance (Avg PS%)
@@ -869,9 +869,9 @@ export function InsightsPage() {
                         </p>
                       </div>
 
-                      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {(classInsights?.categoryAverages ?? []).map((cat) => (
-                          <div key={cat.categoryId} className={`${INNER_WELL_CLASS} p-3.5`}>
+                          <div key={cat.categoryId} className={`${INNER_WELL_CLASS} min-w-0 p-3.5`}>
                             <div className="flex items-center justify-between gap-2">
                               <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-[#F4F4F5]">
                                 <span
@@ -1141,7 +1141,7 @@ export function InsightsPage() {
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
                         <label
                           htmlFor="insights-ak-select"
                           className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A1A1AA]"
@@ -1152,7 +1152,7 @@ export function InsightsPage() {
                           id="insights-ak-select"
                           value={selectedAnswerKeyId}
                           onChange={(e) => setSelectedAnswerKeyId(e.target.value)}
-                          className="min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.08] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]"
+                          className="min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 sm:w-auto sm:max-w-xs dark:border-white/[0.08] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]"
                         >
                           {(classAnswerKeys ?? []).map((ak) => (
                             <option key={ak.id} value={ak.id}>
@@ -1164,8 +1164,8 @@ export function InsightsPage() {
                     </div>
 
                     {itemAnalysis && (
-                      <div className="mt-4 grid gap-3 sm:grid-cols-4">
-                        <div className={`${INNER_WELL_CLASS} p-3.5`}>
+                      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <div className={`${INNER_WELL_CLASS} min-w-0 p-3.5`}>
                           <span className="text-xs font-medium text-slate-500 dark:text-[#A1A1AA]">
                             Papers Analyzed
                           </span>
@@ -1173,7 +1173,7 @@ export function InsightsPage() {
                             {itemAnalysis.totalPapers}
                           </p>
                         </div>
-                        <div className={`${INNER_WELL_CLASS} p-3.5`}>
+                        <div className={`${INNER_WELL_CLASS} min-w-0 p-3.5`}>
                           <span className="text-xs font-medium text-slate-500 dark:text-[#A1A1AA]">
                             Average Score
                           </span>
@@ -1183,7 +1183,7 @@ export function InsightsPage() {
                               : `— / ${itemAnalysis.maxScore}`}
                           </p>
                         </div>
-                        <div className={`${INNER_WELL_CLASS} p-3.5`}>
+                        <div className={`${INNER_WELL_CLASS} min-w-0 p-3.5`}>
                           <span className="text-xs font-medium text-slate-500 dark:text-[#A1A1AA]">
                             Mean Accuracy
                           </span>
@@ -1193,7 +1193,7 @@ export function InsightsPage() {
                               : '—'}
                           </p>
                         </div>
-                        <div className={`${INNER_WELL_CLASS} p-3.5`}>
+                        <div className={`${INNER_WELL_CLASS} min-w-0 p-3.5`}>
                           <span className="text-xs font-medium text-slate-500 dark:text-[#A1A1AA]">
                             Most-Missed (&lt;60%)
                           </span>
@@ -1227,11 +1227,11 @@ export function InsightsPage() {
                               Most-Missed Items (&lt;60% Correct)
                             </h3>
                           </div>
-                          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             {itemAnalysis.mostMissedItems.map((item) => (
                               <div
                                 key={item.itemNumber}
-                                className="rounded-xl border border-red-200/80 bg-red-50/60 p-4 dark:border-red-500/25 dark:bg-red-500/10"
+                                className="min-w-0 rounded-xl border border-red-200/80 bg-red-50/60 p-4 dark:border-red-500/25 dark:bg-red-500/10"
                               >
                                 <div className="flex items-center justify-between gap-2">
                                   <span className="text-sm font-bold text-[#CE1126] tabular-nums dark:text-[#F87171]">

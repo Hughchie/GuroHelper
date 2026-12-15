@@ -99,7 +99,7 @@ const INNER_WELL_CLASS =
   'rounded-xl border border-slate-200/60 bg-slate-50/75 dark:border-white/[0.06] dark:bg-[#111114]/90';
 
 const INPUT_CLASS =
-  'min-h-[44px] w-full rounded-xl border border-slate-300/80 bg-white px-3.5 py-2 text-sm text-slate-900 transition-colors focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20';
+  'min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-300/80 bg-white px-3.5 py-2 text-sm text-slate-900 transition-colors focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20';
 
 function sortStudentsAlphabetically(list: Student[]): Student[] {
   return [...list].sort((a, b) => {
@@ -2080,9 +2080,9 @@ export function SmartScanPage() {
             aria-label="Scan Context"
             className={`${CARD_SURFACE_CLASS} p-4 sm:p-5`}
           >
-            <div className="grid gap-4 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
               {/* Active Class */}
-              <div className="lg:col-span-3">
+              <div className="min-w-0 lg:col-span-3">
                 <label
                   htmlFor="scan-class-select"
                   className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-zinc-400"
@@ -2106,7 +2106,7 @@ export function SmartScanPage() {
               </div>
 
               {/* Active Term */}
-              <div className="lg:col-span-3">
+              <div className="min-w-0 lg:col-span-3">
                 <span className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-zinc-400">
                   Term
                 </span>
@@ -2132,7 +2132,7 @@ export function SmartScanPage() {
               </div>
 
               {/* Answer Key Selector */}
-              <div className="lg:col-span-3">
+              <div className="min-w-0 lg:col-span-3">
                 <div className="mb-1.5 flex items-center justify-between gap-2">
                   <label
                     htmlFor="scan-answer-key-select"
@@ -2168,7 +2168,7 @@ export function SmartScanPage() {
               </div>
 
               {/* Target Assessment Selector + Inline Create */}
-              <div className="lg:col-span-3">
+              <div className="min-w-0 lg:col-span-3">
                 <div className="mb-1.5 flex items-center justify-between gap-2">
                   <label
                     htmlFor="scan-assessment-select"
@@ -2327,11 +2327,11 @@ export function SmartScanPage() {
                   onAction={() => navigate('/answer-keys')}
                 />
               ) : (
-                <div className="grid gap-6 lg:grid-cols-12">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                   {/* Left: Camera Viewfinder + Snap Paper */}
                   <section
                     aria-label="Live Camera OMR Viewfinder"
-                    className={`${CARD_SURFACE_CLASS} p-4 sm:p-5 lg:col-span-7`}
+                    className={`${CARD_SURFACE_CLASS} min-w-0 p-4 sm:p-5 lg:col-span-7`}
                   >
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
@@ -2484,7 +2484,7 @@ export function SmartScanPage() {
                   </section>
 
                   {/* Right: Batch Upload, Sample Sheet & Queue Summary */}
-                  <div className="space-y-5 lg:col-span-5">
+                  <div className="min-w-0 space-y-5 lg:col-span-5">
                     {/* Batch Upload & Sample OMR */}
                     <section
                       aria-label="Offline Photo & Sample Scanning"
@@ -2652,11 +2652,11 @@ export function SmartScanPage() {
                   </div>
                 </section>
               ) : (
-                <div className="grid gap-6 lg:grid-cols-12">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                   {/* Left: Upload / Camera + Privacy Header Mask */}
                   <section
                     aria-label="Vision AI Paper Upload and Privacy Mask"
-                    className={`${CARD_SURFACE_CLASS} space-y-5 p-5 lg:col-span-7`}
+                    className={`${CARD_SURFACE_CLASS} min-w-0 space-y-5 p-5 lg:col-span-7`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
@@ -2945,7 +2945,7 @@ export function SmartScanPage() {
                   </section>
 
                   {/* Right: Scan Trigger & Options */}
-                  <div className="space-y-5 lg:col-span-5">
+                  <div className="min-w-0 space-y-5 lg:col-span-5">
                     <section className={`${CARD_SURFACE_CLASS} space-y-4 p-5`}>
                       <div>
                         <h3 className="text-base font-semibold text-slate-900 dark:text-[#F4F4F5]">
@@ -3061,10 +3061,10 @@ export function SmartScanPage() {
                   )}
 
                   {/* Top Manual Entry Controls: Student Picker + Live Score + Quick-Type String */}
-                  <div className="grid gap-5 lg:grid-cols-12">
+                  <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                     <section
                       aria-label="Manual Entry Student and Quick Entry"
-                      className={`${CARD_SURFACE_CLASS} space-y-4 p-4 sm:p-5 lg:col-span-8`}
+                      className={`${CARD_SURFACE_CLASS} min-w-0 space-y-4 p-4 sm:p-5 lg:col-span-8`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -3186,7 +3186,7 @@ export function SmartScanPage() {
                     {/* Right: Live Score Card & Action Buttons */}
                     <section
                       aria-label="Manual Entry Score and Save Actions"
-                      className={`${CARD_SURFACE_CLASS} flex flex-col justify-between space-y-4 p-4 sm:p-5 lg:col-span-4`}
+                      className={`${CARD_SURFACE_CLASS} flex min-w-0 flex-col justify-between space-y-4 p-4 sm:p-5 lg:col-span-4`}
                     >
                       <div className={`${INNER_WELL_CLASS} p-4`}>
                         <div className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-zinc-400">
@@ -3293,7 +3293,7 @@ export function SmartScanPage() {
                       </span>
                     </div>
 
-                    <div className="grid gap-3 md:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       {manualGraded.answers.map((ans) => {
                         const keyItem = manualKeyItemMap.get(ans.itemNumber);
                         const itemType = keyItem?.type ?? 'mcq4';
@@ -3302,7 +3302,7 @@ export function SmartScanPage() {
                         return (
                           <div
                             key={ans.itemNumber}
-                            className="rounded-xl border border-slate-200/60 bg-slate-50/60 p-3 dark:border-white/[0.06] dark:bg-[#111114]/90"
+                            className="min-w-0 rounded-xl border border-slate-200/60 bg-slate-50/60 p-3 dark:border-white/[0.06] dark:bg-[#111114]/90"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
@@ -3573,11 +3573,11 @@ export function SmartScanPage() {
                   )}
 
                   {/* Split Layout: Queue List + Paper Inspector */}
-                  <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
                     {/* Queue List */}
                     <section
                       aria-label="Scanned Papers Queue"
-                      className="space-y-3 lg:col-span-5"
+                      className="min-w-0 space-y-3 lg:col-span-5"
                     >
                       {classQueueItems.map((item, idx) => {
                         const isSelected = selectedQueueItem?.id === item.id;
@@ -3736,7 +3736,7 @@ export function SmartScanPage() {
                     <section
                       ref={paperInspectorRef}
                       aria-label="Paper Inspector"
-                      className={`${CARD_SURFACE_CLASS} scroll-mt-24 p-4 sm:p-5 lg:sticky lg:top-6 lg:col-span-7`}
+                      className={`${CARD_SURFACE_CLASS} min-w-0 scroll-mt-24 p-4 sm:p-5 lg:sticky lg:top-6 lg:col-span-7`}
                     >
                       {!selectedQueueItem ? (
                         <div className="py-12 text-center text-sm text-slate-500 dark:text-zinc-400">
@@ -3878,8 +3878,8 @@ export function SmartScanPage() {
                           )}
 
                           {/* Captured Photo Preview + Student/Assessment Selectors */}
-                          <div className="grid gap-4 sm:grid-cols-12">
-                            <div className="sm:col-span-5">
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
+                            <div className="min-w-0 sm:col-span-5">
                               {selectedQueueItem.imageDataUrl ? (
                                 <div className="relative overflow-hidden rounded-xl border border-slate-200/70 bg-slate-100 dark:border-white/[0.07] dark:bg-[#111114]">
                                   <img
@@ -3911,7 +3911,7 @@ export function SmartScanPage() {
                               )}
                             </div>
 
-                            <div className="space-y-3 sm:col-span-7">
+                            <div className="min-w-0 space-y-3 sm:col-span-7">
                               <div>
                                 <label
                                   htmlFor="inspector-student-select"

@@ -58,6 +58,7 @@ import {
   CustomFormulaEditor,
   type CustomFormulaEditorValue,
 } from '../components/CustomFormulaEditor';
+import { GeminiApiKeyTutorial } from '../components/GeminiApiKeyTutorial';
 import type { AiProvider, AiSettings, GradingProfile, ThemeMode } from '../types/models';
 import {
   AI_PROVIDER_PRESETS,
@@ -177,6 +178,9 @@ export function SettingsPage() {
 
   // Optional AI (BYOK) state
   const aiErrorRef = useRef<HTMLDivElement | null>(null);
+  const tutorialRef = useRef<HTMLDivElement | null>(null);
+  const apiKeyInputRef = useRef<HTMLInputElement | null>(null);
+  const [tutorialOpenOverride, setTutorialOpenOverride] = useState<boolean | null>(null);
   const [aiDraft, setAiDraft] = useState<AiSettings>(() => createDefaultAiSettings());
   const [showApiKey, setShowApiKey] = useState(false);
   const [aiSaving, setAiSaving] = useState(false);
@@ -205,7 +209,8 @@ export function SettingsPage() {
 
   const presets = (gradingProfiles ?? []).filter((p) => p.isPreset);
   const customProfiles = (gradingProfiles ?? []).filter((p) => !p.isPreset);
-  const currentTheme: ThemeMode = appSettings?.theme ?? 'light';
+  const currentTheme: ThemeMode = appSettings?.theme ?? 'dark';
+  const isTutorialOpen = tutorialOpenOverride ?? !aiDraft.apiKey.trim();
 
   const handleSaveSchoolProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -303,7 +308,7 @@ export function SettingsPage() {
       setDeleteConfirmText('');
       setDeletedBanner(true);
       document.documentElement.classList.remove('large-text');
-      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('dark');
     } finally {
       setDeletingData(false);
     }
@@ -367,7 +372,7 @@ export function SettingsPage() {
     setBackupNotice(null);
     try {
       const result = await restoreBackup(pendingRestore.backup, restoreMode);
-      const nextDark = (result.restoredSettings.theme ?? 'light') === 'dark';
+      const nextDark = (result.restoredSettings.theme ?? 'dark') === 'dark';
       document.documentElement.classList.toggle('dark', nextDark);
       document.documentElement.classList.toggle(
         'large-text',
@@ -735,11 +740,11 @@ export function SettingsPage() {
             <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
               DepEd Grades 1–10 Official Presets (DO 015, s. 2026)
             </h3>
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {presets.map((preset) => (
                 <div
                   key={preset.id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
+                  className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
@@ -802,11 +807,11 @@ export function SettingsPage() {
                 No custom formulas yet. Click <strong>+ Create Custom Formula</strong> or clone any DepEd preset above.
               </div>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {customProfiles.map((profile) => (
                   <div
                     key={profile.id}
-                    className="flex flex-col justify-between rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
+                    className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
@@ -838,7 +843,7 @@ export function SettingsPage() {
                         </strong>
                       </p>
                       {profile.mode === 'expression' && profile.formulaExpression && (
-                        <div className="mt-2 rounded-lg bg-slate-900 px-3 py-1.5 font-mono text-xs text-blue-100 dark:border dark:border-white/[0.06] dark:bg-[#111114]">
+                        <div className="mt-2 overflow-x-auto break-all rounded-lg bg-slate-900 px-3 py-1.5 font-mono text-xs text-blue-100 dark:border dark:border-white/[0.06] dark:bg-[#111114]">
                           {profile.formulaExpression}
                         </div>
                       )}
@@ -1144,16 +1149,18 @@ export function SettingsPage() {
               </p>
             </div>
             <span
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
+              className={`inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
                 isAiReady(appSettings?.ai)
                   ? 'border-emerald-200 bg-emerald-50 text-[#15803D] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-[#34D399]'
                   : 'border-slate-200 bg-slate-100 text-slate-700 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-[#A1A1AA]'
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              {isAiReady(appSettings?.ai) && appSettings?.ai
-                ? `Active · ${AI_PROVIDER_PRESETS[appSettings.ai.provider].shortLabel} (${appSettings.ai.model})`
-                : 'Off · 100% Offline Mode'}
+              <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {isAiReady(appSettings?.ai) && appSettings?.ai
+                  ? `Active · ${AI_PROVIDER_PRESETS[appSettings.ai.provider].shortLabel} (${appSettings.ai.model})`
+                  : 'Off · 100% Offline Mode'}
+              </span>
             </span>
           </div>
 
@@ -1221,6 +1228,17 @@ export function SettingsPage() {
             </label>
           </div>
 
+          <div ref={tutorialRef} className="scroll-mt-24">
+            <GeminiApiKeyTutorial
+              isOpen={isTutorialOpen}
+              onToggle={() => setTutorialOpenOverride(!isTutorialOpen)}
+              onFocusApiKeyInput={() => {
+                apiKeyInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                apiKeyInputRef.current?.focus();
+              }}
+            />
+          </div>
+
           <form onSubmit={(e) => void handleSaveAiSettings(e)} className="space-y-5">
             {/* Master Enable Switch */}
             <div className="flex flex-col gap-3 rounded-xl border border-slate-200/70 bg-slate-50/80 p-4 dark:border-white/[0.07] dark:bg-[#111114]/90 sm:flex-row sm:items-center sm:justify-between">
@@ -1256,7 +1274,7 @@ export function SettingsPage() {
               <div className="text-sm font-semibold text-slate-800 dark:text-zinc-200">
                 1. Choose AI Provider
               </div>
-              <div className="grid gap-3 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 {(['gemini', 'openai', 'openai_compatible'] as AiProvider[]).map((provId) => {
                   const preset = AI_PROVIDER_PRESETS[provId];
                   const selected = aiDraft.provider === provId;
@@ -1266,7 +1284,7 @@ export function SettingsPage() {
                       type="button"
                       onClick={() => handleSelectAiProvider(provId)}
                       aria-pressed={selected}
-                      className={`flex flex-col items-start gap-1 rounded-xl border p-3.5 text-left transition ${
+                      className={`flex min-w-0 flex-col items-start gap-1 rounded-xl border p-3.5 text-left transition ${
                         selected
                           ? 'border-[#0038A8] bg-[#EFF6FF]/60 ring-2 ring-[#0038A8]/20 dark:border-[#38BDF8] dark:bg-[#38BDF8]/10 dark:ring-[#38BDF8]/25'
                           : 'border-slate-200/75 bg-white hover:bg-slate-50 dark:border-white/[0.07] dark:bg-[#111114]/80 dark:hover:bg-white/[0.05]'
@@ -1285,22 +1303,37 @@ export function SettingsPage() {
             </div>
 
             {/* Provider Credentials & Model */}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="ai-api-key"
-                  className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-zinc-300"
-                >
-                  <KeyRound className="h-4 w-4 text-slate-500 dark:text-zinc-400" aria-hidden="true" />
-                  <span>
-                    API Key
-                    {aiDraft.provider === 'openai_compatible' && isLocalhostUrl(aiDraft.customBaseUrl)
-                      ? ' (Optional for Localhost)'
-                      : ''}
-                  </span>
-                </label>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="min-w-0">
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="ai-api-key"
+                    className="flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-zinc-300"
+                  >
+                    <KeyRound className="h-4 w-4 text-slate-500 dark:text-zinc-400" aria-hidden="true" />
+                    <span>
+                      API Key
+                      {aiDraft.provider === 'openai_compatible' && isLocalhostUrl(aiDraft.customBaseUrl)
+                        ? ' (Optional for Localhost)'
+                        : ''}
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTutorialOpenOverride(true);
+                      requestAnimationFrame(() => {
+                        tutorialRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      });
+                    }}
+                    className="text-xs font-semibold text-[#0038A8] hover:underline dark:text-[#38BDF8]"
+                  >
+                    How to get a key?
+                  </button>
+                </div>
                 <div className="relative flex items-center">
                   <input
+                    ref={apiKeyInputRef}
                     id="ai-api-key"
                     type={showApiKey ? 'text' : 'password'}
                     value={aiDraft.apiKey}
@@ -1329,7 +1362,7 @@ export function SettingsPage() {
                 </div>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor="ai-model"
                   className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300"
@@ -1389,8 +1422,8 @@ export function SettingsPage() {
             )}
 
             {/* Feature Checkboxes */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="flex min-h-[56px] cursor-pointer items-start gap-3 rounded-xl border border-slate-200/70 bg-slate-50/75 p-3.5 dark:border-white/[0.07] dark:bg-[#111114]/90">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="flex min-h-[56px] min-w-0 cursor-pointer items-start gap-3 rounded-xl border border-slate-200/70 bg-slate-50/75 p-3.5 dark:border-white/[0.07] dark:bg-[#111114]/90">
                 <input
                   type="checkbox"
                   checked={aiDraft.visionScanEnabled}
@@ -1409,7 +1442,7 @@ export function SettingsPage() {
                 </div>
               </label>
 
-              <label className="flex min-h-[56px] cursor-pointer items-start gap-3 rounded-xl border border-slate-200/70 bg-slate-50/75 p-3.5 dark:border-white/[0.07] dark:bg-[#111114]/90">
+              <label className="flex min-h-[56px] min-w-0 cursor-pointer items-start gap-3 rounded-xl border border-slate-200/70 bg-slate-50/75 p-3.5 dark:border-white/[0.07] dark:bg-[#111114]/90">
                 <input
                   type="checkbox"
                   checked={aiDraft.narrativeCommentsEnabled}
@@ -1594,7 +1627,7 @@ export function SettingsPage() {
               </p>
             </div>
 
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               {(
                 [
                   {
@@ -1629,7 +1662,7 @@ export function SettingsPage() {
                     key={doc.id}
                     type="button"
                     onClick={() => setOpenLegalDoc(doc.id)}
-                    className="flex min-h-[84px] flex-col justify-between gap-3 rounded-xl border border-slate-200/75 bg-slate-50/75 p-4 text-left transition hover:border-[#0038A8]/40 hover:bg-[#EFF6FF]/50 dark:border-white/[0.07] dark:bg-[#111114]/90 dark:hover:border-[#38BDF8]/40 dark:hover:bg-white/[0.05]"
+                    className="flex min-h-[84px] min-w-0 flex-col justify-between gap-3 rounded-xl border border-slate-200/75 bg-slate-50/75 p-4 text-left transition hover:border-[#0038A8]/40 hover:bg-[#EFF6FF]/50 dark:border-white/[0.07] dark:bg-[#111114]/90 dark:hover:border-[#38BDF8]/40 dark:hover:bg-white/[0.05]"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div

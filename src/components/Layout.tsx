@@ -132,7 +132,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const isDark = settings?.theme === 'dark';
+  const isDark = (settings?.theme ?? 'dark') === 'dark';
   const activeQuarter: Quarter = settings?.activeQuarter ?? 1;
   const activeClassId = settings?.activeClassId ?? '';
   const sortedClasses = [...(classes ?? [])].sort((a, b) =>
@@ -500,7 +500,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-dvh bg-[#F8FAFC] text-slate-900 transition-colors duration-200 dark:bg-[#09090B] dark:text-[#F4F4F5]">
+    <div className="flex min-h-dvh overflow-x-clip bg-[#F8FAFC] text-slate-900 transition-colors duration-200 dark:bg-[#09090B] dark:text-[#F4F4F5]">
       {/* Desktop / Tablet Persistent Sidebar */}
       <aside
         className={`hidden shrink-0 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:sticky md:top-0 md:block md:h-screen ${
@@ -602,7 +602,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Mobile Top Bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-1.5 border-b border-white/10 bg-[#0F2B5B] px-2.5 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 text-white shadow-xs min-[360px]:px-3 md:hidden dark:border-white/[0.06] dark:bg-[#0E0E12]/95 dark:backdrop-blur-xl">
+        <header className="sticky top-0 z-30 flex w-full min-w-0 items-center justify-between gap-1.5 border-b border-white/10 bg-[#0F2B5B] px-2.5 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 text-white shadow-xs min-[360px]:px-3 md:hidden dark:border-white/[0.06] dark:bg-[#0E0E12]/95 dark:backdrop-blur-xl">
           <div className="flex min-w-0 shrink-0 items-center gap-1.5 min-[390px]:gap-2">
             <button
               type="button"
@@ -662,7 +662,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {/* Page Main (animated route transitions) */}
         <main
           key={location.pathname}
-          className="animate-page-fade-slide mx-auto w-full max-w-7xl flex-1 px-3 py-4 pb-24 sm:px-6 sm:py-6 md:pb-8 lg:px-8"
+          className="animate-page-fade-slide mx-auto w-full min-w-0 max-w-7xl flex-1 px-3 py-4 pb-24 sm:px-6 sm:py-6 md:pb-8 lg:px-8"
         >
           {children}
         </main>

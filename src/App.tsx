@@ -57,7 +57,7 @@ export function App() {
     );
     document.documentElement.classList.toggle(
       'dark',
-      settings?.theme === 'dark'
+      (settings?.theme ?? 'dark') === 'dark'
     );
   }, [settings?.largeText, settings?.theme]);
 

@@ -246,7 +246,7 @@ function formatShortDate(iso: string): string {
 }
 
 const INPUT_CLASS =
-  'min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20';
+  'min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20';
 
 const TEXTAREA_CLASS =
   'w-full rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20';
@@ -1006,7 +1006,7 @@ export function CurriculumPage() {
           {/* Class & Quarter Context Selector */}
           <section className={`${CARD_CLASS} p-4 sm:p-5`}>
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <label
                   htmlFor="curriculum-class-select"
                   className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]"
@@ -1062,10 +1062,10 @@ export function CurriculumPage() {
           {/* KPI Summary Strip */}
           <section
             aria-label="Curriculum summary metrics"
-            className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4"
+            className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4"
           >
             {/* KPI 1: Total MELCs */}
-            <div className={`${CARD_CLASS} p-4`}>
+            <div className={`${CARD_CLASS} min-w-0 p-4`}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                   Total MELCs
@@ -1083,7 +1083,7 @@ export function CurriculumPage() {
             </div>
 
             {/* KPI 2: Pacing Progress */}
-            <div className={`${CARD_CLASS} p-4`}>
+            <div className={`${CARD_CLASS} min-w-0 p-4`}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                   Pacing Progress
@@ -1105,7 +1105,7 @@ export function CurriculumPage() {
             </div>
 
             {/* KPI 3: Linked Assessments */}
-            <div className={`${CARD_CLASS} p-4`}>
+            <div className={`${CARD_CLASS} min-w-0 p-4`}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                   Linked Assessments
@@ -1123,7 +1123,7 @@ export function CurriculumPage() {
             </div>
 
             {/* KPI 4: Lesson Plans */}
-            <div className={`${CARD_CLASS} p-4`}>
+            <div className={`${CARD_CLASS} min-w-0 p-4`}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                   Lesson Plans
@@ -1622,7 +1622,7 @@ export function CurriculumPage() {
                   No lesson plans match your current Type or Status filter.
                 </div>
               ) : (
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {filteredLessonPlans.map((plan) => {
                     const statusMeta = LESSON_STATUS_META[plan.status];
                     const linkedMelcs = plan.competencyIds
@@ -1633,7 +1633,7 @@ export function CurriculumPage() {
                     return (
                       <article
                         key={plan.id}
-                        className={`${CARD_CLASS} flex flex-col justify-between p-5`}
+                        className={`${CARD_CLASS} flex min-w-0 flex-col justify-between p-5`}
                       >
                         <div className="space-y-3">
                           <div className="flex items-start justify-between gap-2">

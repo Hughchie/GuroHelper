@@ -1235,8 +1235,8 @@ export function ClassRecordPage() {
           {/* Top Class & Quarter Switcher + View Toggle + Action Bar */}
           <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)] lg:flex-row lg:items-center lg:justify-between">
             {/* Class & Quarter Switcher */}
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="min-w-[200px] flex-1 sm:flex-initial">
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
+              <div className="w-full min-w-0 flex-1 sm:w-auto sm:min-w-[200px] sm:flex-initial">
                 <label className="sr-only" htmlFor="class-record-class-select">
                   Active Class
                 </label>
@@ -1246,7 +1246,7 @@ export function ClassRecordPage() {
                   onChange={(e) =>
                     void updateSettings({ activeClassId: e.target.value })
                   }
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300/75 bg-white px-3 py-2 text-sm font-semibold text-[#0F2B5B] focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
+                  className="min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-300/75 bg-white px-3 py-2 text-sm font-semibold text-[#0F2B5B] focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                 >
                   {sortedClasses.map((cls) => (
                     <option key={cls.id} value={cls.id}>
@@ -1427,7 +1427,7 @@ export function ClassRecordPage() {
             <>
               {/* Quick Stats Strip */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-xl border border-slate-200/65 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+                <div className="min-w-0 rounded-xl border border-slate-200/65 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
                   <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                     Learners
                   </div>
@@ -1438,7 +1438,7 @@ export function ClassRecordPage() {
                     </span>
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-200/65 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+                <div className="min-w-0 rounded-xl border border-slate-200/65 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
                   <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                     Q{activeQuarter} Assessments
                   </div>
@@ -1446,7 +1446,7 @@ export function ClassRecordPage() {
                     {quarterAssessments.length}
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-200/65 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+                <div className="min-w-0 rounded-xl border border-slate-200/65 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
                   <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                     Q{activeQuarter} Class Average
                   </div>
@@ -1456,7 +1456,7 @@ export function ClassRecordPage() {
                       : '—'}
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-200/65 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+                <div className="min-w-0 rounded-xl border border-slate-200/65 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
                   <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                     At-Risk (&lt; {activeProfile.passingGrade})
                   </div>
@@ -1474,8 +1474,8 @@ export function ClassRecordPage() {
 
               {/* MOBILE (< 768px): Component Tabs + Full Table Toggle */}
               <div className="space-y-4 md:hidden">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex flex-1 gap-1.5 overflow-x-auto pb-1">
+                <div className="flex min-w-0 items-center justify-between gap-2">
+                  <div className="no-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1">
                     <button
                       type="button"
                       onClick={() => {

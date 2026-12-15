@@ -17,7 +17,7 @@ async function bootstrap() {
     );
     document.documentElement.classList.toggle(
       'dark',
-      settings.theme === 'dark'
+      (settings.theme ?? 'dark') === 'dark'
     );
   } catch (err) {
     console.error('Failed to initialize GuroHelper local database:', err);

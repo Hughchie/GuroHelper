@@ -87,7 +87,7 @@ export function createDefaultAppSettings(now = new Date().toISOString()): AppSet
     acceptedLegalAt: null,
     acceptedLegalVersion: '1.0.0',
     largeText: false,
-    theme: 'light',
+    theme: 'dark',
     dismissedGuides: [],
     activeClassId: null,
     activeQuarter: 1,

@@ -378,14 +378,14 @@ export function HomePage() {
             </div>
 
             {checklistOpen && (
-              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {checklistSteps.map((step, index) => {
                   const isNextStep = index === nextStepIndex;
 
                   return (
                     <div
                       key={step.id}
-                      className={`flex flex-col justify-between rounded-xl border p-4 transition-all ${
+                      className={`flex min-w-0 flex-col justify-between rounded-xl border p-4 transition-all ${
                         step.completed
                           ? 'border-emerald-200/75 bg-emerald-50/60 dark:border-emerald-500/20 dark:bg-emerald-500/[0.07]'
                           : isNextStep
@@ -480,12 +480,12 @@ export function HomePage() {
           </button>
 
           {completedBannerExpanded && (
-            <div className="grid gap-2.5 border-t border-emerald-200/75 px-5 py-3 sm:grid-cols-2 lg:grid-cols-4 dark:border-emerald-500/20">
+            <div className="grid grid-cols-1 gap-2.5 border-t border-emerald-200/75 px-5 py-3 sm:grid-cols-2 lg:grid-cols-4 dark:border-emerald-500/20">
               {checklistSteps.map((step, index) => (
                 <Link
                   key={step.id}
                   to={step.to}
-                  className="flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2 text-xs font-semibold text-[#15803D] hover:bg-white dark:bg-[#18181B]/95 dark:text-[#10B981] dark:hover:bg-white/[0.06]"
+                  className="flex min-w-0 items-center gap-2 rounded-xl bg-white/80 px-3 py-2 text-xs font-semibold text-[#15803D] hover:bg-white dark:bg-[#18181B]/95 dark:text-[#10B981] dark:hover:bg-white/[0.06]"
                 >
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">
@@ -510,8 +510,8 @@ export function HomePage() {
       />
 
       {/* iBU Portal-Inspired At-a-Glance KPI Strip */}
-      <section aria-label="At-a-Glance Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+      <section aria-label="At-a-Glance Summary" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex min-w-0 items-center gap-3.5 rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0038A8] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
             <BookOpen className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -528,7 +528,7 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+        <div className="flex min-w-0 items-center gap-3.5 rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-[#D97706] dark:bg-amber-500/15 dark:text-[#F59E0B]">
             <Users className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -545,7 +545,7 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+        <div className="flex min-w-0 items-center gap-3.5 rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#15803D] dark:bg-emerald-500/15 dark:text-[#10B981]">
             <Award className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -566,7 +566,7 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
+        <div className="flex min-w-0 items-center gap-3.5 rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
           <div
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
               kpiSummary.atRiskTotal > 0
@@ -652,7 +652,7 @@ export function HomePage() {
             onAction={() => navigate('/classes')}
           />
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {sortedClasses.map((cls) => {
               const metrics = classMetricsMap.get(cls.id);
               const quarter = metrics?.quarter ?? cls.currentQuarter;
@@ -661,7 +661,7 @@ export function HomePage() {
               return (
                 <article
                   key={cls.id}
-                  className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] transition-shadow hover:shadow-md dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)] ${
+                  className={`flex min-w-0 flex-col justify-between rounded-2xl border bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] transition-shadow hover:shadow-md dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)] ${
                     isActive
                       ? 'border-[#0038A8]/50 ring-1 ring-[#0038A8]/20 dark:border-[#38BDF8]/40 dark:ring-[#38BDF8]/20'
                       : 'border-slate-200/65 dark:border-white/[0.07]'
@@ -670,7 +670,7 @@ export function HomePage() {
                   <div>
                     {/* Top row: Grade & Section + Gold Quarter badge */}
                     <div className="flex items-start justify-between gap-2">
-                      <div>
+                      <div className="min-w-0">
                         <h3 className="text-base font-bold text-[#0F2B5B] dark:text-[#F4F4F5]">
                           Grade {cls.gradeLevel} – {cls.section}
                         </h3>

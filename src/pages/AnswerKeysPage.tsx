@@ -1351,8 +1351,8 @@ export function AnswerKeysPage() {
             aria-label="Class and Term Selector"
             className="flex flex-col gap-3 rounded-2xl border border-slate-200/65 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
           >
-            <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="min-w-[220px] flex-1 sm:max-w-xs">
+            <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="w-full min-w-0 flex-1 sm:max-w-xs">
                 <label
                   htmlFor="ak-class-select"
                   className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A1A1AA]"
@@ -1363,7 +1363,7 @@ export function AnswerKeysPage() {
                   id="ak-class-select"
                   value={activeClassId ?? ''}
                   onChange={(e) => void handleSelectClass(e.target.value)}
-                  className="min-h-[44px] w-full rounded-xl border border-slate-200/80 bg-white px-3 text-sm font-medium text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
+                  className="min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200/80 bg-white px-3 text-sm font-medium text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                 >
                   {sortedClasses.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -1505,8 +1505,8 @@ export function AnswerKeysPage() {
 
               {/* Builder Metadata & Assessment Link Card */}
               <section className="rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]">
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <div>
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                  <div className="min-w-0">
                     <label
                       htmlFor="ak-title-input"
                       className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-200"
@@ -1528,14 +1528,14 @@ export function AnswerKeysPage() {
                     />
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <label
                       htmlFor="ak-assessment-select"
                       className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-200"
                     >
                       Link to Class Record Assessment
                     </label>
-                    <div className="flex flex-col gap-2 sm:flex-row">
+                    <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
                       <select
                         id="ak-assessment-select"
                         value={
@@ -1569,7 +1569,7 @@ export function AnswerKeysPage() {
                             );
                           }
                         }}
-                        className="min-h-[44px] flex-1 rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
+                        className="min-h-[44px] w-full min-w-0 max-w-full flex-1 rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                       >
                         <option value="">Unlinked (link later)</option>
                         {groupedAssessmentOptions.map((opt) => (
@@ -1620,9 +1620,9 @@ export function AnswerKeysPage() {
                 </div>
 
                 {/* Generator Controls: Choice Count + Quick Item Count + Bulk Paste */}
-                <div className="mt-5 grid gap-4 border-t border-slate-200/60 pt-5 lg:grid-cols-12 dark:border-white/[0.06]">
+                <div className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-200/60 pt-5 lg:grid-cols-12 dark:border-white/[0.06]">
                   {/* Choice Count */}
-                  <div className="lg:col-span-4">
+                  <div className="min-w-0 lg:col-span-4">
                     <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A1A1AA]">
                       Default MCQ Choices
                     </span>
@@ -1655,7 +1655,7 @@ export function AnswerKeysPage() {
                   </div>
 
                   {/* Quick Item Count Generator */}
-                  <div className="lg:col-span-8">
+                  <div className="min-w-0 lg:col-span-8">
                     <div className="mb-1.5 flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A1A1AA]">
                         Quick Item-Count Generator (1–{MAX_ITEMS})
@@ -1926,7 +1926,7 @@ export function AnswerKeysPage() {
                         }`}
                       >
                         {/* Left: Item Number + Bubble Selector / Short Input */}
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex min-w-0 flex-wrap items-center gap-3">
                           <span
                             className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold tabular-nums ${
                               isInvalid
@@ -1948,7 +1948,7 @@ export function AnswerKeysPage() {
                               }
                               placeholder="Expected answer (graded on review)"
                               aria-label={`Expected answer for item ${item.number}`}
-                              className="min-h-[44px] w-full min-w-[220px] flex-1 rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 sm:w-64 dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
+                              className="min-h-[44px] w-full min-w-0 flex-1 rounded-xl border border-slate-200/80 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/20 sm:w-64 sm:min-w-[220px] dark:border-white/[0.09] dark:bg-[#111114] dark:text-[#F4F4F5] dark:placeholder:text-zinc-500 dark:focus:border-[#38BDF8]/60 dark:focus:ring-[#38BDF8]/20"
                             />
                           ) : (
                             <div
@@ -2126,7 +2126,7 @@ export function AnswerKeysPage() {
             />
           ) : (
             /* SAVED ANSWER KEYS LIST */
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {quarterAnswerKeys.map((key) => {
                 const linked = key.assessmentId
                   ? assessmentById.get(key.assessmentId)
@@ -2147,7 +2147,7 @@ export function AnswerKeysPage() {
                 return (
                   <article
                     key={key.id}
-                    className="flex flex-col justify-between rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
+                    className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/65 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-6px_rgba(15,23,42,0.05)] dark:border-white/[0.07] dark:bg-[#18181B]/95 dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)]"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3">
@@ -2178,8 +2178,8 @@ export function AnswerKeysPage() {
                       {/* Linked Assessment Well */}
                       <div className="mt-3.5 rounded-xl border border-slate-200/60 bg-slate-50/75 px-3 py-2.5 text-xs dark:border-white/[0.06] dark:bg-[#111114]/90">
                         {linkedGroupSiblings.length > 0 ? (
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="flex items-center gap-1.5 truncate font-medium text-slate-700 dark:text-zinc-200">
+                          <div className="flex min-w-0 items-center justify-between gap-2">
+                            <span className="flex min-w-0 items-center gap-1.5 truncate font-medium text-slate-700 dark:text-zinc-200">
                               <Link2
                                 className="h-3.5 w-3.5 shrink-0 text-[#15803D] dark:text-[#10B981]"
                                 aria-hidden="true"
@@ -2194,8 +2194,8 @@ export function AnswerKeysPage() {
                             </span>
                           </div>
                         ) : linked ? (
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="flex items-center gap-1.5 truncate font-medium text-slate-700 dark:text-zinc-200">
+                          <div className="flex min-w-0 items-center justify-between gap-2">
+                            <span className="flex min-w-0 items-center gap-1.5 truncate font-medium text-slate-700 dark:text-zinc-200">
                               <Link2
                                 className="h-3.5 w-3.5 shrink-0 text-[#15803D] dark:text-[#10B981]"
                                 aria-hidden="true"
