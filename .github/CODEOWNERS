@@ -1,0 +1,12 @@
+# Default owner: every pull request requires review from @Hughchie
+* @Hughchie
+
+# Core domain logic, database schema, build/deploy config, and CI guardrails
+/src/db/ @Hughchie
+/src/lib/ @Hughchie
+/src/types/ @Hughchie
+/package.json @Hughchie
+/package-lock.json @Hughchie
+/vercel.json @Hughchie
+/vite.config.ts @Hughchie
+/.github/ @Hughchie
